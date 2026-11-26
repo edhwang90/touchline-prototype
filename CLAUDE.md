@@ -11,7 +11,7 @@ Each install has a single user. That user follows clubs and leagues, and everyth
 The visual reference is the Claude Design canvas "Touchline — Home screen directions", Page 2. Every screen has a light and a dark version. If a screen or state isn't in the designs, ask before inventing one.
 
 * **Home** (`/`): the Following rail on the left, with the Follow modal. The news feed in the middle, with All / News / Transfers / Rumours filters and Load more. The live panel on the right, with pinned matches, matches grouped by league, Next up, and Results.
-* **Rumour tracker** (`/rumours`): rumour threads grouped by club on the left, with Show more. The selected thread on the right shows the deal stage, confidence, weekly reports, first reported, and the report timeline.
+* **Rumour tracker** (`/rumours`): rumour threads on the left, newest activity first, each card naming its club, with club filters and Show more. The selected thread on the right shows the deal stage, confidence, weekly reports, first reported, and the report timeline.
 * **Settings** (`/settings`):
   * Following
   * News sources, with star ratings and pagination

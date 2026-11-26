@@ -1,3 +1,5 @@
+import { ClubCrest } from '@/components/shared/ClubCrest';
+import { useCrest } from '@/features/following';
 import { formatLastSeen } from '@/utils';
 import { DIRECTION_LABEL, STAGE_LABEL, WINDOW_LABEL } from '../../schemas/rumourThread.schema';
 import type { DealStage, ThreadSummary } from '../../types/rumours.types';
@@ -15,10 +17,11 @@ export interface ThreadCardProps {
 
 const isDone = (stage: DealStage) => stage === 'fee_agreed' || stage === 'signed';
 
-/** One rumour thread in the tracker list: direction, stage, title, confidence and activity. */
+/** One rumour thread in the tracker list: club, stage, title, move, confidence and activity. */
 export const ThreadCard = ({ summary, now, isSelected, onSelect }: ThreadCardProps) => {
   const { thread, stage, confidence, newCount, lastReport } = summary;
   const reportCount = thread.reports.length;
+  const crest = useCrest(thread.club);
 
   return (
     <button
@@ -28,14 +31,18 @@ export const ThreadCard = ({ summary, now, isSelected, onSelect }: ThreadCardPro
       onClick={onSelect}
     >
       <span className="thread-card-top">
-        <span className="thread-card-meta">
-          {DIRECTION_LABEL[thread.direction]} · {WINDOW_LABEL[thread.window]}
+        <span className="thread-card-club">
+          {crest && <ClubCrest {...crest} size="xs" />}
+          {thread.club}
         </span>
         <span className={`thread-card-stage thread-card-stage-${isDone(stage) ? 'done' : 'open'}`}>
           {STAGE_LABEL[stage]}
         </span>
       </span>
       <span className="thread-card-title">{thread.title}</span>
+      <span className="thread-card-meta">
+        {DIRECTION_LABEL[thread.direction]} · {WINDOW_LABEL[thread.window]}
+      </span>
       <span className="thread-card-bottom">
         <span className="thread-card-confidence">
           <ConfidenceMeter value={confidence} />

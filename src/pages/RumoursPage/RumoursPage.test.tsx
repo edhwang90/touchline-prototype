@@ -7,7 +7,7 @@ import { RumoursPage } from './RumoursPage';
 
 describe('RumoursPage', () => {
   beforeEach(() => {
-    useRumoursStore.setState({ club: null, selectedId: null, expandedClubs: [] });
+    useRumoursStore.setState({ club: null, selectedId: null, showAll: false });
     useUiStore.setState({ followModalOpen: false });
   });
 
@@ -32,15 +32,22 @@ describe('RumoursPage', () => {
     ).toBeInTheDocument();
   });
 
-  it('filters to one club and shows its threads behind Show more', async () => {
+  it('shows the rest behind Show more', async () => {
+    renderWithProviders(<RumoursPage />, { route: '/rumours' });
+    const list = await screen.findByRole('list', { name: 'Rumours' });
+    expect(within(list).getAllByRole('listitem')).toHaveLength(6);
+    await userEvent.click(screen.getByRole('button', { name: 'Show 4 more' }));
+    expect(within(list).getAllByRole('listitem')).toHaveLength(10);
+  });
+
+  it('filters to one club', async () => {
     renderWithProviders(<RumoursPage />, { route: '/rumours' });
     await userEvent.click(await screen.findByRole('button', { name: 'Real Madrid 5' }));
     expect(screen.getByText('5 tracked')).toBeInTheDocument();
-    expect(screen.queryByRole('region', { name: 'Liverpool rumours' })).not.toBeInTheDocument();
-
-    const madrid = screen.getByRole('region', { name: 'Real Madrid rumours' });
-    await userEvent.click(within(madrid).getByRole('button', { name: 'Show 2 more' }));
-    expect(within(madrid).getAllByRole('listitem')).toHaveLength(5);
+    const list = screen.getByRole('list', { name: 'Rumours' });
+    expect(within(list).getAllByRole('listitem')).toHaveLength(5);
+    expect(within(list).queryByText('Liverpool')).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /^Show/ })).not.toBeInTheDocument();
   });
 
   it('opens the Follow modal', async () => {

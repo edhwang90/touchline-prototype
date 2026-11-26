@@ -1,4 +1,5 @@
-import { render, screen, within } from '@testing-library/react';
+import { screen, within } from '@testing-library/react';
+import { renderWithProviders as render } from '@/test/renderWithProviders';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 import { followTargetFixtures } from '@/features/following';
@@ -17,7 +18,7 @@ const makeTracker = (
   ...buildTracker(
     rumourThreadFixtures,
     followTargetFixtures,
-    { club: null, selectedId: null, expandedClubs: [], ...ui },
+    { club: null, selectedId: null, showAll: false, ...ui },
     FIXTURE_NOW,
     'UTC',
   ),
@@ -25,18 +26,20 @@ const makeTracker = (
   now: FIXTURE_NOW,
   setClub: vi.fn(),
   selectThread: vi.fn(),
-  toggleExpanded: vi.fn(),
+  toggleShowAll: vi.fn(),
   retry: vi.fn(),
   ...overrides,
 });
 
 describe('ThreadList', () => {
-  it('lists threads grouped by followed club, three at a time', () => {
+  it('lists threads from every club together, six at a time, each naming its club', () => {
     render(<ThreadList tracker={makeTracker()} onFollowClick={vi.fn()} />);
     expect(screen.getByText('10 tracked')).toBeInTheDocument();
-    const liverpool = screen.getByRole('region', { name: 'Liverpool rumours' });
-    expect(within(liverpool).getAllByRole('listitem')).toHaveLength(3);
-    expect(within(liverpool).getByRole('button', { name: 'Show 2 more' })).toHaveAttribute(
+    const list = screen.getByRole('list', { name: 'Rumours' });
+    expect(within(list).getAllByRole('listitem')).toHaveLength(6);
+    expect(within(list).getAllByText('Liverpool').length).toBeGreaterThan(0);
+    expect(within(list).getAllByText('Real Madrid').length).toBeGreaterThan(0);
+    expect(screen.getByRole('button', { name: 'Show 4 more' })).toHaveAttribute(
       'aria-expanded',
       'false',
     );
@@ -54,13 +57,12 @@ describe('ThreadList', () => {
     expect(tracker.setClub).toHaveBeenCalledWith('Real Madrid');
   });
 
-  it('expands and collapses a club', async () => {
-    const tracker = makeTracker({ expandedClubs: ['Liverpool'] });
+  it('shows every thread, then fewer again', async () => {
+    const tracker = makeTracker({ showAll: true });
     render(<ThreadList tracker={tracker} onFollowClick={vi.fn()} />);
-    const liverpool = screen.getByRole('region', { name: 'Liverpool rumours' });
-    expect(within(liverpool).getAllByRole('listitem')).toHaveLength(5);
-    await userEvent.click(within(liverpool).getByRole('button', { name: 'Show less' }));
-    expect(tracker.toggleExpanded).toHaveBeenCalledWith('Liverpool');
+    expect(screen.getAllByRole('listitem')).toHaveLength(10);
+    await userEvent.click(screen.getByRole('button', { name: 'Show less' }));
+    expect(tracker.toggleShowAll).toHaveBeenCalledOnce();
   });
 
   it('selects a thread and marks the selected one', async () => {
@@ -82,7 +84,7 @@ describe('ThreadList', () => {
   });
 
   it('says when a club has no rumours yet', () => {
-    const tracker = makeTracker({}, { groups: [], club: 'Liverpool', trackedCount: 0 });
+    const tracker = makeTracker({}, { threads: [], club: 'Liverpool', trackedCount: 0 });
     render(<ThreadList tracker={tracker} onFollowClick={vi.fn()} />);
     expect(screen.getByText(/No rumours about Liverpool yet/)).toBeInTheDocument();
   });

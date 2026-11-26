@@ -16,14 +16,14 @@ const makeTracker = (
   ...buildTracker(
     rumourThreadFixtures,
     followTargetFixtures,
-    { club: null, selectedId: 'rt-winger', expandedClubs: [], ...ui },
+    { club: null, selectedId: 'rt-winger', showAll: false, ...ui },
     FIXTURE_NOW,
   ),
   status: 'ready',
   now: FIXTURE_NOW,
   setClub: fn(),
   selectThread: fn(),
-  toggleExpanded: fn(),
+  toggleShowAll: fn(),
   retry: fn(),
   ...overrides,
 });
@@ -41,7 +41,7 @@ type Story = StoryObj<typeof meta>;
 export const Default: Story = {};
 
 export const Expanded: Story = {
-  args: { tracker: makeTracker({ expandedClubs: ['Liverpool', 'Real Madrid'] }) },
+  args: { tracker: makeTracker({ showAll: true }) },
 };
 
 export const OneClub: Story = { args: { tracker: makeTracker({ club: 'Real Madrid' }) } };
@@ -49,7 +49,7 @@ export const OneClub: Story = { args: { tracker: makeTracker({ club: 'Real Madri
 export const Loading: Story = { args: { tracker: makeTracker({}, { status: 'loading' }) } };
 
 export const Empty: Story = {
-  args: { tracker: makeTracker({}, { groups: [], club: 'Chelsea', trackedCount: 0 }) },
+  args: { tracker: makeTracker({}, { threads: [], club: 'Chelsea', trackedCount: 0 }) },
 };
 
 export const ErrorState: Story = { args: { tracker: makeTracker({}, { status: 'error' }) } };

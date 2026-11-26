@@ -12,7 +12,7 @@ export interface ThreadListProps {
   onFollowClick: () => void;
 }
 
-/** The tracker's left column: club chips, Follow, and rumour threads grouped by club with Show more. */
+/** The tracker's left column: club chips, Follow, and rumour threads, newest first, with Show more. */
 export const ThreadList = ({ tracker, onFollowClick }: ThreadListProps) => {
   const isReady = tracker.status === 'ready';
 
@@ -69,49 +69,37 @@ export const ThreadList = ({ tracker, onFollowClick }: ThreadListProps) => {
         </div>
       )}
 
-      {isReady && tracker.groups.length === 0 && (
+      {isReady && tracker.threads.length === 0 && (
         <p className="thread-list-message">
           No rumours about {tracker.club ?? 'the clubs you follow'} yet. New reports will be grouped
           here as they come in.
         </p>
       )}
 
-      {isReady &&
-        tracker.groups.map((group) => (
-          <section
-            key={group.club}
-            className="thread-list-group"
-            aria-label={`${group.club} rumours`}
-          >
-            <h2 className="thread-list-group-head">
-              <ClubCrest {...group.crest} size="xs" />
-              {group.club}
-              <span className="thread-list-group-count">· {group.count}</span>
-              <span className="thread-list-following">Following</span>
-            </h2>
-            <ul className="thread-list-threads">
-              {group.threads.map((summary) => (
-                <li key={summary.thread.id}>
-                  <ThreadCard
-                    summary={summary}
-                    now={tracker.now}
-                    isSelected={summary.thread.id === tracker.selected?.thread.id}
-                    onSelect={() => tracker.selectThread(summary.thread.id)}
-                  />
-                </li>
-              ))}
-            </ul>
-            {group.moreCount > 0 && (
-              <Button
-                className="thread-list-more"
-                aria-expanded={group.isExpanded}
-                onClick={() => tracker.toggleExpanded(group.club)}
-              >
-                {group.isExpanded ? 'Show less' : `Show ${group.moreCount} more`}
-              </Button>
-            )}
-          </section>
-        ))}
+      {isReady && tracker.threads.length > 0 && (
+        <ul className="thread-list-threads" aria-label="Rumours">
+          {tracker.threads.map((summary) => (
+            <li key={summary.thread.id}>
+              <ThreadCard
+                summary={summary}
+                now={tracker.now}
+                isSelected={summary.thread.id === tracker.selected?.thread.id}
+                onSelect={() => tracker.selectThread(summary.thread.id)}
+              />
+            </li>
+          ))}
+        </ul>
+      )}
+
+      {isReady && tracker.moreCount > 0 && (
+        <Button
+          className="thread-list-more"
+          aria-expanded={tracker.showAll}
+          onClick={tracker.toggleShowAll}
+        >
+          {tracker.showAll ? 'Show less' : `Show ${tracker.moreCount} more`}
+        </Button>
+      )}
     </aside>
   );
 };

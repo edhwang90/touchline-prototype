@@ -38,25 +38,16 @@ export interface ClubChip {
   isSelected: boolean;
 }
 
-/** The threads for one followed club, as listed on the left. */
-export interface ClubGroup {
-  club: string;
-  crest: Crest;
-  /** Every thread for the club, shown or not. */
-  count: number;
-  /** The threads shown: the first few, or all of them once expanded. */
+/** Everything the tracker shows, worked out from the threads, follows and UI state. */
+export interface RumourTracker {
+  /** Threads for the current club filter, listed or not. */
+  trackedCount: number;
+  chips: ClubChip[];
+  /** The threads listed, newest activity first: the first few, or all of them after Show more. */
   threads: ThreadSummary[];
   /** Threads past the first few, behind Show more. 0 when they all fit. */
   moreCount: number;
-  isExpanded: boolean;
-}
-
-/** Everything the tracker shows, worked out from the threads, follows and UI state. */
-export interface RumourTracker {
-  /** Threads shown for the current club filter. */
-  trackedCount: number;
-  chips: ClubChip[];
-  groups: ClubGroup[];
+  showAll: boolean;
   /** The club picked in the chips, or null for all followed clubs. */
   club: string | null;
   selected: ThreadSummary | null;

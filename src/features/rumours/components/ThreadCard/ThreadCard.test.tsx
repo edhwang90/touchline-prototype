@@ -1,4 +1,5 @@
-import { render, screen } from '@testing-library/react';
+import { screen } from '@testing-library/react';
+import { renderWithProviders as render } from '@/test/renderWithProviders';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 import { FIXTURE_NOW, threadFixture } from '../../mocks/fixtures';
@@ -19,8 +20,9 @@ const renderCard = (id: string, isSelected = false) => {
 };
 
 describe('ThreadCard', () => {
-  it('shows the move, stage, title, confidence and report count', () => {
+  it('shows the club, move, stage, title, confidence and report count', () => {
     renderCard('rt-cb');
+    expect(screen.getByText('Liverpool')).toBeInTheDocument();
     expect(screen.getByText('Inbound · January window')).toBeInTheDocument();
     expect(screen.getByText('Interest')).toBeInTheDocument();
     expect(screen.getByText('Bundesliga centre-back')).toBeInTheDocument();

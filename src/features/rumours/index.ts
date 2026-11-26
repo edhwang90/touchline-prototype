@@ -1,4 +1,4 @@
-// Rumour tracker: threads grouped by club, deal stage, confidence, weekly reports and the timeline.
+// Rumour tracker: threads with club filters, deal stage, confidence, weekly reports and the timeline.
 export { ConfidenceMeter } from './components/ConfidenceMeter';
 export type { ConfidenceMeterProps } from './components/ConfidenceMeter';
 export { ThreadCard } from './components/ThreadCard';
@@ -11,13 +11,12 @@ export {
   buildTracker,
   rumoursKeys,
   summarizeThread,
-  THREADS_PER_CLUB,
+  THREADS_SHOWN,
   useRumourTracker,
 } from './hooks/useRumourTracker';
 export type { RumourTrackerState, TrackerUi } from './hooks/useRumourTracker';
 export type {
   ClubChip,
-  ClubGroup,
   DealStage,
   ReportStance,
   RumourReport,

@@ -15,7 +15,7 @@ const summary = (id: string) => summarizeThread(threadFixture(id), FIXTURE_NOW, 
 const ui = (overrides: Partial<TrackerUi> = {}): TrackerUi => ({
   club: null,
   selectedId: null,
-  expandedClubs: [],
+  showAll: false,
   ...overrides,
 });
 const build = (overrides?: Partial<TrackerUi>, targets = followTargetFixtures) =>
@@ -56,25 +56,22 @@ describe('summarizeThread', () => {
 });
 
 describe('buildTracker', () => {
-  it('groups threads by followed club, newest activity first, three at a time', () => {
+  it('lists threads from every followed club together, newest activity first, six at a time', () => {
     const tracker = build();
     expect(tracker.trackedCount).toBe(10);
-    expect(tracker.groups.map((g) => [g.club, g.count, g.moreCount])).toEqual([
-      ['Liverpool', 5, 2],
-      ['Real Madrid', 5, 2],
-    ]);
-    expect(titles(tracker.groups[0]?.threads ?? [])).toEqual([
+    expect(tracker.moreCount).toBe(4);
+    expect(titles(tracker.threads)).toEqual([
       'Midfielder ahead of January',
       'Young winger from the Eredivisie',
+      'Teenage Brazilian midfielder',
+      'Full-back linked with a summer move',
       'Academy goalkeeper loan',
+      'Young winger loan',
     ]);
   });
 
-  it('shows every thread for an expanded club', () => {
-    const tracker = build({ expandedClubs: ['Liverpool'] });
-    expect(tracker.groups[0]?.threads).toHaveLength(5);
-    expect(tracker.groups[0]?.isExpanded).toBe(true);
-    expect(tracker.groups[1]?.threads).toHaveLength(3);
+  it('lists every thread after Show more', () => {
+    expect(build({ showAll: true }).threads).toHaveLength(10);
   });
 
   it('has an All followed chip, then one chip per followed club with its count', () => {
@@ -88,7 +85,8 @@ describe('buildTracker', () => {
   it('narrows to the picked club', () => {
     const tracker = build({ club: 'Real Madrid' });
     expect(tracker.trackedCount).toBe(5);
-    expect(tracker.groups.map((g) => g.club)).toEqual(['Real Madrid']);
+    expect(new Set(tracker.threads.map((s) => s.thread.club))).toEqual(new Set(['Real Madrid']));
+    expect(tracker.moreCount).toBe(0);
     expect(tracker.chips.find((c) => c.isSelected)?.label).toBe('Real Madrid');
   });
 
@@ -114,24 +112,21 @@ describe('buildTracker', () => {
 
   it('is empty when no followed club has rumours', () => {
     const tracker = build({}, []);
-    expect(tracker.groups).toEqual([]);
+    expect(tracker.threads).toEqual([]);
     expect(tracker.selected).toBeNull();
   });
 });
 
 describe('useRumourTracker', () => {
   beforeEach(() => {
-    useRumoursStore.setState({ club: null, selectedId: null, expandedClubs: [] });
+    useRumoursStore.setState({ club: null, selectedId: null, showAll: false });
   });
 
   it('loads the mock threads with today’s reports still new', async () => {
     const { result } = renderHook(() => useRumourTracker(), { wrapper: createQueryWrapper() });
     await waitFor(() => expect(result.current.status).toBe('ready'));
     expect(result.current.trackedCount).toBe(10);
-    const newThreads = result.current.groups
-      .flatMap((g) => g.threads)
-      .filter((s) => s.newCount > 0)
-      .map((s) => s.thread.id);
+    const newThreads = result.current.threads.filter((s) => s.newCount > 0).map((s) => s.thread.id);
     expect(newThreads).toEqual(expect.arrayContaining(['rt-winger', 'rt-midfielder']));
   });
 });

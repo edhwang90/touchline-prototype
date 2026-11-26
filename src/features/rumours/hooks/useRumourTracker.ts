@@ -5,7 +5,6 @@ import { calendarDaysFrom } from '@/utils';
 import { rumoursService } from '../services/rumoursService';
 import type {
   ClubChip,
-  ClubGroup,
   ReportStance,
   RumourThread,
   RumourTracker,
@@ -17,8 +16,8 @@ export const rumoursKeys = {
   all: ['rumours'] as const,
 };
 
-/** Threads listed per club before Show more. */
-export const THREADS_PER_CLUB = 3;
+/** Threads listed before Show more. The design shows six (three for each of two clubs). */
+export const THREADS_SHOWN = 6;
 
 const AGAINST: ReadonlySet<ReportStance> = new Set(['denies', 'disputes']);
 const CONFIRMED: ReadonlySet<ReportStance> = new Set(['confirms', 'fee_agreed']);
@@ -58,13 +57,13 @@ export const summarizeThread = (
 export interface TrackerUi {
   club: string | null;
   selectedId: string | null;
-  expandedClubs: string[];
+  showAll: boolean;
 }
 
 /**
- * Builds the tracker: threads about followed clubs, newest activity first, as club chips and
- * per-club groups, plus the selected thread. Falls back to the first listed thread when nothing
- * valid is selected, and to every club when the picked club is no longer followed.
+ * Builds the tracker: threads about followed clubs, newest activity first, the club chips, and
+ * the selected thread. Falls back to the first listed thread when nothing valid is selected, and
+ * to every club when the picked club is no longer followed.
  */
 export const buildTracker = (
   threads: RumourThread[],
@@ -93,28 +92,14 @@ export const buildTracker = (
     })),
   ];
 
-  const groups: ClubGroup[] = clubs
-    .filter((c) => club === null || c.name === club)
-    .map((c) => {
-      const all = threadsOf(c.name);
-      const isExpanded = ui.expandedClubs.includes(c.name);
-      return {
-        club: c.name,
-        crest: toCrest(c),
-        count: all.length,
-        threads: isExpanded ? all : all.slice(0, THREADS_PER_CLUB),
-        moreCount: Math.max(0, all.length - THREADS_PER_CLUB),
-        isExpanded,
-      };
-    })
-    .filter((g) => g.count > 0);
-
   return {
     trackedCount: visible.length,
     chips,
-    groups,
+    threads: ui.showAll ? visible : visible.slice(0, THREADS_SHOWN),
+    moreCount: Math.max(0, visible.length - THREADS_SHOWN),
+    showAll: ui.showAll,
     club,
-    selected: visible.find((s) => s.thread.id === ui.selectedId) ?? groups[0]?.threads[0] ?? null,
+    selected: visible.find((s) => s.thread.id === ui.selectedId) ?? visible[0] ?? null,
   };
 };
 
@@ -124,14 +109,14 @@ export const useRumourTracker = () => {
   const follows = useFollowTargets();
   const club = useRumoursStore((state) => state.club);
   const selectedId = useRumoursStore((state) => state.selectedId);
-  const expandedClubs = useRumoursStore((state) => state.expandedClubs);
+  const showAll = useRumoursStore((state) => state.showAll);
   const setClub = useRumoursStore((state) => state.setClub);
   const selectThread = useRumoursStore((state) => state.selectThread);
-  const toggleExpanded = useRumoursStore((state) => state.toggleExpanded);
+  const toggleShowAll = useRumoursStore((state) => state.toggleShowAll);
   const now = new Date();
 
   return {
-    ...buildTracker(query.data ?? [], follows.targets, { club, selectedId, expandedClubs }, now),
+    ...buildTracker(query.data ?? [], follows.targets, { club, selectedId, showAll }, now),
     status:
       query.isPending || follows.status === 'loading'
         ? 'loading'
@@ -141,7 +126,7 @@ export const useRumourTracker = () => {
     now,
     setClub,
     selectThread,
-    toggleExpanded,
+    toggleShowAll,
     retry: () => {
       void query.refetch();
       follows.retry();

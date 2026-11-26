@@ -33,7 +33,16 @@
   width: 100%;
 }
 
+.thread-card-club {
+  display: flex;
+  align-items: center;
+  gap: 0.375rem;
+  font-size: var(--text-sm);
+  font-weight: 600;
+}
+
 .thread-card-meta {
+  margin-top: 2px;
   font-size: var(--text-sm);
   color: var(--color-text-secondary);
 }
