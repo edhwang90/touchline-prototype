@@ -2,6 +2,7 @@
 .placeholder-page {
   flex: 1;
   padding: var(--space-xl);
+  overflow-y: auto;
 }
 
 .placeholder-page-title {

@@ -1,10 +1,11 @@
 .main-layout {
   display: flex;
   flex-direction: column;
-  min-height: 100vh;
+  height: 100vh; // fixed to the viewport so each panel scrolls on its own
 }
 
 .main-layout-body {
   display: flex;
   flex: 1;
+  min-height: 0;
 }
