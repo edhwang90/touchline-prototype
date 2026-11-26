@@ -18,7 +18,7 @@ export interface StoryRowProps {
 }
 
 /** One story in the feed: time, type tag, headline, club, league, source and its rating. */
-export function StoryRow({ story }: StoryRowProps) {
+export const StoryRow = ({ story }: StoryRowProps) => {
   const { day, time } = formatStoryDate(story.publishedAt);
   const rating = story.source.rating;
   const crest = useCrest(story.club);
@@ -71,4 +71,4 @@ export function StoryRow({ story }: StoryRowProps) {
       </div>
     </li>
   );
-}
+};

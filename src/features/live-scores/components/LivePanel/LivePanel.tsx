@@ -18,7 +18,7 @@ export interface LivePanelProps {
   panel: LivePanelState;
 }
 
-function GroupHeading({ group, suffix }: { group: MatchGroup; suffix: string }) {
+const GroupHeading = ({ group, suffix }: { group: MatchGroup; suffix: string }) => {
   return (
     <h3 className="live-panel-group-title">
       <ClubCrest {...group.crest} size="sm" />
@@ -26,9 +26,9 @@ function GroupHeading({ group, suffix }: { group: MatchGroup; suffix: string }) 
       <span className="live-panel-group-count">· {suffix}</span>
     </h3>
   );
-}
+};
 
-function FollowingTab({ panel }: LivePanelProps) {
+const FollowingTab = ({ panel }: LivePanelProps) => {
   const { pinned, followingGroups, followingCount, update } = panel.data;
   const togglePin = (match: PanelMatch) => () => panel.togglePin(match);
   const scorerIn = (match: PanelMatch) =>
@@ -78,9 +78,9 @@ function FollowingTab({ panel }: LivePanelProps) {
       </div>
     </>
   );
-}
+};
 
-function AllTab({ panel }: LivePanelProps) {
+const AllTab = ({ panel }: LivePanelProps) => {
   return (
     <>
       <p className="live-panel-hint">
@@ -132,9 +132,9 @@ function AllTab({ panel }: LivePanelProps) {
       </div>
     </>
   );
-}
+};
 
-function NextUp({ matches, now }: { matches: PanelMatch[]; now: Date }) {
+const NextUp = ({ matches, now }: { matches: PanelMatch[]; now: Date }) => {
   return (
     <section className="live-panel-section" aria-labelledby="live-panel-next">
       <h3 id="live-panel-next" className="live-panel-label">
@@ -177,9 +177,9 @@ function NextUp({ matches, now }: { matches: PanelMatch[]; now: Date }) {
       </ul>
     </section>
   );
-}
+};
 
-function Results({ panel }: LivePanelProps) {
+const Results = ({ panel }: LivePanelProps) => {
   return (
     <section aria-labelledby="live-panel-results">
       <h3 id="live-panel-results" className="live-panel-label">
@@ -210,13 +210,13 @@ function Results({ panel }: LivePanelProps) {
       </ul>
     </section>
   );
-}
+};
 
 /**
  * The live panel on Home: the GOAL alert, pinned matches, matches by league, Next up and Results.
  * Score changes are announced through a polite live region.
  */
-export function LivePanel({ panel }: LivePanelProps) {
+export const LivePanel = ({ panel }: LivePanelProps) => {
   const headingId = useId();
   const { data } = panel;
   const { update } = data;
@@ -275,4 +275,4 @@ export function LivePanel({ panel }: LivePanelProps) {
       )}
     </aside>
   );
-}
+};

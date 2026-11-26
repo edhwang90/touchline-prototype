@@ -12,7 +12,7 @@ export const matchesKeys = {
  * Matches for Home, kept current by Realtime. Realtime changes go straight into the query cache.
  * `scoreChange` is the latest score change Realtime pushed, until dismissed.
  */
-export function useLiveMatches() {
+export const useLiveMatches = () => {
   const queryClient = useQueryClient();
   const [scoreChange, setScoreChange] = useState<ScoreChange | null>(null);
   const query = useQuery({ queryKey: matchesKeys.all, queryFn: matchesService.getMatches });
@@ -44,10 +44,10 @@ export function useLiveMatches() {
     scoreChange,
     dismissScoreChange: () => setScoreChange(null),
   } as const;
-}
+};
 
 /** Pins or unpins a match. The panel updates straight away and rolls back if saving fails. */
-export function usePinMatch() {
+export const usePinMatch = () => {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: ({ id, pinned }: { id: string; pinned: boolean }) =>
@@ -64,4 +64,4 @@ export function usePinMatch() {
       queryClient.setQueryData(matchesKeys.all, context?.previous),
     onSettled: () => queryClient.invalidateQueries({ queryKey: matchesKeys.all }),
   });
-}
+};

@@ -6,7 +6,7 @@ import { toCrest, useFollowTargets } from './useFollowTargets';
 const SESSION_START = new Date().toISOString();
 
 /** The Following rail: followed clubs and leagues in follow order, and which one filters the feed. */
-export function useFollowingRail() {
+export const useFollowingRail = () => {
   const { targets } = useFollowTargets();
   const selected = useFeedFiltersStore((state) => state.scope);
   const select = useFeedFiltersStore((state) => state.setScope);
@@ -21,4 +21,4 @@ export function useFollowingRail() {
     }));
 
   return { items, selected, select };
-}
+};

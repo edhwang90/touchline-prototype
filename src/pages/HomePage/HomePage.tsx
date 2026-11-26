@@ -5,7 +5,7 @@ import { LivePanel, useLivePanel } from '@/features/live-scores';
 import './HomePage.scss';
 
 /** Home: the Following rail, the news feed, and the live panel. */
-export function HomePage() {
+export const HomePage = () => {
   const feed = useFeed();
   const rail = useFollowingRail();
   const followModal = useFollowModal();
@@ -34,4 +34,4 @@ export function HomePage() {
       <FollowModal {...followModal} />
     </div>
   );
-}
+};

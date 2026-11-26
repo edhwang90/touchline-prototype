@@ -16,7 +16,7 @@ export interface ModalProps {
  * A modal dialog built on the native `<dialog>`: the page behind is inert, so focus stays inside,
  * and Escape closes it. Put `autoFocus` on the field that should take focus first.
  */
-export function Modal({ open, onClose, title, description, children }: ModalProps) {
+export const Modal = ({ open, onClose, title, description, children }: ModalProps) => {
   const ref = useRef<HTMLDialogElement>(null);
   const titleId = useId();
 
@@ -52,4 +52,4 @@ export function Modal({ open, onClose, title, description, children }: ModalProp
       </div>
     </dialog>
   );
-}
+};

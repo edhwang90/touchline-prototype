@@ -10,7 +10,7 @@ export interface FeedListProps {
 }
 
 /** The Home news feed: stories, then Load more and a count. Handles loading, error and empty states. */
-export function FeedList({ feed }: FeedListProps) {
+export const FeedList = ({ feed }: FeedListProps) => {
   if (feed.status === 'loading') {
     return (
       <p className="feed-list-message" role="status">
@@ -57,4 +57,4 @@ export function FeedList({ feed }: FeedListProps) {
       </div>
     </>
   );
-}
+};

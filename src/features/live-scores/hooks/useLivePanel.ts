@@ -21,19 +21,19 @@ export const matchAnchorId = (matchId: string) => `match-${matchId}`;
 
 const isLive = (m: Match) => m.status === 'live' || m.status === 'half_time';
 
-function outcomeOf(m: PanelMatch): ResultMatch['outcome'] {
+const outcomeOf = (m: PanelMatch): ResultMatch['outcome'] => {
   if (m.home.followed === m.away.followed) return null;
   const [mine, theirs] = m.home.followed
     ? [m.home.score ?? 0, m.away.score ?? 0]
     : [m.away.score ?? 0, m.home.score ?? 0];
   return mine > theirs ? 'W' : mine < theirs ? 'L' : 'D';
-}
+};
 
 /** Says what a score change did, from the scorer's side: "Liverpool take the lead". */
-function summarise(
+const summarise = (
   match: PanelMatch,
   change: ScoreChange,
-): Pick<PanelUpdate, 'scorer' | 'summary'> {
+): Pick<PanelUpdate, 'scorer' | 'summary'> => {
   const home = match.home.score ?? 0;
   const away = match.away.score ?? 0;
   const scorer = home > change.before.home ? 'home' : away > change.before.away ? 'away' : null;
@@ -53,7 +53,7 @@ function summarise(
           ? `${team} take the lead`
           : `${team} extend the lead`;
   return { scorer, summary };
-}
+};
 
 /**
  * Sorts matches into what the live panel shows. Pure, so it's tested without React.
@@ -61,12 +61,12 @@ function summarise(
  * Next up and Results only list followed clubs' matches.
  * A goal in a pinned or followed match becomes the GOAL alert; other score changes are only announced.
  */
-export function buildLivePanel(
+export const buildLivePanel = (
   matches: Match[],
   targets: FollowTarget[],
   now: Date,
   change: ScoreChange | null = null,
-): LivePanelData {
+): LivePanelData => {
   const byName = new Map(targets.map((t) => [t.name, t]));
   const followed = (name: string, kind: FollowTarget['kind']) => {
     const target = byName.get(name);
@@ -162,13 +162,13 @@ export function buildLivePanel(
       .map((m) => ({ ...m, outcome: outcomeOf(m) })),
     update,
   };
-}
+};
 
 /**
  * Everything the live panel needs: its matches, the latest score update, the selected tab,
  * pinning and following a league.
  */
-export function useLivePanel() {
+export const useLivePanel = () => {
   const live = useLiveMatches();
   const { targets } = useFollowTargets();
   const pin = usePinMatch();
@@ -188,7 +188,7 @@ export function useLivePanel() {
     togglePin: (match: PanelMatch) => pin.mutate({ id: match.id, pinned: !match.pinned }),
     followLeague: (id: string) => follow.mutate(id),
   };
-}
+};
 
 /** What `useLivePanel` returns. */
 export type LivePanelState = ReturnType<typeof useLivePanel>;

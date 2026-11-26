@@ -9,7 +9,7 @@ const NAV_ITEMS = [
 ] as const;
 
 /** Top bar: Touchline logo and the main navigation. The current page is marked for screen readers. */
-export function AppHeader() {
+export const AppHeader = () => {
   return (
     <header className="app-header">
       <Link to={PATHS.home} className="app-header-brand">
@@ -35,4 +35,4 @@ export function AppHeader() {
       </nav>
     </header>
   );
-}
+};

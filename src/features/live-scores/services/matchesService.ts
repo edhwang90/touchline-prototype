@@ -28,7 +28,7 @@ const MOCK_GOAL = {
 } satisfies { id: string; changes: Partial<MatchRow> };
 
 /** Maps a `matches` row (snake_case) to a parsed app `Match` (camelCase). */
-export function toMatch(row: MatchRow): Match {
+export const toMatch = (row: MatchRow): Match => {
   return matchSchema.parse({
     id: row.id,
     competition: row.competition,
@@ -43,7 +43,7 @@ export function toMatch(row: MatchRow): Match {
     lastEvent: row.last_event,
     pinned: row.pinned_at !== null,
   });
-}
+};
 
 /** Reads matches and pins from Supabase, or from mocks when `VITE_USE_MOCKS=true`. */
 export const matchesService = {

@@ -10,7 +10,7 @@ export interface StoryDate {
  * Splits an ISO timestamp into a short day and a 24-hour time.
  * Uses the user's time zone unless one is given (tests pass "UTC").
  */
-export function formatStoryDate(iso: string, timeZone?: string): StoryDate {
+export const formatStoryDate = (iso: string, timeZone?: string): StoryDate => {
   const date = new Date(iso);
   const day = new Intl.DateTimeFormat('en-GB', {
     weekday: 'short',
@@ -27,7 +27,7 @@ export function formatStoryDate(iso: string, timeZone?: string): StoryDate {
     timeZone,
   }).format(date);
   return { day, time };
-}
+};
 
 /** A kick-off split for the Next up date tile. */
 export interface KickoffDate {
@@ -44,7 +44,7 @@ export interface KickoffDate {
 }
 
 /** Splits a kick-off for the date tile, with how many calendar days away it is. */
-export function formatKickoff(iso: string, now: Date, timeZone?: string): KickoffDate {
+export const formatKickoff = (iso: string, now: Date, timeZone?: string): KickoffDate => {
   const date = new Date(iso);
   const part = (options: Intl.DateTimeFormatOptions) =>
     new Intl.DateTimeFormat('en-GB', { ...options, timeZone }).format(date);
@@ -67,11 +67,11 @@ export function formatKickoff(iso: string, now: Date, timeZone?: string): Kickof
     time: formatStoryDate(iso, timeZone).time,
     relative: new Intl.RelativeTimeFormat('en-GB', { numeric: 'auto' }).format(days, 'day'),
   };
-}
+};
 
 /** How long ago something happened: "just now" under a minute, then "5 minutes ago". */
-export function formatAgo(iso: string, now: Date): string {
+export const formatAgo = (iso: string, now: Date): string => {
   const minutes = Math.floor((now.getTime() - new Date(iso).getTime()) / 60_000);
   if (minutes < 1) return 'just now';
   return new Intl.RelativeTimeFormat('en-GB', { numeric: 'auto' }).format(-minutes, 'minute');
-}
+};

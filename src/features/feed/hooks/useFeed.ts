@@ -10,7 +10,7 @@ export const feedKeys = {
 };
 
 /** Feed stories for the current type filter and rail selection, loaded a page at a time. */
-export function useFeed(): FeedState {
+export const useFeed = (): FeedState => {
   const filter = useFeedFiltersStore((state) => state.type);
   const scope = useFeedFiltersStore((state) => state.scope);
   const query = useInfiniteQuery({
@@ -34,4 +34,4 @@ export function useFeed(): FeedState {
     loadMore: () => void query.fetchNextPage(),
     retry: () => void query.refetch(),
   };
-}
+};

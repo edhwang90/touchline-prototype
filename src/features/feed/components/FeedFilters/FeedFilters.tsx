@@ -11,7 +11,7 @@ const FILTERS: ReadonlyArray<{ value: FeedFilter; label: string }> = [
 ];
 
 /** All / News / Transfers / Rumours toggles for the feed. */
-export function FeedFilters() {
+export const FeedFilters = () => {
   const type = useFeedFiltersStore((state) => state.type);
   const setType = useFeedFiltersStore((state) => state.setType);
 
@@ -29,4 +29,4 @@ export function FeedFilters() {
       ))}
     </div>
   );
-}
+};

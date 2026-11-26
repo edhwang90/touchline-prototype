@@ -21,7 +21,13 @@ export interface TabsProps<T extends string> {
 }
 
 /** A segmented tab list and its panel. Arrow keys, Home and End move between tabs. */
-export function Tabs<T extends string>({ label, tabs, value, onChange, children }: TabsProps<T>) {
+export const Tabs = <T extends string>({
+  label,
+  tabs,
+  value,
+  onChange,
+  children,
+}: TabsProps<T>) => {
   const id = useId();
   const listRef = useRef<HTMLDivElement>(null);
   const tabId = (tab: T) => `${id}-tab-${tab}`;
@@ -73,4 +79,4 @@ export function Tabs<T extends string>({ label, tabs, value, onChange, children 
       </div>
     </>
   );
-}
+};

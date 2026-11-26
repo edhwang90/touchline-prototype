@@ -26,7 +26,7 @@ const EVERYTHING: FollowingRailItem = {
 };
 
 /** The left rail on Home: Everything, then each followed club and league, then Follow a club or league. */
-export function FollowingRail({ items, selected, onSelect, onAddClick }: FollowingRailProps) {
+export const FollowingRail = ({ items, selected, onSelect, onAddClick }: FollowingRailProps) => {
   const headingId = useId();
   const rows = [EVERYTHING, ...items];
 
@@ -72,4 +72,4 @@ export function FollowingRail({ items, selected, onSelect, onAddClick }: Followi
       </button>
     </aside>
   );
-}
+};

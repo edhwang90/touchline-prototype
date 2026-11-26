@@ -4,17 +4,18 @@ import type { ReactElement, ReactNode } from 'react';
 import { MemoryRouter } from 'react-router';
 
 /** A QueryClient for one test: no retries, so errors surface straight away. */
-export function createTestQueryClient(): QueryClient {
+export const createTestQueryClient = (): QueryClient => {
   return new QueryClient({ defaultOptions: { queries: { retry: false } } });
-}
+};
 
 /** A wrapper for `renderHook` with a fresh QueryClient. */
-export function createQueryWrapper() {
+export const createQueryWrapper = () => {
   const queryClient = createTestQueryClient();
-  return function QueryWrapper({ children }: { children: ReactNode }) {
-    return <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>;
-  };
-}
+  const QueryWrapper = ({ children }: { children: ReactNode }) => (
+    <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>
+  );
+  return QueryWrapper;
+};
 
 /** Options for renderWithProviders. */
 export interface RenderWithProvidersOptions extends Omit<RenderOptions, 'wrapper'> {
@@ -23,17 +24,17 @@ export interface RenderWithProvidersOptions extends Omit<RenderOptions, 'wrapper
 }
 
 /** Renders UI the way the app does: inside a fresh QueryClient and a router. */
-export function renderWithProviders(
+export const renderWithProviders = (
   ui: ReactElement,
   { route = '/', ...options }: RenderWithProvidersOptions = {},
-) {
+) => {
   const queryClient = createTestQueryClient();
-  function Wrapper({ children }: { children: ReactNode }) {
+  const Wrapper = ({ children }: { children: ReactNode }) => {
     return (
       <QueryClientProvider client={queryClient}>
         <MemoryRouter initialEntries={[route]}>{children}</MemoryRouter>
       </QueryClientProvider>
     );
-  }
+  };
   return { queryClient, ...render(ui, { wrapper: Wrapper, ...options }) };
-}
+};

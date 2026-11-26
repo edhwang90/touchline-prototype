@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { describe, expect, it } from 'vitest';
 import { Tabs } from './Tabs';
 
-function Harness() {
+const Harness = () => {
   const [value, setValue] = useState<'following' | 'all'>('following');
   return (
     <Tabs
@@ -19,7 +19,7 @@ function Harness() {
       <p>Panel: {value}</p>
     </Tabs>
   );
-}
+};
 
 describe('Tabs', () => {
   it('marks the selected tab and labels the panel with it', () => {

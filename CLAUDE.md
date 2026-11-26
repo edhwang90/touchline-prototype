@@ -159,6 +159,7 @@ Page/Component → query hook (useQuery/useMutation) → service → supabase | 
 ## Code Standards
 
 * Functional components only. No class components, except the error boundary if a library doesn't provide one.
+* Write components, hooks, services, and utils as arrow functions assigned to a `const` (`export const Button = (props: ButtonProps) => { … };`), not `function` declarations. The exception is a function that needs its own `this`, such as a prototype polyfill.
 * Put all business logic in **custom hooks** (`useFeed`, `useFollowClub`, `useRumourThread`, `useAuth`). Components handle rendering only.
 * React Compiler handles memoization. Don't hand-write `useMemo`, `useCallback`, or `React.memo`.
 * Every feature folder has a barrel export (`index.ts`). Import from the barrel, not from deep paths.

@@ -10,7 +10,7 @@ export interface PinButtonProps {
 }
 
 /** Pins a match to the top of the live panel, or unpins it. */
-export function PinButton({ pinned, matchName, onClick }: PinButtonProps) {
+export const PinButton = ({ pinned, matchName, onClick }: PinButtonProps) => {
   return (
     <button
       type="button"
@@ -22,4 +22,4 @@ export function PinButton({ pinned, matchName, onClick }: PinButtonProps) {
       <Pin size={14} aria-hidden="true" fill={pinned ? 'currentColor' : 'none'} />
     </button>
   );
-}
+};

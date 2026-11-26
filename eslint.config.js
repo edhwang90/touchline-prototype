@@ -32,11 +32,16 @@ export default tseslint.config(
       'react-hooks/exhaustive-deps': 'warn',
       'react-refresh/only-export-components': ['warn', { allowConstantExport: true }],
       '@typescript-eslint/no-explicit-any': 'error',
+      'func-style': ['error', 'expression'],
       'no-restricted-syntax': [
         'error',
         {
           selector: "JSXAttribute[name.name='style']",
           message: 'Use a kebab-case className and SCSS instead of inline styles.',
+        },
+        {
+          selector: 'VariableDeclarator > FunctionExpression',
+          message: 'Use an arrow function: `const name = (...) => { ... };`.',
         },
       ],
       'no-restricted-imports': [

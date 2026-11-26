@@ -16,7 +16,7 @@ export interface LiveMatchCardProps {
 const percentOf90 = (minute: number) => `${(Math.min(minute, 90) / 90) * 100}%`;
 
 /** A pinned live match: score, minute, a timeline with goals marked, and the latest event. */
-export function LiveMatchCard({ match, onTogglePin, scorer = null }: LiveMatchCardProps) {
+export const LiveMatchCard = ({ match, onTogglePin, scorer = null }: LiveMatchCardProps) => {
   const name = `${match.home.name} v ${match.away.name}`;
   const sides = [
     { key: 'home', side: match.home },
@@ -108,4 +108,4 @@ export function LiveMatchCard({ match, onTogglePin, scorer = null }: LiveMatchCa
       {match.lastEvent && <p className="live-match-card-event">{match.lastEvent}</p>}
     </article>
   );
-}
+};

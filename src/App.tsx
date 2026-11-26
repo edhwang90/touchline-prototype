@@ -5,7 +5,7 @@ import { queryClient } from '@/lib/queryClient';
 import { router } from '@/routes';
 
 /** The app root: server-state provider, theme, and routes. */
-export function App() {
+export const App = () => {
   useApplyTheme();
 
   return (
@@ -13,4 +13,4 @@ export function App() {
       <RouterProvider router={router} />
     </QueryClientProvider>
   );
-}
+};

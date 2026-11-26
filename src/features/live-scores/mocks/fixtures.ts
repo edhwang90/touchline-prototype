@@ -39,7 +39,7 @@ export const goalPanelFixture: LivePanelData = buildLivePanel(
 );
 
 /** Returns a panel match by id, e.g. "m-liv-che". */
-export function panelMatch(id: string): PanelMatch {
+export const panelMatch = (id: string): PanelMatch => {
   const all = [
     ...livePanelFixture.pinned,
     ...livePanelFixture.allGroups.flatMap((g) => g.matches),
@@ -49,4 +49,4 @@ export function panelMatch(id: string): PanelMatch {
   const match = all.find((m) => m.id === id);
   if (!match) throw new Error(`No panel match ${id}`);
   return match;
-}
+};

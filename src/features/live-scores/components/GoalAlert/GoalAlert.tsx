@@ -14,7 +14,7 @@ export interface GoalAlertProps {
 }
 
 /** The GOAL alert at the top of the live panel: new score, what it means, View match and Dismiss. */
-export function GoalAlert({ update, now, onView, onDismiss }: GoalAlertProps) {
+export const GoalAlert = ({ update, now, onView, onDismiss }: GoalAlertProps) => {
   const { match, scorer } = update;
   const score = (side: 'home' | 'away') => (
     <span className={side === scorer ? 'goal-alert-scored' : undefined}>
@@ -63,4 +63,4 @@ export function GoalAlert({ update, now, onView, onDismiss }: GoalAlertProps) {
       </div>
     </div>
   );
-}
+};

@@ -21,14 +21,14 @@ export interface FollowModalProps {
 }
 
 /** Search for a club or league and follow it. Usually spread from `useFollowModal()`. */
-export function FollowModal({
+export const FollowModal = ({
   isOpen,
   close,
   query,
   setQuery,
   suggestions,
   follow,
-}: FollowModalProps) {
+}: FollowModalProps) => {
   return (
     <Modal
       open={isOpen}
@@ -69,4 +69,4 @@ export function FollowModal({
       )}
     </Modal>
   );
-}
+};

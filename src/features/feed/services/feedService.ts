@@ -18,7 +18,7 @@ const pageSize = (offset: number) => (offset === 0 ? FEED_PAGE_SIZE : FEED_MORE_
 const mockRows = storyRows as StoryRow[];
 
 /** Maps a `stories` row (snake_case) to a parsed app `Story` (camelCase). */
-export function toStory(row: StoryRow): Story {
+export const toStory = (row: StoryRow): Story => {
   return storySchema.parse({
     id: row.id,
     publishedAt: row.published_at,
@@ -29,20 +29,20 @@ export function toStory(row: StoryRow): Story {
     competition: row.competition,
     source: { name: row.source_name, rating: row.source_rating },
   });
-}
+};
 
-function toPage(rows: StoryRow[], total: number, offset: number): FeedPage {
+const toPage = (rows: StoryRow[], total: number, offset: number): FeedPage => {
   const next = offset + rows.length;
   return { stories: rows.map(toStory), total, nextOffset: next < total ? next : null };
-}
+};
 
-function getMockPage(filter: FeedFilter, scope: string | null, offset: number): FeedPage {
+const getMockPage = (filter: FeedFilter, scope: string | null, offset: number): FeedPage => {
   const matching = mockRows
     .filter((row) => filter === 'all' || row.type === filter)
     .filter((row) => !scope || row.club === scope || row.competition === scope)
     .sort((a, b) => b.published_at.localeCompare(a.published_at));
   return toPage(matching.slice(offset, offset + pageSize(offset)), matching.length, offset);
-}
+};
 
 /** Reads feed stories from Supabase, or from mocks when `VITE_USE_MOCKS=true`. */
 export const feedService = {

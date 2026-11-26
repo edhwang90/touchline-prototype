@@ -11,7 +11,7 @@ export interface LiveMatchRowProps {
 }
 
 /** A compact live match in a league group: minute, "AVL 0–0 MCI", kick-off, and a pin button. */
-export function LiveMatchRow({ match, onTogglePin }: LiveMatchRowProps) {
+export const LiveMatchRow = ({ match, onTogglePin }: LiveMatchRowProps) => {
   const { home, away } = match;
   const score = `${home.score ?? 0}–${away.score ?? 0}`;
 
@@ -34,4 +34,4 @@ export function LiveMatchRow({ match, onTogglePin }: LiveMatchRowProps) {
       />
     </li>
   );
-}
+};

@@ -3,7 +3,7 @@ import { useUiStore } from '@/store';
 import { useMediaQuery } from './useMediaQuery';
 
 /** Sets `<html data-theme>` from the theme preference. "System" follows the OS. */
-export function useApplyTheme(): void {
+export const useApplyTheme = (): void => {
   const preference = useUiStore((state) => state.theme);
   const prefersDark = useMediaQuery('(prefers-color-scheme: dark)');
   const resolved = preference === 'system' ? (prefersDark ? 'dark' : 'light') : preference;
@@ -11,4 +11,4 @@ export function useApplyTheme(): void {
   useEffect(() => {
     document.documentElement.dataset.theme = resolved;
   }, [resolved]);
-}
+};

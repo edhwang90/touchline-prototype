@@ -9,16 +9,16 @@ import { followingKeys, useFollowTargets } from './useFollowTargets';
 export const MAX_SUGGESTIONS = 5;
 
 /** Follows a club or league by id, then refreshes follows. */
-export function useFollow() {
+export const useFollow = () => {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: followingService.follow,
     onSettled: () => queryClient.invalidateQueries({ queryKey: followingKeys.all }),
   });
-}
+};
 
 /** The Follow modal: open state, the search text, matching suggestions and the follow action. */
-export function useFollowModal() {
+export const useFollowModal = () => {
   const isOpen = useUiStore((state) => state.followModalOpen);
   const setOpen = useUiStore((state) => state.setFollowModalOpen);
   const [query, setQuery] = useState('');
@@ -51,4 +51,4 @@ export function useFollowModal() {
       setQuery('');
     },
   };
-}
+};

@@ -15,7 +15,7 @@ export interface ClubCrestProps {
 }
 
 /** A small lettered badge for a club or league. Decorative: the name always sits next to it. */
-export function ClubCrest({ code, kind, tone = 'neutral', size = 'md' }: ClubCrestProps) {
+export const ClubCrest = ({ code, kind, tone = 'neutral', size = 'md' }: ClubCrestProps) => {
   return (
     <span
       aria-hidden="true"
@@ -24,4 +24,4 @@ export function ClubCrest({ code, kind, tone = 'neutral', size = 'md' }: ClubCre
       {code}
     </span>
   );
-}
+};

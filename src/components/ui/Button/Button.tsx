@@ -13,15 +13,15 @@ export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
 }
 
 /** The standard button. Use `pressed` for toggles such as feed filters. */
-export function Button({
+export const Button = ({
   variant = 'secondary',
   pressed,
   className,
   type = 'button',
   ...rest
-}: ButtonProps) {
+}: ButtonProps) => {
   const classes = ['button', `button-${variant}`, pressed ? 'button-pressed' : '', className ?? '']
     .filter(Boolean)
     .join(' ');
   return <button type={type} aria-pressed={pressed} className={classes} {...rest} />;
-}
+};

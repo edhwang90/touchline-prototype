@@ -3,7 +3,7 @@ import { AppHeader } from '@/components/shared';
 import './MainLayout.scss';
 
 /** Page frame for signed-in pages: the header, then the current page. */
-export function MainLayout() {
+export const MainLayout = () => {
   return (
     <div className="main-layout">
       <AppHeader />
@@ -12,4 +12,4 @@ export function MainLayout() {
       </div>
     </div>
   );
-}
+};

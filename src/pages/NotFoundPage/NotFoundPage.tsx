@@ -3,7 +3,7 @@ import { PATHS } from '@/config/paths';
 import '../placeholder.scss';
 
 /** Shown for any URL that isn't a page. */
-export function NotFoundPage() {
+export const NotFoundPage = () => {
   return (
     <main className="placeholder-page">
       <h1 className="placeholder-page-title">Page not found</h1>
@@ -14,4 +14,4 @@ export function NotFoundPage() {
       </p>
     </main>
   );
-}
+};

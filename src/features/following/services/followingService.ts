@@ -11,7 +11,7 @@ type FollowTargetRow = Database['public']['Tables']['follow_targets']['Row'];
 const mockRows = (targetRows as FollowTargetRow[]).map((row) => ({ ...row }));
 
 /** Maps a `follow_targets` row (snake_case) to a parsed app `FollowTarget` (camelCase). */
-export function toFollowTarget(row: FollowTargetRow): FollowTarget {
+export const toFollowTarget = (row: FollowTargetRow): FollowTarget => {
   return followTargetSchema.parse({
     id: row.id,
     name: row.name,
@@ -21,7 +21,7 @@ export function toFollowTarget(row: FollowTargetRow): FollowTarget {
     crestTone: row.crest_tone,
     followedAt: row.followed_at,
   });
-}
+};
 
 /** Reads and changes follows in Supabase, or in mocks when `VITE_USE_MOCKS=true`. */
 export const followingService = {

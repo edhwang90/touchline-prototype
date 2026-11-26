@@ -1,7 +1,7 @@
 import { useSyncExternalStore } from 'react';
 
 /** Whether a CSS media query matches right now. Re-renders when it changes. */
-export function useMediaQuery(query: string): boolean {
+export const useMediaQuery = (query: string): boolean => {
   return useSyncExternalStore(
     (onChange) => {
       const list = window.matchMedia(query);
@@ -11,4 +11,4 @@ export function useMediaQuery(query: string): boolean {
     () => window.matchMedia(query).matches,
     () => false,
   );
-}
+};
