@@ -273,11 +273,24 @@
   flex-direction: column;
   align-items: center;
 
+  // The line runs above and below each dot so it joins up from one report to the next.
+  &::before,
   &::after {
     content: '';
-    flex: 1;
     width: 2px;
     background: var(--color-border);
+  }
+
+  &::before {
+    flex: 0 0 14px;
+  }
+
+  &::after {
+    flex: 1;
+  }
+
+  .thread-detail-report:first-child &::before {
+    visibility: hidden;
   }
 }
 
@@ -285,7 +298,6 @@
   flex: none;
   width: 12px;
   height: 12px;
-  margin-top: 14px;
   border: 2px solid var(--color-accent);
   border-radius: 50%;
   background: var(--color-bg);
