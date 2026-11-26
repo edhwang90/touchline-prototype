@@ -1,0 +1,408 @@
+{
+  "followed": [
+    "Liverpool",
+    "Real Madrid"
+  ],
+  "matches": [
+    {
+      "id": "rma",
+      "comp": "La Liga",
+      "round": "Matchday 14",
+      "ko": "16:15",
+      "venue": "Bernabéu",
+      "min": "67′",
+      "mins": 67,
+      "home": "Real Madrid",
+      "away": "Sevilla",
+      "hc": "RMA",
+      "ac": "SEV",
+      "hs": 2,
+      "as": 1,
+      "last": "61′ Goal · Real Madrid"
+    },
+    {
+      "id": "ars",
+      "comp": "Premier League",
+      "round": "Matchday 13",
+      "ko": "16:30",
+      "venue": "Anfield",
+      "min": "58′",
+      "mins": 58,
+      "home": "Liverpool",
+      "away": "Chelsea",
+      "hc": "LIV",
+      "ac": "CHE",
+      "hs": 1,
+      "as": 1,
+      "last": "55′ Goal · Chelsea"
+    },
+    {
+      "id": "avl",
+      "comp": "Premier League",
+      "round": "Matchday 13",
+      "ko": "16:30",
+      "venue": "Villa Park",
+      "min": "52′",
+      "mins": 52,
+      "home": "Aston Villa",
+      "away": "Man City",
+      "hc": "AVL",
+      "ac": "MCI",
+      "hs": 0,
+      "as": 0,
+      "last": "48′ Yellow card · Man City"
+    },
+    {
+      "id": "new",
+      "comp": "Premier League",
+      "round": "Matchday 13",
+      "ko": "16:00",
+      "venue": "St James' Park",
+      "min": "HT",
+      "mins": 45,
+      "home": "Newcastle",
+      "away": "Tottenham",
+      "hc": "NEW",
+      "ac": "TOT",
+      "hs": 2,
+      "as": 0,
+      "last": "Half time"
+    }
+  ],
+  "goals": {
+    "rma": [
+      12,
+      38,
+      61
+    ],
+    "ars": [
+      23,
+      55
+    ],
+    "avl": [],
+    "new": [
+      9,
+      31
+    ]
+  },
+  "stories": [
+    {
+      "date": "Sat 28 Nov",
+      "time": "17:21",
+      "type": "News",
+      "headline": "Chelsea level at the Anfield: how the equaliser came about",
+      "club": "Liverpool",
+      "comp": "Premier League",
+      "source": "Beat reporter"
+    },
+    {
+      "date": "Sat 28 Nov",
+      "time": "16:58",
+      "type": "Transfer",
+      "headline": "Liverpool agree fee for midfielder ahead of January window",
+      "club": "Liverpool",
+      "comp": "Premier League",
+      "source": "Official site"
+    },
+    {
+      "date": "Sat 28 Nov",
+      "time": "15:40",
+      "type": "News",
+      "headline": "Manager confirms two starters back in training before Napoli",
+      "club": "Real Madrid",
+      "comp": "La Liga",
+      "source": "Beat reporter"
+    },
+    {
+      "date": "Sat 28 Nov",
+      "time": "14:05",
+      "type": "Rumour",
+      "headline": "Scouts reportedly watched young winger in midweek cup tie",
+      "club": "Liverpool",
+      "comp": "Premier League",
+      "source": "Transfer blog"
+    },
+    {
+      "date": "Sat 28 Nov",
+      "time": "11:30",
+      "type": "News",
+      "headline": "What each league-phase result means for the knockout draw",
+      "club": "Champions League",
+      "comp": "Champions League",
+      "source": "League site"
+    },
+    {
+      "date": "Fri 27 Nov",
+      "time": "22:10",
+      "type": "Rumour",
+      "headline": "Full-back linked with summer move as contract talks stall",
+      "club": "Real Madrid",
+      "comp": "La Liga",
+      "source": "National paper"
+    },
+    {
+      "date": "Fri 27 Nov",
+      "time": "18:45",
+      "type": "Transfer",
+      "headline": "Academy goalkeeper joins second-tier side on loan",
+      "club": "Liverpool",
+      "comp": "Premier League",
+      "source": "Official site"
+    },
+    {
+      "date": "Fri 27 Nov",
+      "time": "16:20",
+      "type": "News",
+      "headline": "Squad list: two academy players travel for the Sevilla game",
+      "club": "Real Madrid",
+      "comp": "La Liga",
+      "source": "Official site"
+    },
+    {
+      "date": "Fri 27 Nov",
+      "time": "13:05",
+      "type": "News",
+      "headline": "Pre-match press conference: five things we learned",
+      "club": "Liverpool",
+      "comp": "Premier League",
+      "source": "Beat reporter"
+    },
+    {
+      "date": "Fri 27 Nov",
+      "time": "09:40",
+      "type": "Rumour",
+      "headline": "Striker's agent in Madrid for early talks, reports claim",
+      "club": "Real Madrid",
+      "comp": "La Liga",
+      "source": "Transfer blog"
+    },
+    {
+      "date": "Thu 26 Nov",
+      "time": "21:15",
+      "type": "News",
+      "headline": "December TV picks confirmed, two Liverpool games moved",
+      "club": "Premier League",
+      "comp": "Premier League",
+      "source": "League site"
+    },
+    {
+      "date": "Thu 26 Nov",
+      "time": "18:30",
+      "type": "Transfer",
+      "headline": "Captain signs contract extension to 2028",
+      "club": "Real Madrid",
+      "comp": "La Liga",
+      "source": "Official site"
+    },
+    {
+      "date": "Thu 26 Nov",
+      "time": "15:50",
+      "type": "Rumour",
+      "headline": "Liverpool among clubs tracking Bundesliga centre-back",
+      "club": "Liverpool",
+      "comp": "Premier League",
+      "source": "National paper"
+    },
+    {
+      "date": "Thu 26 Nov",
+      "time": "12:10",
+      "type": "News",
+      "headline": "Winger out for three weeks with a hamstring strain",
+      "club": "Liverpool",
+      "comp": "Premier League",
+      "source": "Beat reporter"
+    },
+    {
+      "date": "Wed 25 Nov",
+      "time": "23:40",
+      "type": "News",
+      "headline": "Late winner in Bruges keeps Real Madrid top of the table",
+      "club": "Real Madrid",
+      "comp": "Champions League",
+      "source": "League site"
+    },
+    {
+      "date": "Wed 25 Nov",
+      "time": "22:55",
+      "type": "News",
+      "headline": "Liverpool held in Lisbon after a stoppage-time equaliser",
+      "club": "Liverpool",
+      "comp": "Champions League",
+      "source": "Beat reporter"
+    },
+    {
+      "date": "Wed 25 Nov",
+      "time": "17:30",
+      "type": "Rumour",
+      "headline": "Former midfielder open to a return next summer",
+      "club": "Real Madrid",
+      "comp": "La Liga",
+      "source": "Transfer blog"
+    },
+    {
+      "date": "Wed 25 Nov",
+      "time": "10:15",
+      "type": "News",
+      "headline": "New dates set for the postponed matchday 11 fixtures",
+      "club": "La Liga",
+      "comp": "La Liga",
+      "source": "League site"
+    },
+    {
+      "date": "Tue 24 Nov",
+      "time": "20:00",
+      "type": "Transfer",
+      "headline": "Young full-back signs his first professional contract",
+      "club": "Liverpool",
+      "comp": "Premier League",
+      "source": "Official site"
+    },
+    {
+      "date": "Tue 24 Nov",
+      "time": "14:30",
+      "type": "News",
+      "headline": "Podcast: the case for rotating the squad in Europe",
+      "club": "Liverpool",
+      "comp": "Premier League",
+      "source": "Club podcast"
+    },
+    {
+      "date": "Tue 24 Nov",
+      "time": "09:05",
+      "type": "Rumour",
+      "headline": "Scouts spotted at the Brazilian cup final",
+      "club": "Real Madrid",
+      "comp": "La Liga",
+      "source": "National paper"
+    }
+  ],
+  "reliability": {
+    "Official site": 5,
+    "League site": 5,
+    "Beat reporter": 4,
+    "National paper": 4,
+    "Transfer blog": 2,
+    "Club podcast": 3
+  },
+  "typeOf": {
+    "News": "News",
+    "Transfers": "Transfer",
+    "Rumours": "Rumour"
+  },
+  "typeFilters": [
+    "All",
+    "News",
+    "Transfers",
+    "Rumours"
+  ],
+  "otherLeagues": [
+    {
+      "comp": "Serie A",
+      "badge": "SA",
+      "followed": false,
+      "matches": [
+        {
+          "min": "63′",
+          "home": "Inter",
+          "away": "Juventus",
+          "hs": 1,
+          "as": 0
+        },
+        {
+          "min": "60′",
+          "home": "Milan",
+          "away": "Roma",
+          "hs": 0,
+          "as": 0
+        }
+      ]
+    },
+    {
+      "comp": "Bundesliga",
+      "badge": "BL",
+      "followed": false,
+      "matches": [
+        {
+          "min": "70′",
+          "home": "Bayern",
+          "away": "Dortmund",
+          "hs": 3,
+          "as": 1
+        },
+        {
+          "min": "68′",
+          "home": "Leverkusen",
+          "away": "RB Leipzig",
+          "hs": 1,
+          "as": 1
+        }
+      ]
+    },
+    {
+      "comp": "Ligue 1",
+      "badge": "L1",
+      "followed": false,
+      "matches": [
+        {
+          "min": "55′",
+          "home": "PSG",
+          "away": "Lyon",
+          "hs": 2,
+          "as": 0
+        }
+      ]
+    }
+  ],
+  "followedComps": [
+    "Premier League",
+    "La Liga"
+  ],
+  "compOrder": [
+    "Premier League",
+    "La Liga"
+  ],
+  "addCatalog": [
+    {
+      "name": "Chelsea",
+      "code": "CH",
+      "kind": "Club · Premier League",
+      "club": true
+    },
+    {
+      "name": "Arsenal",
+      "code": "AR",
+      "kind": "Club · Premier League",
+      "club": true
+    },
+    {
+      "name": "Napoli",
+      "code": "NA",
+      "kind": "Club · Serie A",
+      "club": true
+    },
+    {
+      "name": "Bayern",
+      "code": "BA",
+      "kind": "Club · Bundesliga",
+      "club": true
+    },
+    {
+      "name": "Serie A",
+      "code": "SA",
+      "kind": "League · Italy",
+      "club": false
+    },
+    {
+      "name": "Bundesliga",
+      "code": "BL",
+      "kind": "League · Germany",
+      "club": false
+    },
+    {
+      "name": "Ligue 1",
+      "code": "L1",
+      "kind": "League · France",
+      "club": false
+    }
+  ]
+}

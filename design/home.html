@@ -1,0 +1,483 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Touchline Home</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500;700&amp;display=swap" rel="stylesheet">
+<style>
+.tl-theme {
+  --color-bg: #F7F6FB;
+  --color-surface: #FFFFFF;
+  --color-sunken: #F1EEF8;
+  --color-active: #E9E5F3;
+  --color-active-alt: #F1EEF8;
+  --color-border: #E3E0EC;
+  --color-border-strong: #CFC8DE;
+  --color-text: #1A1625;
+  --color-text-secondary: #433D52;
+  --color-text-muted: #5E5870;
+  --color-accent-text: #0A7A33;
+  --color-accent-strong-text: #0A7A33;
+  --color-accent-tint: #D4FFE0;
+  --color-accent-tint-text: #0A6B2D;
+  --color-accent-mid: #7FE8A0;
+  --color-accent-halo: #C9FFD8;
+  --color-live: #D9AE00;
+  --color-live-tint: #FFF6CC;
+  --color-live-text: #7A5D00;
+  --color-live-bar: #FFE680;
+  --color-transfer: #3F3A7A;
+  --color-transfer-tint: #EEEBFA;
+  --color-transfer-border: #C9C2EC;
+  --color-on-transfer: #FFFFFF;
+  --color-indigo-tint: #E6E4F5;
+  --color-rumour: #6D3FC0;
+  --color-rumour-border: #C9B5EE;
+  --color-red-tint: #F7E1E3;
+  --color-red-text: #8A1C26;
+  --color-red-border: #E8B4BA;
+  --color-neutral-tint: #EDEAF4;
+  --color-neutral-tint-strong: #DDD7EA;
+  --color-star: #F2B705;
+  --color-backdrop: rgba(26,22,37,0.35);
+  --color-shadow: rgba(26,22,37,0.18);
+  --color-shadow-soft: rgba(26,22,37,0.12);
+}
+.tl-theme[data-theme="dark"] {
+  --color-bg: #120E1A;
+  --color-surface: #1A1524;
+  --color-sunken: #151120;
+  --color-active: #231C31;
+  --color-active-alt: #231C31;
+  --color-border: #2C2440;
+  --color-border-strong: #433860;
+  --color-text: #ECE8F4;
+  --color-text-secondary: #CEC6DE;
+  --color-text-muted: #A79CC0;
+  --color-accent-text: #26FF67;
+  --color-accent-strong-text: #BFFFD2;
+  --color-accent-tint: #123A22;
+  --color-accent-tint-text: #BFFFD2;
+  --color-accent-mid: #1E5C34;
+  --color-accent-halo: #1E5C34;
+  --color-live: #FFE14D;
+  --color-live-tint: #29260C;
+  --color-live-text: #FFEA80;
+  --color-live-bar: #5C4F12;
+  --color-transfer: #C9D2FF;
+  --color-transfer-tint: #1F2440;
+  --color-transfer-border: #3E4778;
+  --color-on-transfer: #1A1F3D;
+  --color-indigo-tint: #25283F;
+  --color-rumour: #C9A7FF;
+  --color-rumour-border: #5A3F8F;
+  --color-red-tint: #3A1C1F;
+  --color-red-text: #F2B8BD;
+  --color-red-border: #6B2A31;
+  --color-neutral-tint: #2E2547;
+  --color-neutral-tint-strong: #2A2238;
+  --color-star: #FFD23F;
+  --color-backdrop: rgba(0,0,0,0.6);
+  --color-shadow: rgba(0,0,0,0.5);
+  --color-shadow-soft: rgba(0,0,0,0.45);
+}
+
+body{margin:0}
+a{color:var(--color-text);text-decoration:none}a:hover{color:var(--color-accent-text)}
+button{font:inherit}
+</style>
+</head>
+<body>
+<div class="tl-theme" data-theme="light" style="min-height: 100vh; background: var(--color-bg); color: var(--color-text); font-family: Inter, system-ui, sans-serif; font-size: 14px; display: flex; flex-direction: column">
+
+  <header style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; column-gap: 24px; padding: 0 24px; height: 56px; border-bottom: 1px solid var(--color-border)">
+    <div style="display: flex; align-items: center; gap: 16px; justify-self: start">
+    <span style="font-weight: 700; font-size: 17px; letter-spacing: -0.01em; display: flex; align-items: center; gap: 10px"><span style="width: 14px; height: 14px; border: 2px solid #26FF67; background: #26FF67; border-radius: 3px"></span>Touchline</span>
+    <nav aria-label="Main" style="display: flex; gap: 4px; font-size: 13px"><a href="#" style="padding: 8px 12px; border-radius: 6px 6px 0px 0px; background: var(--color-active); box-shadow: #26FF67 0px -3px 0px inset">Home</a>
+      <a href="rumours.html" style="padding: 8px 12px; border-radius: 6px; color: var(--color-text-muted)">Rumour tracker</a>
+      <a href="settings.html" style="padding: 8px 12px; border-radius: 6px; color: var(--color-text-muted)">Settings</a>
+    </nav>
+    </div><footer style="justify-self: end; display: flex; flex-wrap: wrap; gap: 20px; padding: 10px 24px; border-top: 1px solid var(--color-border); font-size: 12px; color: var(--color-text-muted); border-style: none; justify-content: flex-start"><span style="margin-left: auto; display: flex; align-items: center; gap: 8px"><span style="width: 8px; height: 8px; border-radius: 50%; background: #26FF67; box-shadow: var(--color-accent-mid) 0px 0px 0px 3px"><br></span>Connected · updated 12s ago</span>
+  </footer>
+  </header>
+
+  <div style="display: flex; flex-wrap: wrap; flex: 1">
+    <aside aria-label="Following" style="flex: 0 0 200px; box-sizing: border-box; padding: 20px 12px; border-right: 1px solid var(--color-border)">
+      <h2 style="margin: 0 12px 10px; font-size: 11px; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; color: var(--color-text-muted)">Following</h2>
+      <ul style="list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 2px">
+        <li><a href="#" style="display: flex; align-items: center; gap: 10px; padding: 9px 12px; border-radius: 6px; background: var(--color-active)"><span style="width: 22px; height: 22px; border-radius: 6px; background: var(--color-neutral-tint-strong); display: grid; place-items: center; font-size: 10px; font-weight: 700">ALL</span><span style="flex: 1 1 0%">Everything</span></a></li>
+        <li><a href="#" style="display: flex; align-items: center; gap: 10px; padding: 9px 12px; border-radius: 6px"><span style="width: 22px; height: 22px; border-radius: 50%; background: var(--color-red-tint); display: grid; place-items: center; font-size: 10px; font-weight: 700; color: var(--color-red-text)">LI</span><span style="flex: 1 1 0%">Liverpool</span><span style="font-family: &quot;JetBrains Mono&quot;, monospace; font-size: 12px; color: var(--color-live-text)">&nbsp;</span></a></li>
+        <li><a href="#" style="display: flex; align-items: center; gap: 10px; padding: 9px 12px; border-radius: 6px"><span style="width: 22px; height: 22px; border-radius: 50%; background: var(--color-indigo-tint); display: grid; place-items: center; font-size: 10px; font-weight: 700; color: var(--color-transfer)">RM</span><span style="flex: 1 1 0%">Real Madrid</span><span style="font-family: &quot;JetBrains Mono&quot;, monospace; font-size: 12px; color: var(--color-live-text)">&nbsp;</span></a></li>
+        <li><a href="#" style="display: flex; align-items: center; gap: 10px; padding: 9px 12px; border-radius: 6px"><span style="width: 22px; height: 22px; border-radius: 6px; background: var(--color-accent-tint); display: grid; place-items: center; font-size: 10px; font-weight: 700; color: var(--color-accent-tint-text)">PL</span><span style="flex: 1 1 0%">Premier League</span><span style="font-family: &quot;JetBrains Mono&quot;, monospace; font-size: 12px; color: var(--color-live-text)">&nbsp;</span></a></li>
+        <li><a href="#" style="display: flex; align-items: center; gap: 10px; padding: 9px 12px; border-radius: 6px"><span style="width: 22px; height: 22px; border-radius: 6px; background: var(--color-accent-tint); display: grid; place-items: center; font-size: 10px; font-weight: 700; color: var(--color-accent-tint-text)">LL</span><span style="flex: 1 1 0%">La Liga</span><span style="font-family: &quot;JetBrains Mono&quot;, monospace; font-size: 12px; color: var(--color-live-text)">&nbsp;</span></a></li>
+        <li><a href="#" style="display: flex; align-items: center; gap: 10px; padding: 9px 12px; border-radius: 6px"><span style="width: 22px; height: 22px; border-radius: 6px; background: var(--color-accent-tint); display: grid; place-items: center; font-size: 10px; font-weight: 700; color: var(--color-accent-tint-text)">CL</span><span style="flex: 1 1 0%">Champions League</span><span style="font-family: &quot;JetBrains Mono&quot;, monospace; font-size: 12px; color: var(--color-text-muted)"><br></span></a></li>
+        
+      </ul>
+      <button aria-haspopup="dialog" style="display: flex; align-items: center; justify-content: flex-start; text-align: left; gap: 8px; width: calc(100% - 8px); margin: 10px 4px 0; padding: 8px 10px; border-radius: 8px; border: 1px dashed var(--color-border-strong); background: transparent; color: var(--color-text-secondary); font-size: 13px; cursor: pointer; text-align: left"><span style="width: 22px; height: 22px; border-radius: 6px; display: grid; place-items: center; background: var(--color-accent-tint); color: var(--color-accent-text); font-weight: 700">+</span>Follow a club or league</button>
+      
+    </aside>
+
+    <main style="flex: 999 1 440px; min-width: 0; box-sizing: border-box; padding: 20px 24px">
+      <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 12px">
+        <h1 style="margin: 0; font-size: 18px; font-weight: 600">Latest from what you follow</h1>
+        <div role="group" aria-label="Filter by type" style="display: flex; gap: 6px; font-size: 12px">
+          
+            <button aria-pressed="true" style="padding: 6px 12px; border-radius: 999px; cursor: pointer; border: 1px solid #26FF67; background: var(--color-accent-tint); color: var(--color-text)">All</button>
+          
+            <button aria-pressed="false" style="padding: 6px 12px; border-radius: 999px; cursor: pointer; border: 1px solid var(--color-border-strong); background: transparent; color: var(--color-text-secondary)">News</button>
+          
+            <button aria-pressed="false" style="padding: 6px 12px; border-radius: 999px; cursor: pointer; border: 1px solid var(--color-border-strong); background: transparent; color: var(--color-text-secondary)">Transfers</button>
+          
+            <button aria-pressed="false" style="padding: 6px 12px; border-radius: 999px; cursor: pointer; border: 1px solid var(--color-border-strong); background: transparent; color: var(--color-text-secondary)">Rumours</button>
+          
+        </div>
+      </div>
+
+      <ol style="list-style: none; margin: 0; padding: 0; border: 1px solid var(--color-border); border-radius: 10px; overflow: hidden; background: var(--color-surface)">
+        
+          <li style="display: grid; grid-template-columns: 84px 1fr; gap: 14px; align-items: start; padding: 12px 16px; ">
+            <span style="display: flex; flex-direction: column; font-family: 'JetBrains Mono', monospace; font-size: 12px; color: var(--color-text-muted); line-height: 1.4"><span>Sat 28 Nov</span><span style="color: var(--color-text)">17:21</span></span>
+            <span style="display: flex; flex-direction: column; gap: 6px; min-width: 0">
+              <span style="display: flex; align-items: center; gap: 8px">
+                <span style="flex: none; font-size: 10px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; padding: 2px 7px; border-radius: 4px; color: var(--color-text-secondary); border: 1px solid var(--color-border-strong)">News</span>
+                <a href="#" style="font-size: 15px; font-weight: 400">Chelsea level at the Anfield: how the equaliser came about</a>
+              </span>
+              <span style="display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: 12px; color: var(--color-text-muted)">
+                <span style="display: inline-flex; align-items: center; gap: 6px; color: var(--color-text); font-weight: 500"><span style="width: 18px; height: 18px; display: inline-grid; place-items: center; font-size: 8px; font-weight: 700; background: var(--color-red-tint); color: var(--color-red-text); border-radius: 50%">LI</span>Liverpool</span>
+                <span aria-hidden="true">·</span><span>Premier League</span>
+                <span aria-hidden="true">·</span><span>Beat reporter</span>
+                <span role="img" aria-label="Source reliability: 4 out of 5 stars" title="Source reliability: 4 out of 5 stars" style="display: inline-flex; align-items: center; gap: 4px; margin-left: 2px"><span style="letter-spacing: 1px; color: var(--color-star)">★★★★</span><span style="letter-spacing: 1px; color: var(--color-border-strong); margin-left: -4px">★</span><span style="font-family: 'JetBrains Mono', monospace; font-size: 11px; color: var(--color-text-muted)">4/5</span></span>
+                
+              </span>
+            </span>
+          </li>
+        
+          <li style="display: grid; grid-template-columns: 84px 1fr; gap: 14px; align-items: start; padding: 12px 16px; border-top: 1px solid var(--color-border)">
+            <span style="display: flex; flex-direction: column; font-family: 'JetBrains Mono', monospace; font-size: 12px; color: var(--color-text-muted); line-height: 1.4"><span>Sat 28 Nov</span><span style="color: var(--color-text)">16:58</span></span>
+            <span style="display: flex; flex-direction: column; gap: 6px; min-width: 0">
+              <span style="display: flex; align-items: center; gap: 8px">
+                <span style="flex: none; font-size: 10px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; padding: 2px 7px; border-radius: 4px; color: var(--color-transfer); background: var(--color-transfer-tint); border: 1px solid var(--color-transfer-border)">Transfer</span>
+                <a href="#" style="font-size: 15px; font-weight: 400">Liverpool agree fee for midfielder ahead of January window</a>
+              </span>
+              <span style="display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: 12px; color: var(--color-text-muted)">
+                <span style="display: inline-flex; align-items: center; gap: 6px; color: var(--color-text); font-weight: 500"><span style="width: 18px; height: 18px; display: inline-grid; place-items: center; font-size: 8px; font-weight: 700; background: var(--color-red-tint); color: var(--color-red-text); border-radius: 50%">LI</span>Liverpool</span>
+                <span aria-hidden="true">·</span><span>Premier League</span>
+                <span aria-hidden="true">·</span><span>Official site</span>
+                <span role="img" aria-label="Source reliability: 5 out of 5 stars" title="Source reliability: 5 out of 5 stars" style="display: inline-flex; align-items: center; gap: 4px; margin-left: 2px"><span style="letter-spacing: 1px; color: var(--color-star)">★★★★★</span><span style="letter-spacing: 1px; color: var(--color-border-strong); margin-left: -4px"></span><span style="font-family: 'JetBrains Mono', monospace; font-size: 11px; color: var(--color-text-muted)">5/5</span></span>
+                
+              </span>
+            </span>
+          </li>
+        
+          <li style="display: grid; grid-template-columns: 84px 1fr; gap: 14px; align-items: start; padding: 12px 16px; border-top: 1px solid var(--color-border)">
+            <span style="display: flex; flex-direction: column; font-family: 'JetBrains Mono', monospace; font-size: 12px; color: var(--color-text-muted); line-height: 1.4"><span>Sat 28 Nov</span><span style="color: var(--color-text)">15:40</span></span>
+            <span style="display: flex; flex-direction: column; gap: 6px; min-width: 0">
+              <span style="display: flex; align-items: center; gap: 8px">
+                <span style="flex: none; font-size: 10px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; padding: 2px 7px; border-radius: 4px; color: var(--color-text-secondary); border: 1px solid var(--color-border-strong)">News</span>
+                <a href="#" style="font-size: 15px; font-weight: 400">Manager confirms two starters back in training before Napoli</a>
+              </span>
+              <span style="display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: 12px; color: var(--color-text-muted)">
+                <span style="display: inline-flex; align-items: center; gap: 6px; color: var(--color-text); font-weight: 500"><span style="width: 18px; height: 18px; display: inline-grid; place-items: center; font-size: 8px; font-weight: 700; background: var(--color-indigo-tint); color: var(--color-transfer); border-radius: 50%">RM</span>Real Madrid</span>
+                <span aria-hidden="true">·</span><span>La Liga</span>
+                <span aria-hidden="true">·</span><span>Beat reporter</span>
+                <span role="img" aria-label="Source reliability: 4 out of 5 stars" title="Source reliability: 4 out of 5 stars" style="display: inline-flex; align-items: center; gap: 4px; margin-left: 2px"><span style="letter-spacing: 1px; color: var(--color-star)">★★★★</span><span style="letter-spacing: 1px; color: var(--color-border-strong); margin-left: -4px">★</span><span style="font-family: 'JetBrains Mono', monospace; font-size: 11px; color: var(--color-text-muted)">4/5</span></span>
+                
+              </span>
+            </span>
+          </li>
+        
+          <li style="display: grid; grid-template-columns: 84px 1fr; gap: 14px; align-items: start; padding: 12px 16px; border-top: 1px solid var(--color-border)">
+            <span style="display: flex; flex-direction: column; font-family: 'JetBrains Mono', monospace; font-size: 12px; color: var(--color-text-muted); line-height: 1.4"><span>Sat 28 Nov</span><span style="color: var(--color-text)">14:05</span></span>
+            <span style="display: flex; flex-direction: column; gap: 6px; min-width: 0">
+              <span style="display: flex; align-items: center; gap: 8px">
+                <span style="flex: none; font-size: 10px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; padding: 2px 7px; border-radius: 4px; color: var(--color-rumour); border: 1px dashed var(--color-rumour)">Rumour</span>
+                <a href="#" style="font-size: 15px; font-weight: 400">Scouts reportedly watched young winger in midweek cup tie</a>
+              </span>
+              <span style="display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: 12px; color: var(--color-text-muted)">
+                <span style="display: inline-flex; align-items: center; gap: 6px; color: var(--color-text); font-weight: 500"><span style="width: 18px; height: 18px; display: inline-grid; place-items: center; font-size: 8px; font-weight: 700; background: var(--color-red-tint); color: var(--color-red-text); border-radius: 50%">LI</span>Liverpool</span>
+                <span aria-hidden="true">·</span><span>Premier League</span>
+                <span aria-hidden="true">·</span><span>Transfer blog</span>
+                <span role="img" aria-label="Source reliability: 2 out of 5 stars" title="Source reliability: 2 out of 5 stars" style="display: inline-flex; align-items: center; gap: 4px; margin-left: 2px"><span style="letter-spacing: 1px; color: var(--color-star)">★★</span><span style="letter-spacing: 1px; color: var(--color-border-strong); margin-left: -4px">★★★</span><span style="font-family: 'JetBrains Mono', monospace; font-size: 11px; color: var(--color-text-muted)">2/5</span></span>
+                <a href="rumours.html" style="margin-left: 4px; color: var(--color-rumour); font-weight: 600">Track rumour →</a>
+              </span>
+            </span>
+          </li>
+        
+          <li style="display: grid; grid-template-columns: 84px 1fr; gap: 14px; align-items: start; padding: 12px 16px; border-top: 1px solid var(--color-border)">
+            <span style="display: flex; flex-direction: column; font-family: 'JetBrains Mono', monospace; font-size: 12px; color: var(--color-text-muted); line-height: 1.4"><span>Sat 28 Nov</span><span style="color: var(--color-text)">11:30</span></span>
+            <span style="display: flex; flex-direction: column; gap: 6px; min-width: 0">
+              <span style="display: flex; align-items: center; gap: 8px">
+                <span style="flex: none; font-size: 10px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; padding: 2px 7px; border-radius: 4px; color: var(--color-text-secondary); border: 1px solid var(--color-border-strong)">News</span>
+                <a href="#" style="font-size: 15px; font-weight: 400">What each league-phase result means for the knockout draw</a>
+              </span>
+              <span style="display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: 12px; color: var(--color-text-muted)">
+                <span style="display: inline-flex; align-items: center; gap: 6px; color: var(--color-text); font-weight: 500"><span style="width: 18px; height: 18px; display: inline-grid; place-items: center; font-size: 8px; font-weight: 700; background: var(--color-accent-tint); color: var(--color-accent-tint-text); border-radius: 4px">CL</span>Champions League</span>
+                <span aria-hidden="true">·</span><span>Champions League</span>
+                <span aria-hidden="true">·</span><span>League site</span>
+                <span role="img" aria-label="Source reliability: 5 out of 5 stars" title="Source reliability: 5 out of 5 stars" style="display: inline-flex; align-items: center; gap: 4px; margin-left: 2px"><span style="letter-spacing: 1px; color: var(--color-star)">★★★★★</span><span style="letter-spacing: 1px; color: var(--color-border-strong); margin-left: -4px"></span><span style="font-family: 'JetBrains Mono', monospace; font-size: 11px; color: var(--color-text-muted)">5/5</span></span>
+                
+              </span>
+            </span>
+          </li>
+        
+          <li style="display: grid; grid-template-columns: 84px 1fr; gap: 14px; align-items: start; padding: 12px 16px; border-top: 1px solid var(--color-border)">
+            <span style="display: flex; flex-direction: column; font-family: 'JetBrains Mono', monospace; font-size: 12px; color: var(--color-text-muted); line-height: 1.4"><span>Fri 27 Nov</span><span style="color: var(--color-text)">22:10</span></span>
+            <span style="display: flex; flex-direction: column; gap: 6px; min-width: 0">
+              <span style="display: flex; align-items: center; gap: 8px">
+                <span style="flex: none; font-size: 10px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; padding: 2px 7px; border-radius: 4px; color: var(--color-rumour); border: 1px dashed var(--color-rumour)">Rumour</span>
+                <a href="#" style="font-size: 15px; font-weight: 400">Full-back linked with summer move as contract talks stall</a>
+              </span>
+              <span style="display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: 12px; color: var(--color-text-muted)">
+                <span style="display: inline-flex; align-items: center; gap: 6px; color: var(--color-text); font-weight: 500"><span style="width: 18px; height: 18px; display: inline-grid; place-items: center; font-size: 8px; font-weight: 700; background: var(--color-indigo-tint); color: var(--color-transfer); border-radius: 50%">RM</span>Real Madrid</span>
+                <span aria-hidden="true">·</span><span>La Liga</span>
+                <span aria-hidden="true">·</span><span>National paper</span>
+                <span role="img" aria-label="Source reliability: 4 out of 5 stars" title="Source reliability: 4 out of 5 stars" style="display: inline-flex; align-items: center; gap: 4px; margin-left: 2px"><span style="letter-spacing: 1px; color: var(--color-star)">★★★★</span><span style="letter-spacing: 1px; color: var(--color-border-strong); margin-left: -4px">★</span><span style="font-family: 'JetBrains Mono', monospace; font-size: 11px; color: var(--color-text-muted)">4/5</span></span>
+                <a href="rumours.html" style="margin-left: 4px; color: var(--color-rumour); font-weight: 600">Track rumour →</a>
+              </span>
+            </span>
+          </li>
+        
+          <li style="display: grid; grid-template-columns: 84px 1fr; gap: 14px; align-items: start; padding: 12px 16px; border-top: 1px solid var(--color-border)">
+            <span style="display: flex; flex-direction: column; font-family: 'JetBrains Mono', monospace; font-size: 12px; color: var(--color-text-muted); line-height: 1.4"><span>Fri 27 Nov</span><span style="color: var(--color-text)">18:45</span></span>
+            <span style="display: flex; flex-direction: column; gap: 6px; min-width: 0">
+              <span style="display: flex; align-items: center; gap: 8px">
+                <span style="flex: none; font-size: 10px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; padding: 2px 7px; border-radius: 4px; color: var(--color-transfer); background: var(--color-transfer-tint); border: 1px solid var(--color-transfer-border)">Transfer</span>
+                <a href="#" style="font-size: 15px; font-weight: 400">Academy goalkeeper joins second-tier side on loan</a>
+              </span>
+              <span style="display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: 12px; color: var(--color-text-muted)">
+                <span style="display: inline-flex; align-items: center; gap: 6px; color: var(--color-text); font-weight: 500"><span style="width: 18px; height: 18px; display: inline-grid; place-items: center; font-size: 8px; font-weight: 700; background: var(--color-red-tint); color: var(--color-red-text); border-radius: 50%">LI</span>Liverpool</span>
+                <span aria-hidden="true">·</span><span>Premier League</span>
+                <span aria-hidden="true">·</span><span>Official site</span>
+                <span role="img" aria-label="Source reliability: 5 out of 5 stars" title="Source reliability: 5 out of 5 stars" style="display: inline-flex; align-items: center; gap: 4px; margin-left: 2px"><span style="letter-spacing: 1px; color: var(--color-star)">★★★★★</span><span style="letter-spacing: 1px; color: var(--color-border-strong); margin-left: -4px"></span><span style="font-family: 'JetBrains Mono', monospace; font-size: 11px; color: var(--color-text-muted)">5/5</span></span>
+                
+              </span>
+            </span>
+          </li>
+        
+          <li style="display: grid; grid-template-columns: 84px 1fr; gap: 14px; align-items: start; padding: 12px 16px; border-top: 1px solid var(--color-border)">
+            <span style="display: flex; flex-direction: column; font-family: 'JetBrains Mono', monospace; font-size: 12px; color: var(--color-text-muted); line-height: 1.4"><span>Fri 27 Nov</span><span style="color: var(--color-text)">16:20</span></span>
+            <span style="display: flex; flex-direction: column; gap: 6px; min-width: 0">
+              <span style="display: flex; align-items: center; gap: 8px">
+                <span style="flex: none; font-size: 10px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; padding: 2px 7px; border-radius: 4px; color: var(--color-text-secondary); border: 1px solid var(--color-border-strong)">News</span>
+                <a href="#" style="font-size: 15px; font-weight: 400">Squad list: two academy players travel for the Sevilla game</a>
+              </span>
+              <span style="display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: 12px; color: var(--color-text-muted)">
+                <span style="display: inline-flex; align-items: center; gap: 6px; color: var(--color-text); font-weight: 500"><span style="width: 18px; height: 18px; display: inline-grid; place-items: center; font-size: 8px; font-weight: 700; background: var(--color-indigo-tint); color: var(--color-transfer); border-radius: 50%">RM</span>Real Madrid</span>
+                <span aria-hidden="true">·</span><span>La Liga</span>
+                <span aria-hidden="true">·</span><span>Official site</span>
+                <span role="img" aria-label="Source reliability: 5 out of 5 stars" title="Source reliability: 5 out of 5 stars" style="display: inline-flex; align-items: center; gap: 4px; margin-left: 2px"><span style="letter-spacing: 1px; color: var(--color-star)">★★★★★</span><span style="letter-spacing: 1px; color: var(--color-border-strong); margin-left: -4px"></span><span style="font-family: 'JetBrains Mono', monospace; font-size: 11px; color: var(--color-text-muted)">5/5</span></span>
+                
+              </span>
+            </span>
+          </li>
+        
+          <li style="display: grid; grid-template-columns: 84px 1fr; gap: 14px; align-items: start; padding: 12px 16px; border-top: 1px solid var(--color-border)">
+            <span style="display: flex; flex-direction: column; font-family: 'JetBrains Mono', monospace; font-size: 12px; color: var(--color-text-muted); line-height: 1.4"><span>Fri 27 Nov</span><span style="color: var(--color-text)">13:05</span></span>
+            <span style="display: flex; flex-direction: column; gap: 6px; min-width: 0">
+              <span style="display: flex; align-items: center; gap: 8px">
+                <span style="flex: none; font-size: 10px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; padding: 2px 7px; border-radius: 4px; color: var(--color-text-secondary); border: 1px solid var(--color-border-strong)">News</span>
+                <a href="#" style="font-size: 15px; font-weight: 400">Pre-match press conference: five things we learned</a>
+              </span>
+              <span style="display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: 12px; color: var(--color-text-muted)">
+                <span style="display: inline-flex; align-items: center; gap: 6px; color: var(--color-text); font-weight: 500"><span style="width: 18px; height: 18px; display: inline-grid; place-items: center; font-size: 8px; font-weight: 700; background: var(--color-red-tint); color: var(--color-red-text); border-radius: 50%">LI</span>Liverpool</span>
+                <span aria-hidden="true">·</span><span>Premier League</span>
+                <span aria-hidden="true">·</span><span>Beat reporter</span>
+                <span role="img" aria-label="Source reliability: 4 out of 5 stars" title="Source reliability: 4 out of 5 stars" style="display: inline-flex; align-items: center; gap: 4px; margin-left: 2px"><span style="letter-spacing: 1px; color: var(--color-star)">★★★★</span><span style="letter-spacing: 1px; color: var(--color-border-strong); margin-left: -4px">★</span><span style="font-family: 'JetBrains Mono', monospace; font-size: 11px; color: var(--color-text-muted)">4/5</span></span>
+                
+              </span>
+            </span>
+          </li>
+        
+          <li style="display: grid; grid-template-columns: 84px 1fr; gap: 14px; align-items: start; padding: 12px 16px; border-top: 1px solid var(--color-border)">
+            <span style="display: flex; flex-direction: column; font-family: 'JetBrains Mono', monospace; font-size: 12px; color: var(--color-text-muted); line-height: 1.4"><span>Fri 27 Nov</span><span style="color: var(--color-text)">09:40</span></span>
+            <span style="display: flex; flex-direction: column; gap: 6px; min-width: 0">
+              <span style="display: flex; align-items: center; gap: 8px">
+                <span style="flex: none; font-size: 10px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; padding: 2px 7px; border-radius: 4px; color: var(--color-rumour); border: 1px dashed var(--color-rumour)">Rumour</span>
+                <a href="#" style="font-size: 15px; font-weight: 400">Striker's agent in Madrid for early talks, reports claim</a>
+              </span>
+              <span style="display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: 12px; color: var(--color-text-muted)">
+                <span style="display: inline-flex; align-items: center; gap: 6px; color: var(--color-text); font-weight: 500"><span style="width: 18px; height: 18px; display: inline-grid; place-items: center; font-size: 8px; font-weight: 700; background: var(--color-indigo-tint); color: var(--color-transfer); border-radius: 50%">RM</span>Real Madrid</span>
+                <span aria-hidden="true">·</span><span>La Liga</span>
+                <span aria-hidden="true">·</span><span>Transfer blog</span>
+                <span role="img" aria-label="Source reliability: 2 out of 5 stars" title="Source reliability: 2 out of 5 stars" style="display: inline-flex; align-items: center; gap: 4px; margin-left: 2px"><span style="letter-spacing: 1px; color: var(--color-star)">★★</span><span style="letter-spacing: 1px; color: var(--color-border-strong); margin-left: -4px">★★★</span><span style="font-family: 'JetBrains Mono', monospace; font-size: 11px; color: var(--color-text-muted)">2/5</span></span>
+                <a href="rumours.html" style="margin-left: 4px; color: var(--color-rumour); font-weight: 600">Track rumour →</a>
+              </span>
+            </span>
+          </li>
+        
+      </ol>
+      <div style="display: flex; flex-direction: column; align-items: center; gap: 8px; margin-top: 14px; font-size: 12px; color: var(--color-text-muted)">
+        
+          <button style="padding: 8px 18px; border-radius: 8px; border: 1px solid var(--color-border-strong); background: var(--color-surface); color: var(--color-text); font-size: 13px; font-weight: 600; cursor: pointer">Load 8 more</button>
+        
+        <span>Showing 10 of 21</span>
+        
+      </div>
+    </main>
+
+    <aside aria-label="Your matches" style="flex: 1 1 340px; max-width: 420px; box-sizing: border-box; padding: 20px 20px; border-left: 1px solid var(--color-border); background: var(--color-sunken)">
+      <div style="display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 4px">
+        <h2 style="margin: 0; font-size: 18px; font-weight: 600">Live now</h2>
+        <span style="display: flex; align-items: center; gap: 10px; font-size: 12px; color: var(--color-text-muted)">
+          
+          Sat 28 Nov
+        </span>
+      </div>
+      <div role="status" aria-live="polite" aria-atomic="true">
+        
+          <div style="margin: 10px 0 14px; padding: 12px 14px; border-radius: 12px; background: var(--color-accent-tint); border: 1px solid #26FF67; box-shadow: 0 10px 28px var(--color-shadow-soft)">
+            <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px">
+              <span style="display: flex; align-items: center; gap: 8px">
+                <span style="font-size: 11px; font-weight: 800; letter-spacing: 0.08em; color: #062B12; background: #26FF67; padding: 2px 8px; border-radius: 4px">GOAL</span>
+                <span style="font-family: 'JetBrains Mono', monospace; font-size: 12px; color: var(--color-accent-tint-text)">61′ · just now</span>
+              </span>
+              <button aria-label="Dismiss update" style="width: 28px; height: 28px; display: grid; place-items: center; border-radius: 6px; border: 1px solid var(--color-accent-mid); background: transparent; color: var(--color-accent-tint-text); cursor: pointer"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button>
+            </div>
+            <div style="display: flex; align-items: baseline; gap: 10px; margin-top: 10px; font-size: 16px">
+              <strong style="font-weight: 700">Liverpool</strong>
+              <span style="font-family: 'JetBrains Mono', monospace; font-size: 22px; font-weight: 700"><span style="color: var(--color-accent-text)">2</span>–1</span>
+              <span>Chelsea</span>
+            </div>
+            <div style="margin-top: 4px; font-size: 12px; color: var(--color-text-secondary)">Premier League · Anfield · Liverpool retake the lead</div>
+            <div style="display: flex; gap: 8px; margin-top: 12px; font-size: 12px">
+              <a href="#" style="padding: 6px 12px; border-radius: 6px; background: #26FF67; color: #062B12; font-weight: 700">View match</a>
+              <button style="padding: 6px 12px; border-radius: 6px; border: 1px solid var(--color-accent-mid); background: transparent; color: var(--color-accent-tint-text); font-weight: 600; cursor: pointer">Dismiss</button>
+            </div>
+          </div>
+        
+      </div>
+      <div role="tablist" aria-label="Which matches" style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; padding: 4px; margin: 8px 0 12px; background: var(--color-active); border-radius: 10px; font-size: 13px">
+        <button role="tab" aria-selected="true" style="padding: 7px 10px; border-radius: 7px; border: 0; cursor: pointer; display: flex; justify-content: center; align-items: center; gap: 6px; background: var(--color-surface); color: var(--color-text); font-weight: 600; box-shadow: 0 0 0 1px #26FF67">Following <span style="font-family: 'JetBrains Mono', monospace; font-size: 12px">4</span></button>
+        <button role="tab" aria-selected="false" style="padding: 7px 10px; border-radius: 7px; border: 0; cursor: pointer; display: flex; justify-content: center; align-items: center; gap: 6px; background: transparent; color: var(--color-text-secondary); font-weight: 500">All matches <span style="font-family: 'JetBrains Mono', monospace; font-size: 12px">9</span></button>
+      </div>
+      
+      <p style="margin: 0 0 12px; font-size: 12px; color: var(--color-text-muted)">Pinned matches stay on top. Everything else is grouped by league.</p>
+
+        <h3 style="margin: 0 0 8px; font-size: 11px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--color-accent-text); display: flex; align-items: center; gap: 6px"><svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 17v5M9 3h6l-1 6 4 4H6l4-4z"></path></svg>Pinned · 2</h3>
+        <div style="display: flex; flex-direction: column; gap: 10px; margin-bottom: 20px">
+          
+            <article style="background: var(--color-surface); border: 1px solid #26FF67; border-radius: 12px; padding: 14px 16px; box-shadow: 0 0 0 3px var(--color-accent-tint)">
+              <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 8px">
+                <div style="font-size: 11px; color: var(--color-text-muted); line-height: 1.45"><div style="font-weight: 600; color: var(--color-text-secondary)">La Liga · Matchday 14</div><div>KO 16:15 · Bernabéu</div></div>
+                <span style="display: flex; align-items: center; gap: 8px">
+                  <span style="font-family: 'JetBrains Mono', monospace; font-size: 12px; font-weight: 700; color: var(--color-live-text); background: var(--color-live-tint); border: 1px solid var(--color-live); border-radius: 4px; padding: 1px 7px">67′</span>
+                  <button aria-pressed="true" aria-label="Unpin Real Madrid v Sevilla" style="flex: none; width: 28px; height: 28px; border-radius: 6px; display: grid; place-items: center; cursor: pointer; border: 1px solid #26FF67; background: var(--color-accent-tint); color: var(--color-accent-text)"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 17v5M9 3h6l-1 6 4 4H6l4-4z"></path></svg></button>
+                </span>
+              </div>
+              <div style="display: grid; grid-template-columns: 26px 1fr auto; align-items: center; gap: 8px 10px; margin-top: 12px">
+                <span style="width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; font-size: 8px; font-weight: 700; background: var(--color-indigo-tint); color: var(--color-transfer)">RMA</span><span style="font-size: 16px; font-weight: 700">Real Madrid</span><span style="font-family: 'JetBrains Mono', monospace; font-size: 24px; font-weight: 700; border-radius: 6px; padding: 0 6px; ">2</span>
+                <span style="width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; font-size: 8px; font-weight: 700; background: var(--color-neutral-tint); color: var(--color-text-secondary)">SEV</span><span style="font-size: 16px; font-weight: 400">Sevilla</span><span style="font-family: 'JetBrains Mono', monospace; font-size: 24px; font-weight: 700">1</span>
+              </div>
+              <div role="img" aria-label="67′ played, goals marked" style="position: relative; height: 6px; border-radius: 3px; background: var(--color-border); margin-top: 14px">
+                <span style="position: absolute; left: 0; top: 0; bottom: 0; border-radius: 3px; width: 74%; box-sizing: border-box; background: var(--color-live-bar); border: 1px solid var(--color-live)"></span>
+                <span style="position: absolute; top: -3px; width: 4px; height: 12px; border-radius: 2px; background: var(--color-text); left: calc(13% - 2px)"></span><span style="position: absolute; top: -3px; width: 4px; height: 12px; border-radius: 2px; background: var(--color-text); left: calc(42% - 2px)"></span><span style="position: absolute; top: -3px; width: 4px; height: 12px; border-radius: 2px; background: var(--color-text); left: calc(68% - 2px)"></span>
+              </div>
+              <div style="display: flex; justify-content: space-between; font-family: 'JetBrains Mono', monospace; font-size: 10px; color: var(--color-text-muted); margin-top: 4px"><span>0′</span><span>45′</span><span>90′</span></div>
+              <div style="margin-top: 8px; font-size: 13px; color: var(--color-text-secondary)">61′ Goal · Real Madrid</div>
+            </article>
+          
+            <article style="background: var(--color-surface); border: 1px solid #26FF67; border-radius: 12px; padding: 14px 16px; box-shadow: 0 0 0 3px #26FF67">
+              <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 8px">
+                <div style="font-size: 11px; color: var(--color-text-muted); line-height: 1.45"><div style="font-weight: 600; color: var(--color-text-secondary)">Premier League · Matchday 13</div><div>KO 16:30 · Anfield</div></div>
+                <span style="display: flex; align-items: center; gap: 8px">
+                  <span style="font-family: 'JetBrains Mono', monospace; font-size: 12px; font-weight: 700; color: var(--color-live-text); background: var(--color-live-tint); border: 1px solid var(--color-live); border-radius: 4px; padding: 1px 7px">61′</span>
+                  <button aria-pressed="true" aria-label="Unpin Liverpool v Chelsea" style="flex: none; width: 28px; height: 28px; border-radius: 6px; display: grid; place-items: center; cursor: pointer; border: 1px solid #26FF67; background: var(--color-accent-tint); color: var(--color-accent-text)"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 17v5M9 3h6l-1 6 4 4H6l4-4z"></path></svg></button>
+                </span>
+              </div>
+              <div style="display: grid; grid-template-columns: 26px 1fr auto; align-items: center; gap: 8px 10px; margin-top: 12px">
+                <span style="width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; font-size: 8px; font-weight: 700; background: var(--color-red-tint); color: var(--color-red-text)">LIV</span><span style="font-size: 16px; font-weight: 700">Liverpool</span><span style="font-family: 'JetBrains Mono', monospace; font-size: 24px; font-weight: 700; border-radius: 6px; padding: 0 6px; background: #26FF67; color: #062B12">2</span>
+                <span style="width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; font-size: 8px; font-weight: 700; background: var(--color-neutral-tint); color: var(--color-text-secondary)">CHE</span><span style="font-size: 16px; font-weight: 400">Chelsea</span><span style="font-family: 'JetBrains Mono', monospace; font-size: 24px; font-weight: 700">1</span>
+              </div>
+              <div role="img" aria-label="61′ played, goals marked" style="position: relative; height: 6px; border-radius: 3px; background: var(--color-border); margin-top: 14px">
+                <span style="position: absolute; left: 0; top: 0; bottom: 0; border-radius: 3px; width: 68%; box-sizing: border-box; background: var(--color-live-bar); border: 1px solid var(--color-live)"></span>
+                <span style="position: absolute; top: -3px; width: 4px; height: 12px; border-radius: 2px; background: var(--color-text); left: calc(26% - 2px)"></span><span style="position: absolute; top: -3px; width: 4px; height: 12px; border-radius: 2px; background: var(--color-text); left: calc(61% - 2px)"></span><span style="position: absolute; top: -3px; width: 4px; height: 12px; border-radius: 2px; background: var(--color-text); left: calc(68% - 2px)"></span>
+              </div>
+              <div style="display: flex; justify-content: space-between; font-family: 'JetBrains Mono', monospace; font-size: 10px; color: var(--color-text-muted); margin-top: 4px"><span>0′</span><span>45′</span><span>90′</span></div>
+              <div style="margin-top: 8px; font-size: 13px; color: var(--color-text-secondary)">61′ Goal · Liverpool</div>
+            </article>
+          
+        </div>
+
+      <div style="display: flex; flex-direction: column; gap: 16px; margin-bottom: 20px">
+        
+          <section aria-label="Premier League">
+            <h3 style="margin: 0 0 8px; font-size: 12px; font-weight: 700; color: var(--color-text); display: flex; align-items: center; gap: 6px"><span style="width: 20px; height: 20px; border-radius: 5px; display: inline-grid; place-items: center; font-size: 8px; font-weight: 700; background: var(--color-accent-tint); color: var(--color-accent-tint-text)">PL</span>Premier League <span style="font-weight: 500; color: var(--color-text-muted)">· 2 more live</span></h3>
+            <div style="display: flex; flex-direction: column; gap: 8px">
+
+                <ul style="list-style: none; margin: 0; padding: 0; background: var(--color-surface); border: 1px solid var(--color-border); border-radius: 10px; overflow: hidden">
+                  
+                  <li style="display: grid; grid-template-columns: 44px 1fr auto; align-items: center; gap: 10px; padding: 8px 10px 8px 12px; ">
+              <span style="font-family: 'JetBrains Mono', monospace; font-size: 11px; font-weight: 700; color: var(--color-live-text); background: var(--color-live-tint); border: 1px solid var(--color-live); border-radius: 4px; padding: 0 5px; text-align: center">52′</span>
+              <span style="min-width: 0"><span style="font-family: 'JetBrains Mono', monospace; font-size: 13px">AVL <strong style="font-weight: 700">0–0</strong> MCI</span><span style="display: block; font-size: 11px; color: var(--color-text-muted)">KO 16:30</span></span>
+              <button aria-pressed="false" aria-label="Pin Aston Villa v Man City" style="flex: none; width: 28px; height: 28px; border-radius: 6px; display: grid; place-items: center; cursor: pointer; border: 1px solid var(--color-border-strong); background: var(--color-surface); color: var(--color-text-muted)"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 17v5M9 3h6l-1 6 4 4H6l4-4z"></path></svg></button>
+            </li>
+                  
+                  <li style="display: grid; grid-template-columns: 44px 1fr auto; align-items: center; gap: 10px; padding: 8px 10px 8px 12px; border-top: 1px solid var(--color-border)">
+              <span style="font-family: 'JetBrains Mono', monospace; font-size: 11px; font-weight: 700; color: var(--color-live-text); background: var(--color-live-tint); border: 1px solid var(--color-live); border-radius: 4px; padding: 0 5px; text-align: center">HT</span>
+              <span style="min-width: 0"><span style="font-family: 'JetBrains Mono', monospace; font-size: 13px">NEW <strong style="font-weight: 700">2–0</strong> TOT</span><span style="display: block; font-size: 11px; color: var(--color-text-muted)">KO 16:00</span></span>
+              <button aria-pressed="false" aria-label="Pin Newcastle v Tottenham" style="flex: none; width: 28px; height: 28px; border-radius: 6px; display: grid; place-items: center; cursor: pointer; border: 1px solid var(--color-border-strong); background: var(--color-surface); color: var(--color-text-muted)"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 17v5M9 3h6l-1 6 4 4H6l4-4z"></path></svg></button>
+            </li>
+                  
+                </ul>
+              
+            </div>
+          </section>
+        
+      </div>
+
+      <h3 style="margin: 0 0 8px; font-size: 11px; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; color: var(--color-text-muted)">Next up</h3>
+      <ul style="list-style: none; margin: 0 0 18px; padding: 0; display: flex; flex-direction: column; gap: 8px">
+        <li style="display: grid; grid-template-columns: 52px 1fr auto; align-items: center; gap: 12px; padding: 10px 12px 10px 10px; border-radius: 10px; background: var(--color-surface); border: 1px solid var(--color-border)">
+          <span aria-hidden="true" style="display: flex; flex-direction: column; align-items: center; border-radius: 8px; overflow: hidden; border: 1px solid var(--color-border-strong); background: var(--color-surface)">
+            <span style="width: 100%; text-align: center; font-size: 10px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; background: var(--color-active); color: var(--color-text-secondary); padding: 2px 0">Tue</span>
+            <span style="font-family: 'JetBrains Mono', monospace; font-size: 20px; font-weight: 700; line-height: 1.15; padding-top: 2px">1</span>
+            <span style="font-size: 10px; font-weight: 600; text-transform: uppercase; color: var(--color-text-muted); padding-bottom: 3px">Dec</span>
+          </span>
+          <span style="min-width: 0; display: flex; flex-direction: column; gap: 3px">
+            <span style="font-size: 14px">Napoli v <strong style="font-weight: 700">Real Madrid</strong></span>
+            <span style="font-size: 12px; color: var(--color-text-muted)">Champions League · League phase · Maradona</span>
+          </span>
+          <span style="display: flex; flex-direction: column; align-items: flex-end; gap: 4px">
+            <time style="font-family: 'JetBrains Mono', monospace; font-size: 18px; font-weight: 700">21:00</time>
+            <span style="font-size: 11px; font-weight: 600; color: var(--color-accent-tint-text); background: var(--color-accent-tint); border-radius: 999px; padding: 1px 8px">in 3 days</span>
+          </span>
+          <span style="position: absolute; left: -9999px">Tue 1 Dec, kick-off 21:00, in 3 days</span>
+        </li>
+        <li style="display: grid; grid-template-columns: 52px 1fr auto; align-items: center; gap: 12px; padding: 10px 12px 10px 10px; border-radius: 10px; background: var(--color-surface); border: 1px solid var(--color-border)">
+          <span aria-hidden="true" style="display: flex; flex-direction: column; align-items: center; border-radius: 8px; overflow: hidden; border: 1px solid var(--color-border-strong); background: var(--color-surface)">
+            <span style="width: 100%; text-align: center; font-size: 10px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; background: var(--color-active); color: var(--color-text-secondary); padding: 2px 0">Wed</span>
+            <span style="font-family: 'JetBrains Mono', monospace; font-size: 20px; font-weight: 700; line-height: 1.15; padding-top: 2px">2</span>
+            <span style="font-size: 10px; font-weight: 600; text-transform: uppercase; color: var(--color-text-muted); padding-bottom: 3px">Dec</span>
+          </span>
+          <span style="min-width: 0; display: flex; flex-direction: column; gap: 3px">
+            <span style="font-size: 14px"><strong style="font-weight: 700">Liverpool</strong> v Bayern</span>
+            <span style="font-size: 12px; color: var(--color-text-muted)">Champions League · League phase · Anfield</span>
+          </span>
+          <span style="display: flex; flex-direction: column; align-items: flex-end; gap: 4px">
+            <time style="font-family: 'JetBrains Mono', monospace; font-size: 18px; font-weight: 700">21:00</time>
+            <span style="font-size: 11px; font-weight: 600; color: var(--color-accent-tint-text); background: var(--color-accent-tint); border-radius: 999px; padding: 1px 8px">in 4 days</span>
+          </span>
+          <span style="position: absolute; left: -9999px">Wed 2 Dec, kick-off 21:00, in 4 days</span>
+        </li>
+      </ul>
+
+      <h3 style="margin: 0 0 8px; font-size: 11px; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; color: var(--color-text-muted)">Results</h3>
+      <ul style="list-style: none; margin: 0; padding: 0; font-size: 13px">
+        <li style="display: grid; grid-template-columns: 1fr auto; gap: 2px 8px; padding: 9px 2px; border-bottom: 1px solid var(--color-border)"><span>Brentford v Liverpool</span><span style="font-family: 'JetBrains Mono', monospace">0–2 <span style="color: #062B12; background: #26FF67; padding: 0 5px; border-radius: 3px; font-weight: 700">W</span></span><span style="font-size: 12px; color: var(--color-text-muted)">Premier League · Sat 21 Nov</span></li>
+        <li style="display: grid; grid-template-columns: 1fr auto; gap: 2px 8px; padding: 9px 2px; border-bottom: 1px solid var(--color-border)"><span>Real Madrid v Getafe</span><span style="font-family: 'JetBrains Mono', monospace">3–0 <span style="color: #062B12; background: #26FF67; padding: 0 5px; border-radius: 3px; font-weight: 700">W</span></span><span style="font-size: 12px; color: var(--color-text-muted)">La Liga · Sun 22 Nov</span></li>
+      </ul>
+    </aside>
+  </div>
+
+  <button aria-label="Switch preview to dark theme" title="Design preview only" style="position: fixed; right: 16px; bottom: 16px; z-index: 60; padding: 6px 12px; border-radius: 999px; border: 1px solid var(--color-border-strong); background: var(--color-surface); color: var(--color-text); font-size: 12px; font-weight: 600; cursor: pointer; box-shadow: 0 4px 12px var(--color-shadow-soft)">☾ Dark</button>
+</div>
+<script>
+// Design preview only: flips light/dark.
+document.querySelectorAll('.tl-theme > button[aria-label^="Switch preview"]').forEach((b) => b.addEventListener('click', () => {
+  const root = b.closest('.tl-theme'); const dark = root.dataset.theme !== 'dark';
+  root.dataset.theme = dark ? 'dark' : 'light'; b.textContent = dark ? '☀ Light' : '☾ Dark';
+}));
+</script>
+</body>
+</html>

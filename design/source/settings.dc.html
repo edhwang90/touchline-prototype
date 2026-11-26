@@ -1,0 +1,718 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Touchline — Settings</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;family=JetBrains+Mono:wght@400;500;700&amp;display=swap" rel="stylesheet">
+<style>
+.tl-theme {
+  --color-bg: #F7F6FB;
+  --color-surface: #FFFFFF;
+  --color-sunken: #F1EEF8;
+  --color-active: #E9E5F3;
+  --color-active-alt: #F1EEF8;
+  --color-border: #E3E0EC;
+  --color-border-strong: #CFC8DE;
+  --color-text: #1A1625;
+  --color-text-secondary: #433D52;
+  --color-text-muted: #5E5870;
+  --color-accent-text: #0A7A33;
+  --color-accent-strong-text: #0A7A33;
+  --color-accent-tint: #D4FFE0;
+  --color-accent-tint-text: #0A6B2D;
+  --color-accent-mid: #7FE8A0;
+  --color-accent-halo: #C9FFD8;
+  --color-live: #D9AE00;
+  --color-live-tint: #FFF6CC;
+  --color-live-text: #7A5D00;
+  --color-live-bar: #FFE680;
+  --color-transfer: #3F3A7A;
+  --color-transfer-tint: #EEEBFA;
+  --color-transfer-border: #C9C2EC;
+  --color-on-transfer: #FFFFFF;
+  --color-indigo-tint: #E6E4F5;
+  --color-rumour: #6D3FC0;
+  --color-rumour-border: #C9B5EE;
+  --color-red-tint: #F7E1E3;
+  --color-red-text: #8A1C26;
+  --color-red-border: #E8B4BA;
+  --color-neutral-tint: #EDEAF4;
+  --color-neutral-tint-strong: #DDD7EA;
+  --color-star: #F2B705;
+  --color-backdrop: rgba(26,22,37,0.35);
+  --color-shadow: rgba(26,22,37,0.18);
+  --color-shadow-soft: rgba(26,22,37,0.12);
+}
+.tl-theme[data-theme="dark"] {
+  --color-bg: #120E1A;
+  --color-surface: #1A1524;
+  --color-sunken: #151120;
+  --color-active: #231C31;
+  --color-active-alt: #231C31;
+  --color-border: #2C2440;
+  --color-border-strong: #433860;
+  --color-text: #ECE8F4;
+  --color-text-secondary: #CEC6DE;
+  --color-text-muted: #A79CC0;
+  --color-accent-text: #26FF67;
+  --color-accent-strong-text: #BFFFD2;
+  --color-accent-tint: #123A22;
+  --color-accent-tint-text: #BFFFD2;
+  --color-accent-mid: #1E5C34;
+  --color-accent-halo: #1E5C34;
+  --color-live: #FFE14D;
+  --color-live-tint: #29260C;
+  --color-live-text: #FFEA80;
+  --color-live-bar: #5C4F12;
+  --color-transfer: #C9D2FF;
+  --color-transfer-tint: #1F2440;
+  --color-transfer-border: #3E4778;
+  --color-on-transfer: #1A1F3D;
+  --color-indigo-tint: #25283F;
+  --color-rumour: #C9A7FF;
+  --color-rumour-border: #5A3F8F;
+  --color-red-tint: #3A1C1F;
+  --color-red-text: #F2B8BD;
+  --color-red-border: #6B2A31;
+  --color-neutral-tint: #2E2547;
+  --color-neutral-tint-strong: #2A2238;
+  --color-star: #FFD23F;
+  --color-backdrop: rgba(0,0,0,0.6);
+  --color-shadow: rgba(0,0,0,0.5);
+  --color-shadow-soft: rgba(0,0,0,0.45);
+}
+
+body{margin:0}
+a{color:var(--color-text);text-decoration:none}a:hover{color:var(--color-accent-text)}
+button,input,select{font:inherit}
+</style>
+</helmet>
+<div class="tl-theme" data-theme="{{themeAttr}}" style="min-height: 100vh; background: var(--color-bg); color: var(--color-text); font-family: Inter, system-ui, sans-serif; font-size: 14px; display: flex; flex-direction: column">
+
+  <header style="display: flex; flex-wrap: wrap; align-items: center; gap: 24px; padding: 0 24px; min-height: 56px; border-bottom: 1px solid var(--color-border)">
+    <span style="font-weight: 700; font-size: 17px; letter-spacing: -0.01em; display: flex; align-items: center; gap: 10px"><span style="width: 14px; height: 14px; border: 2px solid #26FF67; background: #26FF67; border-radius: 3px"></span>Touchline</span>
+    <nav aria-label="Main" style="display: flex; gap: 4px; font-size: 13px">
+      <a href="home.dc.html" style="padding: 8px 12px; border-radius: 6px; color: var(--color-text-muted)">Home</a>
+      <a href="rumours.dc.html" style="padding: 8px 12px; border-radius: 6px; color: var(--color-text-muted)">Rumour tracker</a>
+      <a href="settings.dc.html" aria-current="page" style="padding: 8px 12px; border-radius: 6px 6px 0 0; background: var(--color-active); box-shadow: inset 0 -3px 0 #26FF67">Settings</a>
+    </nav>
+    <span style="margin-left: auto; display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--color-text-muted)"><span style="width: 8px; height: 8px; border-radius: 50%; background: #26FF67; box-shadow: 0 0 0 3px var(--color-accent-halo)"></span>Connected · updated 12s ago</span>
+  </header>
+
+  <div style="display: flex; flex-wrap: wrap; flex: 1">
+    <aside aria-label="Settings sections" style="flex: 0 0 200px; box-sizing: border-box; padding: 24px 12px; border-right: 1px solid var(--color-border); background: var(--color-sunken)">
+      <h1 style="margin: 0 12px 14px; font-size: 18px; font-weight: 600">Settings</h1>
+      <nav aria-label="Settings">
+        <ul style="list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 2px; font-size: 14px">
+          <li><a href="#following" style="display: block; padding: 9px 12px; border-radius: 6px; background: var(--color-active)">Following</a></li>
+          <li><a href="#sources" style="display: block; padding: 9px 12px; border-radius: 6px">News sources</a></li>
+          <li><a href="#people" style="display: block; padding: 9px 12px; border-radius: 6px">Journalists &amp; creators</a></li>
+          <li><a href="#appearance" style="display: block; padding: 9px 12px; border-radius: 6px">Appearance</a></li>
+          <li><a href="#server" style="display: block; padding: 9px 12px; border-radius: 6px">Server &amp; data</a></li>
+        </ul>
+      </nav>
+    </aside>
+
+    <main style="flex: 999 1 560px; min-width: 0; box-sizing: border-box; padding: 24px 40px 48px; display: flex; flex-direction: column; gap: 32px; max-width: 980px">
+
+      <!-- Following -->
+      <div style="display: flex; gap: 10px; align-items: flex-start; padding: 10px 12px; margin: 0; border-radius: 8px; background: var(--color-sunken); border: 1px solid var(--color-border); font-size: 12px; color: var(--color-text-secondary); line-height: 1.5">
+        <span aria-hidden="true" style="color: var(--color-rumour); font-weight: 700">i</span>
+        <span>Changes save to your Touchline server as you make them. Nothing is sent anywhere else.</span>
+      </div>
+
+      <section id="following" aria-labelledby="h-following">
+        <h2 id="h-following" style="margin: 0; font-size: 20px; font-weight: 700">Following</h2>
+        <p style="margin: 4px 0 16px; font-size: 13px; color: var(--color-text-muted)">Everything on Home, the scores panel and the rumour tracker is filtered to these.</p>
+        <label style="display: flex; align-items: center; gap: 8px; background: var(--color-surface); border: 1px solid var(--color-border-strong); border-radius: 8px; padding: 9px 12px">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" style="color: var(--color-text-muted)"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path></svg>
+          <span style="position: absolute; left: -9999px">Add a club or competition</span>
+          <input placeholder="Add a club or competition" style="border: 0; background: transparent; color: var(--color-text); outline: none; flex: 1">
+        </label>
+        <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin-top: 16px">
+          <div>
+            <h3 style="margin: 0 0 8px; font-size: 11px; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; color: var(--color-text-muted)">Clubs</h3>
+            <ul style="list-style: none; margin: 0; padding: 0; background: var(--color-surface); border: 1px solid var(--color-border); border-radius: 10px; overflow: hidden">
+              <sc-for list="{{clubs}}" as="c" hint-placeholder-count="2">
+                <li style="{{c.rowStyle}}">
+                  <span style="{{c.crestStyle}}">{{c.crest}}</span>
+                  <span style="flex: 1; min-width: 0"><span style="display: block">{{c.name}}</span><span style="display: block; font-size: 12px; color: var(--color-text-muted)">{{c.meta}}</span></span>
+                  <button onClick="{{c.toggle}}" aria-pressed="{{c.pressed}}" aria-label="{{c.aria}}" style="{{c.btnStyle}}">{{c.btn}}</button>
+                </li>
+              </sc-for>
+            </ul>
+          </div>
+          <div>
+            <h3 style="margin: 0 0 8px; font-size: 11px; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; color: var(--color-text-muted)">Competitions</h3>
+            <ul style="list-style: none; margin: 0; padding: 0; background: var(--color-surface); border: 1px solid var(--color-border); border-radius: 10px; overflow: hidden">
+              <sc-for list="{{comps}}" as="c" hint-placeholder-count="3">
+                <li style="{{c.rowStyle}}">
+                  <span style="{{c.crestStyle}}">{{c.crest}}</span>
+                  <span style="flex: 1; min-width: 0"><span style="display: block">{{c.name}}</span><span style="display: block; font-size: 12px; color: var(--color-text-muted)">{{c.meta}}</span></span>
+                  <button onClick="{{c.toggle}}" aria-pressed="{{c.pressed}}" aria-label="{{c.aria}}" style="{{c.btnStyle}}">{{c.btn}}</button>
+                </li>
+              </sc-for>
+            </ul>
+          </div>
+        </div>
+        <sc-if value="{{followPager.paged}}" hint-placeholder-val="{{ true }}">
+          <nav aria-label="Pages of clubs and competitions you follow" style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; margin-top: 10px; font-size: 12px; color: var(--color-text-muted)">
+            <span>Showing {{followPager.from}}–{{followPager.to}} of {{followPager.total}}</span>
+            <span style="display: flex; align-items: center; gap: 4px">
+              <button onClick="{{followPager.prev}}" aria-disabled="{{followPager.prevOff}}" aria-label="Previous page" style="{{followPager.prevStyle}}">‹ Prev</button>
+              <sc-for list="{{followPager.pages}}" as="pg" hint-placeholder-count="2">
+                <button onClick="{{pg.go}}" aria-current="{{pg.current}}" aria-label="{{pg.label}}" style="{{pg.style}}">{{pg.n}}</button>
+              </sc-for>
+              <button onClick="{{followPager.next}}" aria-disabled="{{followPager.nextOff}}" aria-label="Next page" style="{{followPager.nextStyle}}">Next ›</button>
+            </span>
+          </nav>
+        </sc-if>
+        <div style="margin-top: 14px; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: 12px">
+          <span style="color: var(--color-text-muted); margin-right: 4px">Suggested:</span>
+          <sc-for list="{{suggestions}}" as="g" hint-placeholder-count="4">
+            <button onClick="{{g.add}}" style="padding: 5px 10px; border-radius: 999px; border: 1px dashed var(--color-border-strong); background: transparent; color: var(--color-text-secondary); cursor: pointer">+ {{g.name}}</button>
+          </sc-for>
+        </div>
+      </section>
+
+      <!-- News sources -->
+      <section id="sources" aria-labelledby="h-sources">
+        <h2 id="h-sources" style="margin: 0; font-size: 20px; font-weight: 700">News sources</h2>
+        <p style="margin: 4px 0 16px; font-size: 13px; color: var(--color-text-muted)">RSS feeds Touchline reads for news, transfers and rumours. Your star rating shows on every story and weights rumour confidence.</p>
+        <ul style="list-style: none; margin: 0; padding: 0; background: var(--color-surface); border: 1px solid var(--color-border); border-radius: 10px; overflow: hidden">
+          <sc-for list="{{sources}}" as="s" hint-placeholder-count="6">
+            <li style="{{s.rowStyle}}">
+              <button role="switch" aria-checked="{{s.onStr}}" aria-label="{{s.switchLabel}}" onClick="{{s.toggle}}" style="{{s.switchStyle}}"><span style="{{s.knobStyle}}"></span></button>
+              <span style="min-width: 0">
+                <span style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px"><span style="{{s.nameStyle}}">{{s.name}}</span><span style="font-size: 11px; color: var(--color-text-muted); border: 1px solid var(--color-border-strong); border-radius: 4px; padding: 0 6px">{{s.kind}}</span><sc-for list="{{s.tags}}" as="tg" hint-placeholder-count="1"><span style="{{tg.style}}"><span style="{{tg.crestStyle}}">{{tg.code}}</span>{{tg.name}}</span></sc-for></span>
+                <span style="display: block; margin-top: 2px; font-family: 'JetBrains Mono', monospace; font-size: 11px; color: var(--color-text-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap">{{s.url}}</span>
+              </span>
+              <span role="radiogroup" aria-label="{{s.rateLabel}}" style="display: inline-flex; align-items: center; gap: 2px">
+                <sc-for list="{{s.stars}}" as="st" hint-placeholder-count="5">
+                  <button role="radio" aria-checked="{{st.checked}}" aria-label="{{st.label}}" onClick="{{st.set}}" style="{{st.style}}">★</button>
+                </sc-for>
+                <span style="margin-left: 6px; font-family: 'JetBrains Mono', monospace; font-size: 11px; color: var(--color-text-muted)">{{s.rating}}/5</span>
+              </span>
+              <span style="font-size: 12px; color: var(--color-text-muted); text-align: right">{{s.stories}}</span>
+              <button onClick="{{s.remove}}" aria-label="{{s.removeLabel}}" title="Remove source" style="width: 32px; height: 32px; display: grid; place-items: center; border-radius: 8px; border: 1px solid var(--color-border-strong); background: transparent; color: var(--color-text-muted); cursor: pointer"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"></path></svg></button>
+            </li>
+          </sc-for>
+        </ul>
+        <sc-if value="{{srcPager.paged}}" hint-placeholder-val="{{ true }}">
+          <nav aria-label="News source pages" style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; margin-top: 10px; font-size: 12px; color: var(--color-text-muted)">
+            <span>Showing {{srcPager.from}}–{{srcPager.to}} of {{srcPager.total}}</span>
+            <span style="display: flex; align-items: center; gap: 4px">
+              <button onClick="{{srcPager.prev}}" aria-disabled="{{srcPager.prevOff}}" aria-label="Previous page" style="{{srcPager.prevStyle}}">‹ Prev</button>
+              <sc-for list="{{srcPager.pages}}" as="pg" hint-placeholder-count="2">
+                <button onClick="{{pg.go}}" aria-current="{{pg.current}}" aria-label="{{pg.label}}" style="{{pg.style}}">{{pg.n}}</button>
+              </sc-for>
+              <button onClick="{{srcPager.next}}" aria-disabled="{{srcPager.nextOff}}" aria-label="Next page" style="{{srcPager.nextStyle}}">Next ›</button>
+            </span>
+          </nav>
+        </sc-if>
+        <sc-if value="{{noSources}}" hint-placeholder-val="{{ false }}"><p style="margin: 10px 0 0; font-size: 13px; color: var(--color-text-muted)">No news sources yet. Add a suggested one or paste a feed URL below.</p></sc-if>
+        <sc-if value="{{hasSourceSuggestions}}" hint-placeholder-val="{{ true }}">
+          <div style="margin-top: 12px; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: 12px">
+            <span style="color: var(--color-text-muted); margin-right: 4px">Suggested:</span>
+            <sc-for list="{{sourceSuggestions}}" as="g" hint-placeholder-count="4">
+              <button onClick="{{g.add}}" aria-label="{{g.aria}}" style="padding: 5px 10px; border-radius: 999px; border: 1px dashed var(--color-border-strong); background: transparent; color: var(--color-text-secondary); cursor: pointer">+ {{g.name}} <span style="color: var(--color-text-muted)">· {{g.why}}</span></button>
+            </sc-for>
+          </div>
+        </sc-if>
+        <div style="display: flex; gap: 8px; margin-top: 12px">
+          <label style="flex: 1; display: flex; align-items: center; gap: 8px; background: var(--color-surface); border: 1px solid var(--color-border-strong); border-radius: 8px; padding: 9px 12px">
+            <span style="position: absolute; left: -9999px">RSS feed URL</span>
+            <input placeholder="Paste an RSS or Atom feed URL" style="border: 0; background: transparent; color: var(--color-text); outline: none; flex: 1; font-family: 'JetBrains Mono', monospace; font-size: 12px">
+          </label>
+          <button style="padding: 9px 16px; border-radius: 8px; border: 0; background: #26FF67; color: #062B12; font-weight: 700; cursor: pointer">Add feed</button>
+        </div>
+      </section>
+
+      <!-- Journalists & creators -->
+      <section id="people" aria-labelledby="h-people">
+        <h2 id="h-people" style="margin: 0; font-size: 20px; font-weight: 700">Journalists &amp; creators</h2>
+        <p style="margin: 4px 0 12px; font-size: 13px; color: var(--color-text-muted)">Follow individual reporters, insiders and creators. Their posts appear in your feed tagged with their name and your rating.</p>
+        <div style="display: flex; gap: 10px; align-items: flex-start; padding: 10px 12px; margin-bottom: 12px; border-radius: 8px; background: var(--color-sunken); border: 1px solid var(--color-border); font-size: 12px; color: var(--color-text-secondary); line-height: 1.5">
+          <span aria-hidden="true" style="color: var(--color-rumour); font-weight: 700">i</span>
+          <span>Bluesky, Mastodon, YouTube, podcasts and newsletters work through their public feeds. X (Twitter) needs a paid API key on your server, so it's off until you add one in Server &amp; data.</span>
+        </div>
+        <div style="background: var(--color-sunken); border: 1px solid var(--color-border); border-radius: 12px; padding: 16px; margin-bottom: 18px">
+          <div style="display: flex; justify-content: space-between; align-items: baseline; gap: 12px">
+            <h3 style="margin: 0; font-size: 15px; font-weight: 700">Find people and shows</h3>
+            <span style="font-size: 12px; color: var(--color-text-muted)">Results show active soccer shows only</span>
+          </div>
+          <div style="display: flex; gap: 8px; margin-top: 12px">
+            <label style="flex: 1; display: flex; align-items: center; gap: 8px; background: var(--color-surface); border: 1px solid var(--color-border-strong); border-radius: 8px; padding: 9px 12px">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" style="color: var(--color-text-muted)"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path></svg>
+              <span style="position: absolute; left: -9999px">Search podcasts, channels and reporters</span>
+              <input value="{{discQuery}}" onInput="{{onQuery}}" onKeyDown="{{onQueryKey}}" placeholder="Search podcasts, YouTube channels, reporters…" style="border: 0; background: transparent; color: var(--color-text); outline: none; flex: 1">
+            </label>
+            <button onClick="{{runSearch}}" style="padding: 9px 16px; border-radius: 8px; border: 0; background: #26FF67; color: #062B12; font-weight: 700; cursor: pointer">Search</button>
+          </div>
+
+          <sc-if value="{{searched}}" hint-placeholder-val="{{ false }}">
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 14px; font-size: 13px"><span>Results for <strong style="font-weight: 600">{{searchLabel}}</strong> · {{resultCount}}</span><button onClick="{{clearSearch}}" style="border: 0; background: transparent; padding: 0; color: var(--color-accent-text); font-weight: 600; cursor: pointer">Clear</button></div>
+
+          <div role="tablist" aria-label="Platform" style="display: flex; flex-wrap: wrap; gap: 4px; margin-top: 12px; font-size: 13px">
+            <sc-for list="{{discTabs}}" as="t" hint-placeholder-count="6">
+              <button role="tab" aria-selected="{{t.selected}}" onClick="{{t.pick}}" style="{{t.style}}">{{t.label}} <span style="font-family: 'JetBrains Mono', monospace; font-size: 11px; color: var(--color-text-muted)">{{t.count}}</span></button>
+            </sc-for>
+          </div>
+
+          <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 10px; font-size: 12px">
+            <span style="color: var(--color-text-muted); margin-right: 2px">Narrow to:</span>
+            <sc-for list="{{discClubs}}" as="c" hint-placeholder-count="5">
+              <button aria-pressed="{{c.pressed}}" onClick="{{c.pick}}" style="{{c.style}}">{{c.label}}</button>
+            </sc-for>
+          </div>
+
+          <ul style="list-style: none; margin: 12px 0 0; padding: 0; background: var(--color-surface); border: 1px solid var(--color-border); border-radius: 10px; overflow: hidden">
+            <sc-for list="{{discResults}}" as="r" hint-placeholder-count="5">
+              <li style="{{r.rowStyle}}">
+                <span style="{{r.artStyle}}">{{r.initials}}</span>
+                <span style="flex: 1; min-width: 0">
+                  <span style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px"><span style="font-weight: 600">{{r.name}}</span><span style="{{r.platformStyle}}">{{r.platform}}</span><sc-for list="{{r.tags}}" as="tg" hint-placeholder-count="1"><span style="{{tg.style}}"><span style="{{tg.crestStyle}}">{{tg.code}}</span>{{tg.name}}</span></sc-for></span>
+                  <span style="display: block; margin-top: 2px; font-size: 12px; color: var(--color-text-muted)">{{r.about}}</span>
+                  <span style="display: flex; flex-wrap: wrap; gap: 10px; margin-top: 4px; font-size: 11px; color: var(--color-text-muted)"><span>{{r.stat}}</span><span>{{r.fresh}}</span><span>via {{r.via}}</span></span>
+                </span>
+                <button onClick="{{r.toggle}}" aria-pressed="{{r.pressed}}" aria-label="{{r.aria}}" style="{{r.btnStyle}}">{{r.btn}}</button>
+              </li>
+            </sc-for>
+            <sc-if value="{{discEmpty}}" hint-placeholder-val="{{ false }}">
+              <li style="padding: 16px; font-size: 13px; color: var(--color-text-muted)">No matches for this filter yet. Try another platform or club.</li>
+            </sc-if>
+          </ul>
+
+          </sc-if>
+
+          <div style="display: flex; gap: 8px; align-items: center; margin-top: 12px">
+            <span style="font-size: 12px; color: var(--color-text-muted)">Have a link?</span>
+            <label style="flex: 1; display: flex; background: var(--color-surface); border: 1px solid var(--color-border-strong); border-radius: 8px; padding: 7px 10px">
+              <span style="position: absolute; left: -9999px">Podcast feed, YouTube channel or profile URL</span>
+              <input placeholder="Paste a podcast feed, YouTube channel or profile URL" style="border: 0; background: transparent; color: var(--color-text); outline: none; flex: 1; font-family: 'JetBrains Mono', monospace; font-size: 12px">
+            </label>
+            <button style="padding: 7px 14px; border-radius: 8px; border: 1px solid var(--color-border-strong); background: transparent; color: var(--color-text-secondary); font-size: 13px; cursor: pointer">Add</button>
+          </div>
+        </div>
+
+        <div style="display: flex; justify-content: space-between; align-items: baseline; margin: 0 0 8px">
+          <h3 style="margin: 0; font-size: 15px; font-weight: 700">You follow <span style="font-weight: 500; color: var(--color-text-muted)">· {{peopleOnCount}}</span></h3>
+          <span style="font-size: 12px; color: var(--color-text-muted)">Press Following to unfollow</span>
+        </div>
+        <sc-if value="{{followingEmpty}}" hint-placeholder-val="{{ false }}"><p style="margin: 0; font-size: 13px; color: var(--color-text-muted)">You don't follow anyone yet. Search above to find people and shows.</p></sc-if>
+        <ul style="list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px">
+          <sc-for list="{{following}}" as="p" hint-placeholder-count="4">
+            <li style="display: flex; align-items: flex-start; gap: 12px; padding: 12px 14px; border-radius: 10px; background: var(--color-surface); border: 1px solid var(--color-border)">
+              <span style="{{p.avatarStyle}}">{{p.initials}}</span>
+              <span style="flex: 1; min-width: 0">
+                <span style="display: block; font-weight: 600">{{p.name}}</span>
+                <span style="display: block; font-size: 12px; color: var(--color-text-muted)">{{p.sub}}</span>
+                <span style="display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 6px; font-size: 11px">
+                  <span style="{{p.platformStyle}}">{{p.platform}}</span><sc-for list="{{p.tags}}" as="tg" hint-placeholder-count="1"><span style="{{tg.style}}"><span style="{{tg.crestStyle}}">{{tg.code}}</span>{{tg.name}}</span></sc-for>
+                  <span style="color: var(--color-text-muted)">{{p.via}}</span>
+                </span>
+              </span>
+              <button onClick="{{p.unfollow}}" aria-pressed="true" aria-label="{{p.aria}}" style="{{p.btnStyle}}">Following</button>
+            </li>
+          </sc-for>
+        </ul>
+        <sc-if value="{{peoplePager.paged}}" hint-placeholder-val="{{ true }}">
+          <nav aria-label="Pages of people you follow" style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; margin-top: 10px; font-size: 12px; color: var(--color-text-muted)">
+            <span>Showing {{peoplePager.from}}–{{peoplePager.to}} of {{peoplePager.total}}</span>
+            <span style="display: flex; align-items: center; gap: 4px">
+              <button onClick="{{peoplePager.prev}}" aria-disabled="{{peoplePager.prevOff}}" aria-label="Previous page" style="{{peoplePager.prevStyle}}">‹ Prev</button>
+              <sc-for list="{{peoplePager.pages}}" as="pg" hint-placeholder-count="2">
+                <button onClick="{{pg.go}}" aria-current="{{pg.current}}" aria-label="{{pg.label}}" style="{{pg.style}}">{{pg.n}}</button>
+              </sc-for>
+              <button onClick="{{peoplePager.next}}" aria-disabled="{{peoplePager.nextOff}}" aria-label="Next page" style="{{peoplePager.nextStyle}}">Next ›</button>
+            </span>
+          </nav>
+        </sc-if>
+        <sc-if value="{{hasPeopleSuggestions}}" hint-placeholder-val="{{ true }}">
+          <div style="margin-top: 12px; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: 12px">
+            <span style="color: var(--color-text-muted); margin-right: 4px">Suggested:</span>
+            <sc-for list="{{peopleSuggestions}}" as="g" hint-placeholder-count="4">
+              <button onClick="{{g.add}}" aria-label="{{g.aria}}" style="padding: 5px 10px; border-radius: 999px; border: 1px dashed var(--color-border-strong); background: transparent; color: var(--color-text-secondary); cursor: pointer">+ {{g.name}} <span style="color: var(--color-text-muted)">· {{g.platform}}, {{g.club}}</span></button>
+            </sc-for>
+          </div>
+        </sc-if>
+
+      </section>
+
+      <!-- Appearance -->
+      <section id="appearance" aria-labelledby="h-appearance">
+        <h2 id="h-appearance" style="margin: 0; font-size: 20px; font-weight: 700">Appearance</h2>
+        <p style="margin: 4px 0 16px; font-size: 13px; color: var(--color-text-muted)">Theme and time display.</p>
+        <div style="display: flex; flex-wrap: wrap; gap: 24px; align-items: center">
+          <div role="radiogroup" aria-label="Theme" style="display: inline-grid; grid-template-columns: repeat(3, auto); gap: 4px; padding: 4px; border-radius: 10px; background: var(--color-active); font-size: 13px">
+            <sc-for list="{{themes}}" as="t" hint-placeholder-count="3">
+              <button role="radio" aria-checked="{{t.checked}}" onClick="{{t.pick}}" style="{{t.style}}">{{t.label}}</button>
+            </sc-for>
+          </div>
+          <label style="display: flex; align-items: center; gap: 10px; font-size: 13px; color: var(--color-text-secondary)">Time zone
+            <select style="background: var(--color-surface); color: var(--color-text); border: 1px solid var(--color-border-strong); border-radius: 8px; padding: 7px 10px">
+              <option>America/New_York (your device)</option>
+              <option>Europe/London</option>
+              <option>Europe/Madrid</option>
+            </select>
+          </label>
+          <label style="display: flex; align-items: center; gap: 10px; font-size: 13px; color: var(--color-text-secondary)">Clock
+            <select style="background: var(--color-surface); color: var(--color-text); border: 1px solid var(--color-border-strong); border-radius: 8px; padding: 7px 10px">
+              <option>24-hour</option>
+              <option>12-hour</option>
+            </select>
+          </label>
+        </div>
+      </section>
+
+      <!-- Server & data -->
+      <section id="server" aria-labelledby="h-server">
+        <h2 id="h-server" style="margin: 0; font-size: 20px; font-weight: 700">Server &amp; data</h2>
+        <p style="margin: 4px 0 16px; font-size: 13px; color: var(--color-text-muted)">Your self-hosted Touchline server and the data providers it calls.</p>
+        <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px">
+          <div style="background: var(--color-surface); border: 1px solid var(--color-border); border-radius: 10px; padding: 14px 16px">
+            <div style="display: flex; justify-content: space-between; align-items: center"><strong style="font-weight: 600">Scores provider</strong><span style="font-size: 11px; font-weight: 700; color: var(--color-accent-tint-text); background: var(--color-accent-tint); border-radius: 999px; padding: 1px 8px">Connected</span></div>
+            <sc-if value="{{provViewing}}" hint-placeholder-val="{{ true }}">
+              <div style="margin-top: 8px; font-size: 12px; color: var(--color-text-muted)">Provider <strong style="color: var(--color-text); font-weight: 600">{{provName}}</strong></div>
+              <div style="margin-top: 4px; font-size: 12px; color: var(--color-text-muted)">API key <span style="font-family: 'JetBrains Mono', monospace; color: var(--color-text-secondary)">••••••••••••{{provKeyEnd}}</span></div>
+              <div style="margin-top: 4px; font-size: 12px; color: var(--color-text-muted)">Live refresh every <strong style="color: var(--color-text); font-weight: 600">{{provRefresh}}</strong> · fixtures daily</div>
+              <button onClick="{{editProv}}" style="margin-top: 10px; padding: 6px 12px; border-radius: 6px; border: 1px solid var(--color-border-strong); background: transparent; color: var(--color-text-secondary); font-size: 12px; cursor: pointer">Change provider</button>
+            </sc-if>
+            <sc-if value="{{provEditing}}" hint-placeholder-val="{{ false }}">
+              <div style="display: flex; flex-direction: column; gap: 10px; margin-top: 10px; font-size: 12px; color: var(--color-text-muted)">
+                <label style="display: flex; flex-direction: column; gap: 4px">Provider
+                  <select value="{{draftName}}" onChange="{{onDraftName}}" style="background: var(--color-surface); color: var(--color-text); border: 1px solid var(--color-border-strong); border-radius: 6px; padding: 7px 8px; font-size: 13px">
+                    <sc-for list="{{providers}}" as="p" hint-placeholder-count="4"><option value="{{p}}">{{p}}</option></sc-for>
+                  </select>
+                </label>
+                <label style="display: flex; flex-direction: column; gap: 4px">API key
+                  <input type="password" value="{{draftKey}}" onInput="{{onDraftKey}}" placeholder="Paste the provider's API key" autocomplete="off" style="background: var(--color-surface); color: var(--color-text); border: 1px solid var(--color-border-strong); border-radius: 6px; padding: 7px 8px; font-family: 'JetBrains Mono', monospace; font-size: 12px">
+                </label>
+                <label style="display: flex; flex-direction: column; gap: 4px">Live refresh
+                  <select value="{{draftRefresh}}" onChange="{{onDraftRefresh}}" style="background: var(--color-surface); color: var(--color-text); border: 1px solid var(--color-border-strong); border-radius: 6px; padding: 7px 8px; font-size: 13px">
+                    <option value="10 s">Every 10 s</option><option value="15 s">Every 15 s</option><option value="30 s">Every 30 s</option><option value="60 s">Every 60 s</option>
+                  </select>
+                </label>
+                <sc-if value="{{provTested}}" hint-placeholder-val="{{ false }}"><div role="status" style="color: var(--color-accent-text); font-weight: 600">✓ Connection works with {{draftName}}</div></sc-if>
+                <div style="display: flex; flex-wrap: wrap; gap: 6px">
+                  <button onClick="{{testProv}}" style="padding: 6px 12px; border-radius: 6px; border: 1px solid var(--color-border-strong); background: transparent; color: var(--color-text-secondary); font-size: 12px; cursor: pointer">Test connection</button>
+                  <button onClick="{{saveProv}}" style="padding: 6px 12px; border-radius: 6px; border: 0; background: #26FF67; color: #062B12; font-size: 12px; font-weight: 700; cursor: pointer">Save</button>
+                  <button onClick="{{cancelProv}}" style="padding: 6px 12px; border-radius: 6px; border: 0; background: transparent; color: var(--color-text-muted); font-size: 12px; cursor: pointer">Cancel</button>
+                </div>
+                <span>The key is stored on your server only.</span>
+              </div>
+            </sc-if>
+          </div>
+          <div style="background: var(--color-surface); border: 1px solid var(--color-border); border-radius: 10px; padding: 14px 16px">
+            <div style="display: flex; justify-content: space-between; align-items: center"><strong style="font-weight: 600">X (Twitter) API</strong><span style="font-size: 11px; font-weight: 700; color: var(--color-text-secondary); border: 1px solid var(--color-border-strong); border-radius: 999px; padding: 1px 8px">Not set up</span></div>
+            <div style="margin-top: 8px; font-size: 12px; color: var(--color-text-muted)">Optional. Needed only to follow people on X.</div>
+            <button style="margin-top: 10px; padding: 6px 12px; border-radius: 6px; border: 1px solid var(--color-border-strong); background: transparent; color: var(--color-text-secondary); font-size: 12px; cursor: pointer">Add API key</button>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+  <button onClick="{{toggleTheme}}" aria-label="{{themeToggleLabel}}" title="Design preview only" style="position: fixed; right: 16px; bottom: 16px; z-index: 60; padding: 6px 12px; border-radius: 999px; border: 1px solid var(--color-border-strong); background: var(--color-surface); color: var(--color-text); font-size: 12px; font-weight: 600; cursor: pointer; box-shadow: 0 4px 12px var(--color-shadow-soft)">{{themeToggleText}}</button>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1080,"height":2400}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = {
+      follow: ['Liverpool', 'Real Madrid', 'Premier League', 'La Liga', 'Champions League'],
+      sources: { official: [true, 5], officialrm: [true, 5], league: [true, 5], leaguell: [true, 5], beat: [true, 4], paper: [true, 4], blog: [true, 2], agg: [false, 1] },
+      srcList: ['official', 'officialrm', 'league', 'leaguell', 'beat', 'paper', 'blog', 'agg'],
+      people: ['beat', 'tactics', 'podcast'],
+      alerts: { goals: true, ft: true, signings: true, stages: true, breaking: false },
+      theme: 'system',
+      prov: { name: 'football-data.org', keyEnd: '3f9a', refresh: '15 s' },
+      provEdit: false,
+      draft: { name: 'football-data.org', key: '', refresh: '15 s' },
+      provTested: false,
+      discTab: 'all',
+      discClub: 'all',
+      discFollowed: ['kop'],
+      discQuery: '',
+      searched: false,
+    };
+  }
+  renderVals() {
+    const themeNow = (this.state.theme === 'system' ? (typeof window !== 'undefined' && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light') : this.state.theme);
+    const st = this.state;
+    const crest = (code, kind) => 'flex: none; width: 28px; height: 28px; display: grid; place-items: center; font-size: 9px; font-weight: 700; ' +
+      (kind === 'liv' ? 'border-radius: 50%; background: var(--color-red-tint); color: var(--color-red-text)'
+        : kind === 'rma' ? 'border-radius: 50%; background: var(--color-indigo-tint); color: var(--color-transfer)'
+        : kind === 'club' ? 'border-radius: 50%; background: var(--color-neutral-tint); color: var(--color-text-secondary)'
+        : 'border-radius: 6px; background: var(--color-accent-tint); color: var(--color-accent-tint-text)');
+    const row = (i) => 'display: flex; align-items: center; gap: 12px; padding: 10px 12px; ' + (i ? 'border-top: 1px solid var(--color-border)' : '');
+    const followBtn = (on) => 'flex: none; padding: 5px 12px; border-radius: 6px; font-size: 12px; cursor: pointer; ' +
+      (on ? 'border: 1px solid #26FF67; background: var(--color-accent-tint); color: var(--color-text)' : 'border: 1px solid var(--color-border-strong); background: transparent; color: var(--color-text-secondary)');
+    const toggleFollow = (name) => () => this.setState({ follow: st.follow.includes(name) ? st.follow.filter((f) => f !== name) : [...st.follow, name] });
+
+    const PER = 5;
+    const makePager = (key, total, always) => {
+      const count = Math.max(1, Math.ceil(total / PER));
+      const page = Math.min(st[key] || 0, count - 1);
+      const go = (n) => () => { if (n >= 0 && n < count) this.setState({ [key]: n }); };
+      const btn = (enabled) => 'min-width: 32px; height: 30px; padding: 0 10px; border-radius: 7px; font-size: 12px; ' + (enabled ? 'border: 1px solid var(--color-border-strong); background: transparent; color: var(--color-text-secondary); cursor: pointer' : 'border: 1px solid var(--color-border); background: transparent; color: var(--color-border-strong); cursor: default');
+      return {
+        page, start: page * PER, paged: !!always || total > PER, total,
+        from: total ? page * PER + 1 : 0, to: Math.min(total, page * PER + PER),
+        prev: go(page - 1), next: go(page + 1),
+        prevOff: page === 0 ? 'true' : 'false', nextOff: page === count - 1 ? 'true' : 'false',
+        prevStyle: btn(page > 0), nextStyle: btn(page < count - 1),
+        pages: Array.from({ length: count }, (_, n) => ({
+          n: n + 1, label: 'Page ' + (n + 1), current: n === page ? 'page' : 'false', go: go(n),
+          style: 'min-width: 30px; height: 30px; padding: 0 8px; border-radius: 7px; font-size: 12px; cursor: pointer; ' + (n === page ? 'border: 1px solid #26FF67; background: var(--color-accent-tint); color: var(--color-text); font-weight: 600' : 'border: 1px solid var(--color-border-strong); background: transparent; color: var(--color-text-secondary)'),
+        })),
+      };
+    };
+    const pageOf = (pg, list) => list.slice(pg.start, pg.start + PER);
+
+    const allClubs = [
+      { name: 'Liverpool', code: 'LI', kind: 'liv', meta: 'Premier League · 9 stories this week' },
+      { name: 'Real Madrid', code: 'RM', kind: 'rma', meta: 'La Liga · 7 stories this week' },
+      { name: 'Chelsea', code: 'CH', kind: 'club', meta: 'Premier League' },
+      { name: 'Napoli', code: 'NA', kind: 'club', meta: 'Serie A' },
+    ];
+    const allComps = [
+      { name: 'Premier League', code: 'PL', meta: 'England · tables, fixtures, news' },
+      { name: 'La Liga', code: 'LL', meta: 'Spain · tables, fixtures, news' },
+      { name: 'Champions League', code: 'CL', meta: 'Europe · fixtures, news' },
+      { name: 'Serie A', code: 'SA', meta: 'Italy' },
+      { name: 'Bundesliga', code: 'BL', meta: 'Germany' },
+    ];
+    const mapFollow = (list, isComp) => list.map((x, i) => ({
+      ...x, crest: x.code, crestStyle: crest(x.code, isComp ? 'comp' : x.kind), rowStyle: row(i),
+      pressed: 'true', btn: 'Following', aria: 'Unfollow ' + x.name, btnStyle: followBtn(true), toggle: toggleFollow(x.name),
+    }));
+    const myClubs = allClubs.filter((x) => st.follow.includes(x.name));
+    const myComps = allComps.filter((x) => st.follow.includes(x.name));
+    const followPager = makePager('followPage', myClubs.length + myComps.length, true);
+    const onPage = pageOf(followPager, myClubs.concat(myComps));
+    const clubs = mapFollow(onPage.filter((x) => myClubs.includes(x)), false);
+    const comps = mapFollow(onPage.filter((x) => myComps.includes(x)), true);
+    const suggestions = allClubs.concat(allComps).filter((x) => !st.follow.includes(x.name)).map((x) => ({ name: x.name, add: toggleFollow(x.name) }));
+
+    const sw = (on) => ({
+      switchStyle: 'flex: none; position: relative; width: 36px; height: 20px; border-radius: 999px; cursor: pointer; padding: 0; ' +
+        (on ? 'background: #26FF67; border: 1px solid #26FF67' : 'background: var(--color-border); border: 1px solid var(--color-border-strong)'),
+      knobStyle: 'position: absolute; top: 2px; width: 14px; height: 14px; border-radius: 50%; ' + (on ? 'left: 18px; background: #062B12' : 'left: 2px; background: var(--color-text-muted)'),
+      onStr: on ? 'true' : 'false',
+    });
+
+    const tagCode = { Liverpool: 'LI', 'Real Madrid': 'RM', 'Premier League': 'PL', 'La Liga': 'LL' };
+    const tagCrest = { Liverpool: 'border-radius: 50%; background: var(--color-red-tint); color: var(--color-red-text)', 'Real Madrid': 'border-radius: 50%; background: var(--color-indigo-tint); color: var(--color-transfer)' };
+    const tagsFor = (names) => names.map((n) => ({
+      name: n, code: tagCode[n],
+      style: 'display: inline-flex; align-items: center; gap: 5px; padding: 1px 8px 1px 2px; border-radius: 999px; font-size: 11px; font-weight: 500; white-space: nowrap; border: 1px solid var(--color-border); color: var(--color-text-secondary)',
+      crestStyle: 'width: 16px; height: 16px; display: inline-grid; place-items: center; font-size: 7px; font-weight: 700; ' + (tagCrest[n] || 'border-radius: 4px; background: var(--color-accent-tint); color: var(--color-accent-tint-text)'),
+    }));
+    const srcMeta = [
+      { id: 'official', covers: ['Liverpool'], name: 'Official site', kind: 'Club', url: 'https://liverpool.example/news/rss', stories: '23 this month' },
+      { id: 'officialrm', covers: ['Real Madrid'], name: 'Official site', kind: 'Club', url: 'https://realmadrid.example/news/rss', stories: '18 this month' },
+      { id: 'league', covers: ['Premier League'], name: 'League site', kind: 'League', url: 'https://premierleague.example/feed.xml', stories: '15 this month' },
+      { id: 'leaguell', covers: ['La Liga'], name: 'League site', kind: 'League', url: 'https://laliga.example/feed.xml', stories: '11 this month' },
+      { id: 'beat', covers: ['Liverpool'], name: 'Beat reporter', kind: 'Newspaper', url: 'https://localpaper.example/football/rss', stories: '58 this month' },
+      { id: 'paper', name: 'National paper', kind: 'Newspaper', url: 'https://nationalpaper.example/sport/rss', stories: '73 this month' },
+      { id: 'blog', name: 'Transfer blog', kind: 'Blog', url: 'https://transferblog.example/rss', stories: '112 this month' },
+      { id: 'agg', name: 'Aggregator', kind: 'Aggregator', url: 'https://aggregator.example/all.rss', stories: 'Paused' },
+      { id: 'regional', covers: ['Liverpool'], name: 'Regional paper', kind: 'Newspaper', url: 'https://regionalpaper.example/sport/rss', stories: 'Just added', why: 'Covers Liverpool', suggested: true },
+      { id: 'fansite', covers: ['Real Madrid'], name: 'Madrid fan site', kind: 'Blog', url: 'https://madridfans.example/feed', stories: 'Just added', why: 'Covers Real Madrid', suggested: true },
+      { id: 'stats', covers: ['Premier League'], name: 'Stats blog', kind: 'Blog', url: 'https://statsblog.example/rss', stories: 'Just added', why: 'Premier League analysis', suggested: true },
+      { id: 'wire', name: 'Wire service', kind: 'Agency', url: 'https://wire.example/football.xml', stories: 'Just added', why: 'Fast breaking news', suggested: true },
+    ];
+    const srcList = st.srcList || ['official', 'officialrm', 'league', 'leaguell', 'beat', 'paper', 'blog', 'agg'];
+    const srcPager = makePager('srcPage', srcList.length);
+    const pageIds = pageOf(srcPager, srcList);
+    const sourceSuggestions = srcMeta.filter((m) => m.suggested && !srcList.includes(m.id)).map((m) => ({
+      ...m, aria: 'Add ' + m.name + ' as a news source',
+      add: () => this.setState({ srcList: [...srcList, m.id], sources: { ...st.sources, [m.id]: [true, 3] }, srcPage: Math.floor(srcList.length / PER) }),
+    }));
+    const sources = pageIds.map((id) => srcMeta.find((m) => m.id === id)).map((m, i) => {
+      const [on, rating] = st.sources[m.id];
+      const full = m.name + (m.covers ? ' (' + m.covers.join(', ') + ')' : '');
+      const setSrc = (val) => this.setState({ sources: { ...st.sources, [m.id]: val } });
+      return {
+        ...m, ...sw(on), rating, tags: tagsFor(m.covers || []),
+        remove: () => this.setState({ srcList: srcList.filter((x) => x !== m.id) }),
+        removeLabel: 'Remove ' + full,
+        rowStyle: 'display: grid; grid-template-columns: 36px 1fr auto 96px 32px; align-items: center; gap: 14px; padding: 12px 14px; ' + (i ? 'border-top: 1px solid var(--color-border)' : ''),
+        nameStyle: 'font-weight: 600; ' + (on ? '' : 'color: var(--color-text-muted)'),
+        switchLabel: (on ? 'Turn off ' : 'Turn on ') + full,
+        toggle: () => setSrc([!on, rating]),
+        rateLabel: 'Reliability for ' + full,
+        stars: [1, 2, 3, 4, 5].map((n) => ({
+          checked: n === rating ? 'true' : 'false',
+          label: n + (n === 1 ? ' star' : ' stars'),
+          set: () => setSrc([on, n]),
+          style: 'border: 0; background: transparent; padding: 0 1px; font-size: 16px; line-height: 1; cursor: pointer; color: ' + (n <= rating ? 'var(--color-star)' : 'var(--color-border-strong)'),
+        })),
+      };
+    });
+
+    const peopleMeta = [
+      { id: 'beat', covers: ['Liverpool'], name: 'Liverpool beat writer', handle: '@beatwriter.example', focus: 'Liverpool news', platform: 'Bluesky', via: 'via public feed', initials: 'BW' },
+      { id: 'insider', name: 'Transfer insider', handle: '@insider', focus: 'Transfers, Europe-wide', platform: 'X', via: 'needs API key', initials: 'TI', locked: true },
+      { id: 'tactics', name: 'Tactics analyst', handle: 'Tactics Weekly', focus: 'Match analysis', platform: 'YouTube', via: 'via channel RSS', initials: 'TA' },
+      { id: 'madrid', covers: ['Real Madrid'], name: 'Madrid correspondent', handle: '@madridcorr@mastodon.example', focus: 'Real Madrid news', platform: 'Mastodon', via: 'via public feed', initials: 'MC' },
+      { id: 'podcast', covers: ['Premier League'], name: 'Weekly football podcast', handle: 'The Touchline Pod', focus: 'Premier League', platform: 'Podcast', via: 'via RSS', initials: 'FP' },
+      { id: 'newsletter', name: 'Scouting newsletter', handle: 'scouting.example', focus: 'Young players', platform: 'Newsletter', via: 'via RSS', initials: 'SN' },
+    ];
+    const people = peopleMeta.map((p) => {
+      const on = st.people.includes(p.id);
+      return {
+        ...p,
+        pressed: on ? 'true' : 'false',
+        disabled: !!p.locked,
+        btn: p.locked ? 'Set up' : on ? 'Following' : 'Follow',
+        btnStyle: followBtn(on) + (p.locked ? '; opacity: 0.6; cursor: not-allowed' : ''),
+        toggle: () => this.setState({ people: on ? st.people.filter((x) => x !== p.id) : [...st.people, p.id] }),
+        cardStyle: 'display: flex; align-items: flex-start; gap: 12px; padding: 12px 14px; border-radius: 10px; background: var(--color-surface); border: 1px solid ' + (on ? '#26FF67' : 'var(--color-border)'),
+        avatarStyle: 'flex: none; width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; font-size: 12px; font-weight: 700; background: var(--color-neutral-tint); color: var(--color-text-secondary)',
+        platformStyle: 'font-weight: 700; padding: 1px 7px; border-radius: 4px; ' + (p.locked ? 'color: var(--color-text-secondary); border: 1px solid var(--color-border-strong)' : 'color: var(--color-rumour); border: 1px solid var(--color-rumour-border)'),
+      };
+    });
+
+    const alertMeta = [
+      { id: 'goals', label: 'Goals in pinned matches', hint: 'One notification per goal, never for other matches' },
+      { id: 'ft', label: 'Full time for your clubs', hint: 'Final score as soon as the match ends' },
+      { id: 'signings', label: 'Confirmed signings', hint: 'Only when an official source confirms' },
+      { id: 'stages', label: 'Rumour stage changes', hint: 'For rumours you chose to be notified about' },
+      { id: 'breaking', label: 'Breaking news from 5-star sources', hint: 'Club statements and injury news' },
+    ];
+    const alerts = alertMeta.map((a, i) => {
+      const on = st.alerts[a.id];
+      return { ...a, ...sw(on), rowStyle: row(i), toggle: () => this.setState({ alerts: { ...st.alerts, [a.id]: !on } }) };
+    });
+
+    const themes = [['light', 'Light'], ['dark', 'Dark'], ['system', 'System']].map(([id, label]) => ({
+      label,
+      checked: st.theme === id ? 'true' : 'false',
+      pick: () => this.setState({ theme: id }),
+      style: 'padding: 7px 16px; border-radius: 7px; border: 0; cursor: pointer; ' +
+        (st.theme === id ? 'background: var(--color-surface); color: var(--color-text); font-weight: 600; box-shadow: 0 0 0 1px #26FF67' : 'background: transparent; color: var(--color-text-secondary)'),
+    }));
+
+    const discData = [
+      { id: 'kop', name: 'Kop End Weekly', platform: 'Podcast', club: 'Liverpool', about: 'Fan podcast: match reaction, transfer talk', stat: '312 episodes', fresh: 'New episode 2 days ago', via: 'Podcast Index', initials: 'KE' },
+      { id: 'redpass', name: 'Red Pass', platform: 'Podcast', club: 'Liverpool', about: 'Tactics and youth-team deep dives', stat: '148 episodes', fresh: 'New episode 5 days ago', via: 'Apple Podcasts', initials: 'RP' },
+      { id: 'mersey', name: 'Merseyside Matchday', platform: 'YouTube', club: 'Liverpool', about: 'Post-match analysis and press conferences', stat: '210K subscribers', fresh: 'Uploads weekly', via: 'YouTube · cached daily', initials: 'MM' },
+      { id: 'redsrep', name: 'Reds reporter', platform: 'Bluesky', club: 'Liverpool', about: 'Covers Liverpool for a regional paper', stat: '18K followers', fresh: 'Posts daily', via: 'Bluesky search', initials: 'RR' },
+      { id: 'bulletin', name: 'Bernabéu Bulletin', platform: 'Podcast', club: 'Real Madrid', about: 'English-language Real Madrid podcast', stat: '96 episodes', fresh: 'New episode yesterday', via: 'Podcast Index', initials: 'BB' },
+      { id: 'madridlab', name: 'Madrid Tactics Lab', platform: 'YouTube', club: 'Real Madrid', about: 'Tactical breakdowns with match footage', stat: '85K subscribers', fresh: 'Uploads twice a week', via: 'YouTube · cached daily', initials: 'ML' },
+      { id: 'lalocal', name: 'La Liga correspondent', platform: 'Mastodon', club: 'La Liga', about: 'Spanish football news in English', stat: '6K followers', fresh: 'Posts daily', via: 'Mastodon search', initials: 'LC' },
+      { id: 'lowdown', name: 'La Liga Lowdown', platform: 'Podcast', club: 'La Liga', about: 'Weekly round-up of every match', stat: '210 episodes', fresh: 'New episode 3 days ago', via: 'Podcast Index', initials: 'LL' },
+      { id: 'tacticshour', name: 'Premier League Tactics Hour', platform: 'Podcast', club: 'Premier League', about: 'One match, one hour, every week', stat: '180 episodes', fresh: 'New episode 4 days ago', via: 'Apple Podcasts', initials: 'TH' },
+      { id: 'ledger', name: 'Transfer Ledger', platform: 'Newsletter', club: 'Premier League', about: 'Weekly transfer round-up with sources', stat: 'Weekly', fresh: 'Last issue Friday', via: 'RSS', initials: 'TL' },
+    ];
+    const platformBadge = (pl) => 'font-size: 11px; font-weight: 700; padding: 1px 7px; border-radius: 4px; ' +
+      (pl === 'YouTube' ? 'color: var(--color-transfer); background: var(--color-transfer-tint); border: 1px solid var(--color-transfer-border)' : pl === 'Podcast' ? 'color: var(--color-rumour); border: 1px solid var(--color-rumour-border)' : 'color: var(--color-text-secondary); border: 1px solid var(--color-border-strong)');
+    const q = st.discQuery.trim().toLowerCase();
+    const words = q.split(/\s+/).filter((w) => w && !['podcast', 'podcasts', 'channel', 'channels', 'show', 'shows'].includes(w));
+    const matches = discData.filter((r) => words.every((w) => (r.name + ' ' + r.about + ' ' + r.club + ' ' + r.platform).toLowerCase().includes(w)));
+    const byClub = matches.filter((r) => st.discClub === 'all' || r.club === st.discClub);
+    const tabDefs = [['all', 'All'], ['Podcast', 'Podcasts'], ['YouTube', 'YouTube'], ['Bluesky', 'Bluesky'], ['Mastodon', 'Mastodon'], ['Newsletter', 'Newsletters']];
+    const discTabs = tabDefs.map(([id, label]) => ({
+      label,
+      count: id === 'all' ? byClub.length : byClub.filter((r) => r.platform === id).length,
+      selected: st.discTab === id ? 'true' : 'false',
+      pick: () => this.setState({ discTab: id }),
+      style: 'display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: 7px; cursor: pointer; ' +
+        (st.discTab === id ? 'border: 1px solid #26FF67; background: var(--color-accent-tint); color: var(--color-text); font-weight: 600' : 'border: 1px solid transparent; background: transparent; color: var(--color-text-secondary)'),
+    }));
+    const discClubs = ['all', 'Liverpool', 'Real Madrid', 'Premier League', 'La Liga'].map((c) => ({
+      label: c === 'all' ? 'Everything I follow' : c,
+      pressed: st.discClub === c ? 'true' : 'false',
+      pick: () => this.setState({ discClub: c }),
+      style: 'padding: 4px 10px; border-radius: 999px; cursor: pointer; ' +
+        (st.discClub === c ? 'border: 1px solid #26FF67; background: var(--color-accent-tint); color: var(--color-text)' : 'border: 1px solid var(--color-border-strong); background: transparent; color: var(--color-text-secondary)'),
+    }));
+    const discResults = byClub
+      .filter((r) => st.discTab === 'all' || r.platform === st.discTab)
+      .map((r, i) => {
+        const on = st.discFollowed.includes(r.id);
+        return {
+          ...r,
+          platformStyle: platformBadge(r.platform),
+          tags: tagsFor([r.club]),
+          pressed: on ? 'true' : 'false',
+          btn: on ? 'Following' : 'Follow',
+          aria: (on ? 'Unfollow ' : 'Follow ') + r.name,
+          btnStyle: followBtn(on),
+          toggle: () => this.setState({ discFollowed: on ? st.discFollowed.filter((x) => x !== r.id) : [...st.discFollowed, r.id] }),
+          rowStyle: 'display: flex; align-items: center; gap: 12px; padding: 10px 12px; ' + (i ? 'border-top: 1px solid var(--color-border)' : ''),
+          artStyle: 'flex: none; width: 40px; height: 40px; border-radius: ' + (r.platform === 'Podcast' || r.platform === 'Newsletter' ? '8px' : '50%') + '; display: grid; place-items: center; font-size: 12px; font-weight: 700; background: var(--color-neutral-tint); color: var(--color-text-secondary)',
+        };
+      });
+
+    const avatar = (pl) => 'flex: none; width: 36px; height: 36px; border-radius: ' + (pl === 'Podcast' || pl === 'Newsletter' ? '8px' : '50%') + '; display: grid; place-items: center; font-size: 12px; font-weight: 700; background: var(--color-neutral-tint); color: var(--color-text-secondary)';
+    const followingAll = peopleMeta.filter((p) => st.people.includes(p.id)).map((p) => ({
+      ...p, avatarStyle: avatar(p.platform), platformStyle: platformBadge(p.platform),
+      tags: tagsFor(p.covers || []), sub: p.covers ? p.handle : p.handle + ' · ' + p.focus,
+      btnStyle: followBtn(true), aria: 'Unfollow ' + p.name,
+      unfollow: () => this.setState({ people: st.people.filter((x) => x !== p.id) }),
+    })).concat(discData.filter((r) => st.discFollowed.includes(r.id)).map((r) => ({
+      name: r.name, handle: r.stat, focus: r.club, tags: tagsFor([r.club]), sub: r.stat, platform: r.platform, via: 'added from search', initials: r.initials,
+      avatarStyle: avatar(r.platform), platformStyle: platformBadge(r.platform),
+      btnStyle: followBtn(true), aria: 'Unfollow ' + r.name,
+      unfollow: () => this.setState({ discFollowed: st.discFollowed.filter((x) => x !== r.id) }),
+    })));
+
+    const peoplePager = makePager('peoplePage', followingAll.length, true);
+    const following = pageOf(peoplePager, followingAll);
+
+    // A few active shows and reporters for the clubs you follow, one per platform where possible
+    const peopleSuggestions = ['mersey', 'bulletin', 'redsrep', 'madridlab', 'tacticshour', 'ledger']
+      .map((id) => discData.find((r) => r.id === id))
+      .filter((r) => r && !st.discFollowed.includes(r.id))
+      .slice(0, 4)
+      .map((r) => ({ ...r, aria: 'Follow ' + r.name + ' on ' + r.platform, add: () => this.setState({ discFollowed: [...st.discFollowed, r.id] }) }));
+
+    const providers = ['football-data.org', 'API-Football', 'Sportmonks', 'TheSportsDB'];
+    const setDraft = (patch) => this.setState({ draft: { ...st.draft, ...patch }, provTested: false });
+
+    return {
+      themeAttr: themeNow,
+      toggleTheme: () => this.setState({ theme: themeNow === 'dark' ? 'light' : 'dark' }),
+      themeToggleText: themeNow === 'dark' ? '☀ Light' : '☾ Dark',
+      themeToggleLabel: themeNow === 'dark' ? 'Switch preview to light theme' : 'Switch preview to dark theme',
+      clubs, comps, followPager, suggestions, sources, alerts, themes, srcPager,
+      searched: st.searched, discQuery: st.discQuery, searchLabel: q ? '“' + st.discQuery.trim() + '”' : 'everything you follow', resultCount: discResults.length,
+      onQuery: (e) => this.setState({ discQuery: e.target.value }),
+      onQueryKey: (e) => { if (e.key === 'Enter') this.setState({ searched: true }); },
+      runSearch: () => this.setState({ searched: true }),
+      clearSearch: () => this.setState({ searched: false, discQuery: '', discTab: 'all', discClub: 'all' }),
+      followCount: st.follow.length,
+      sourceOnCount: srcList.filter((id) => st.sources[id][0]).length,
+      noSources: srcList.length === 0, sourceSuggestions, hasSourceSuggestions: sourceSuggestions.length > 0,
+      peopleOnCount: followingAll.length,
+      following, followingEmpty: followingAll.length === 0, peoplePager,
+      peopleSuggestions, hasPeopleSuggestions: peopleSuggestions.length > 0,
+      providers, provViewing: !st.provEdit, provEditing: st.provEdit,
+      provName: st.prov.name, provKeyEnd: st.prov.keyEnd, provRefresh: st.prov.refresh,
+      draftName: st.draft.name, draftKey: st.draft.key, draftRefresh: st.draft.refresh, provTested: st.provTested,
+      editProv: () => this.setState({ provEdit: true, provTested: false, draft: { name: st.prov.name, key: '', refresh: st.prov.refresh } }),
+      onDraftName: (e) => setDraft({ name: e.target.value }),
+      onDraftKey: (e) => setDraft({ key: e.target.value }),
+      onDraftRefresh: (e) => setDraft({ refresh: e.target.value }),
+      testProv: () => this.setState({ provTested: true }),
+      cancelProv: () => this.setState({ provEdit: false, provTested: false }),
+      saveProv: () => this.setState({
+        provEdit: false, provTested: false,
+        prov: { name: st.draft.name, refresh: st.draft.refresh, keyEnd: st.draft.key ? st.draft.key.slice(-4) : st.prov.keyEnd },
+      }),
+      discTabs, discClubs, discResults, discEmpty: discResults.length === 0,
+    };
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,557 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Touchline Home</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500;700&amp;display=swap" rel="stylesheet">
+<style>
+.tl-theme {
+  --color-bg: #F7F6FB;
+  --color-surface: #FFFFFF;
+  --color-sunken: #F1EEF8;
+  --color-active: #E9E5F3;
+  --color-active-alt: #F1EEF8;
+  --color-border: #E3E0EC;
+  --color-border-strong: #CFC8DE;
+  --color-text: #1A1625;
+  --color-text-secondary: #433D52;
+  --color-text-muted: #5E5870;
+  --color-accent-text: #0A7A33;
+  --color-accent-strong-text: #0A7A33;
+  --color-accent-tint: #D4FFE0;
+  --color-accent-tint-text: #0A6B2D;
+  --color-accent-mid: #7FE8A0;
+  --color-accent-halo: #C9FFD8;
+  --color-live: #D9AE00;
+  --color-live-tint: #FFF6CC;
+  --color-live-text: #7A5D00;
+  --color-live-bar: #FFE680;
+  --color-transfer: #3F3A7A;
+  --color-transfer-tint: #EEEBFA;
+  --color-transfer-border: #C9C2EC;
+  --color-on-transfer: #FFFFFF;
+  --color-indigo-tint: #E6E4F5;
+  --color-rumour: #6D3FC0;
+  --color-rumour-border: #C9B5EE;
+  --color-red-tint: #F7E1E3;
+  --color-red-text: #8A1C26;
+  --color-red-border: #E8B4BA;
+  --color-neutral-tint: #EDEAF4;
+  --color-neutral-tint-strong: #DDD7EA;
+  --color-star: #F2B705;
+  --color-backdrop: rgba(26,22,37,0.35);
+  --color-shadow: rgba(26,22,37,0.18);
+  --color-shadow-soft: rgba(26,22,37,0.12);
+}
+.tl-theme[data-theme="dark"] {
+  --color-bg: #120E1A;
+  --color-surface: #1A1524;
+  --color-sunken: #151120;
+  --color-active: #231C31;
+  --color-active-alt: #231C31;
+  --color-border: #2C2440;
+  --color-border-strong: #433860;
+  --color-text: #ECE8F4;
+  --color-text-secondary: #CEC6DE;
+  --color-text-muted: #A79CC0;
+  --color-accent-text: #26FF67;
+  --color-accent-strong-text: #BFFFD2;
+  --color-accent-tint: #123A22;
+  --color-accent-tint-text: #BFFFD2;
+  --color-accent-mid: #1E5C34;
+  --color-accent-halo: #1E5C34;
+  --color-live: #FFE14D;
+  --color-live-tint: #29260C;
+  --color-live-text: #FFEA80;
+  --color-live-bar: #5C4F12;
+  --color-transfer: #C9D2FF;
+  --color-transfer-tint: #1F2440;
+  --color-transfer-border: #3E4778;
+  --color-on-transfer: #1A1F3D;
+  --color-indigo-tint: #25283F;
+  --color-rumour: #C9A7FF;
+  --color-rumour-border: #5A3F8F;
+  --color-red-tint: #3A1C1F;
+  --color-red-text: #F2B8BD;
+  --color-red-border: #6B2A31;
+  --color-neutral-tint: #2E2547;
+  --color-neutral-tint-strong: #2A2238;
+  --color-star: #FFD23F;
+  --color-backdrop: rgba(0,0,0,0.6);
+  --color-shadow: rgba(0,0,0,0.5);
+  --color-shadow-soft: rgba(0,0,0,0.45);
+}
+
+body{margin:0}
+a{color:var(--color-text);text-decoration:none}a:hover{color:var(--color-accent-text)}
+button{font:inherit}
+</style>
+</helmet>
+<div class="tl-theme" data-theme="{{themeAttr}}" style="min-height: 100vh; background: var(--color-bg); color: var(--color-text); font-family: Inter, system-ui, sans-serif; font-size: 14px; display: flex; flex-direction: column">
+
+  <header style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; column-gap: 24px; padding: 0 24px; height: 56px; border-bottom: 1px solid var(--color-border)">
+    <div style="display: flex; align-items: center; gap: 16px; justify-self: start">
+    <span style="font-weight: 700; font-size: 17px; letter-spacing: -0.01em; display: flex; align-items: center; gap: 10px"><span style="width: 14px; height: 14px; border: 2px solid #26FF67; background: #26FF67; border-radius: 3px"></span>Touchline</span>
+    <nav aria-label="Main" style="display: flex; gap: 4px; font-size: 13px"><a href="#" style="padding: 8px 12px; border-radius: 6px 6px 0px 0px; background: var(--color-active); box-shadow: #26FF67 0px -3px 0px inset">Home</a>
+      <a href="rumours.dc.html" style="padding: 8px 12px; border-radius: 6px; color: var(--color-text-muted)">Rumour tracker</a>
+      <a href="settings.dc.html" style="padding: 8px 12px; border-radius: 6px; color: var(--color-text-muted)">Settings</a>
+    </nav>
+    </div><footer style="justify-self: end; display: flex; flex-wrap: wrap; gap: 20px; padding: 10px 24px; border-top: 1px solid var(--color-border); font-size: 12px; color: var(--color-text-muted); border-style: none; justify-content: flex-start"><span style="margin-left: auto; display: flex; align-items: center; gap: 8px"><span style="width: 8px; height: 8px; border-radius: 50%; background: #26FF67; box-shadow: var(--color-accent-mid) 0px 0px 0px 3px"><br></span>Connected · updated 12s ago</span>
+  </footer>
+  </header>
+
+  <div style="display: flex; flex-wrap: wrap; flex: 1">
+    <aside aria-label="Following" style="flex: 0 0 200px; box-sizing: border-box; padding: 20px 12px; border-right: 1px solid var(--color-border)">
+      <h2 style="margin: 0 12px 10px; font-size: 11px; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; color: var(--color-text-muted)">Following</h2>
+      <ul style="list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 2px">
+        <li><a href="#" style="display: flex; align-items: center; gap: 10px; padding: 9px 12px; border-radius: 6px; background: var(--color-active)"><span style="width: 22px; height: 22px; border-radius: 6px; background: var(--color-neutral-tint-strong); display: grid; place-items: center; font-size: 10px; font-weight: 700">ALL</span><span style="flex: 1 1 0%">Everything</span></a></li>
+        <li><a href="#" style="display: flex; align-items: center; gap: 10px; padding: 9px 12px; border-radius: 6px"><span style="width: 22px; height: 22px; border-radius: 50%; background: var(--color-red-tint); display: grid; place-items: center; font-size: 10px; font-weight: 700; color: var(--color-red-text)">LI</span><span style="flex: 1 1 0%">Liverpool</span><span style="font-family: &quot;JetBrains Mono&quot;, monospace; font-size: 12px; color: var(--color-live-text)">&nbsp;</span></a></li>
+        <li><a href="#" style="display: flex; align-items: center; gap: 10px; padding: 9px 12px; border-radius: 6px"><span style="width: 22px; height: 22px; border-radius: 50%; background: var(--color-indigo-tint); display: grid; place-items: center; font-size: 10px; font-weight: 700; color: var(--color-transfer)">RM</span><span style="flex: 1 1 0%">Real Madrid</span><span style="font-family: &quot;JetBrains Mono&quot;, monospace; font-size: 12px; color: var(--color-live-text)">&nbsp;</span></a></li>
+        <li><a href="#" style="display: flex; align-items: center; gap: 10px; padding: 9px 12px; border-radius: 6px"><span style="width: 22px; height: 22px; border-radius: 6px; background: var(--color-accent-tint); display: grid; place-items: center; font-size: 10px; font-weight: 700; color: var(--color-accent-tint-text)">PL</span><span style="flex: 1 1 0%">Premier League</span><span style="font-family: &quot;JetBrains Mono&quot;, monospace; font-size: 12px; color: var(--color-live-text)">&nbsp;</span></a></li>
+        <li><a href="#" style="display: flex; align-items: center; gap: 10px; padding: 9px 12px; border-radius: 6px"><span style="width: 22px; height: 22px; border-radius: 6px; background: var(--color-accent-tint); display: grid; place-items: center; font-size: 10px; font-weight: 700; color: var(--color-accent-tint-text)">LL</span><span style="flex: 1 1 0%">La Liga</span><span style="font-family: &quot;JetBrains Mono&quot;, monospace; font-size: 12px; color: var(--color-live-text)">&nbsp;</span></a></li>
+        <li><a href="#" style="display: flex; align-items: center; gap: 10px; padding: 9px 12px; border-radius: 6px"><span style="width: 22px; height: 22px; border-radius: 6px; background: var(--color-accent-tint); display: grid; place-items: center; font-size: 10px; font-weight: 700; color: var(--color-accent-tint-text)">CL</span><span style="flex: 1 1 0%">Champions League</span><span style="font-family: &quot;JetBrains Mono&quot;, monospace; font-size: 12px; color: var(--color-text-muted)"><br></span></a></li>
+        <sc-for list="{{extraFollows}}" as="x" hint-placeholder-count="0">
+          <li><a href="#" style="display: flex; align-items: center; gap: 10px; padding: 9px 12px; border-radius: 6px"><span style="{{x.crestStyle}}">{{x.code}}</span><span style="flex: 1 1 0%">{{x.name}}</span><span style="font-size: 10px; font-weight: 700; color: var(--color-accent-text)">NEW</span></a></li>
+        </sc-for>
+      </ul>
+      <button onClick="{{openAdd}}" aria-haspopup="dialog" style="display: flex; align-items: center; justify-content: flex-start; text-align: left; gap: 8px; width: calc(100% - 8px); margin: 10px 4px 0; padding: 8px 10px; border-radius: 8px; border: 1px dashed var(--color-border-strong); background: transparent; color: var(--color-text-secondary); font-size: 13px; cursor: pointer; text-align: left"><span style="width: 22px; height: 22px; border-radius: 6px; display: grid; place-items: center; background: var(--color-accent-tint); color: var(--color-accent-text); font-weight: 700">+</span>Follow a club or league</button>
+      
+    </aside>
+
+    <main style="flex: 999 1 440px; min-width: 0; box-sizing: border-box; padding: 20px 24px">
+      <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 12px">
+        <h1 style="margin: 0; font-size: 18px; font-weight: 600">Latest from what you follow</h1>
+        <div role="group" aria-label="Filter by type" style="display: flex; gap: 6px; font-size: 12px">
+          <sc-for list="{{typeFilters}}" as="tf" hint-placeholder-count="4">
+            <button onClick="{{tf.pick}}" aria-pressed="{{tf.pressed}}" style="{{tf.style}}">{{tf.label}}</button>
+          </sc-for>
+        </div>
+      </div>
+
+      <ol style="list-style: none; margin: 0; padding: 0; border: 1px solid var(--color-border); border-radius: 10px; overflow: hidden; background: var(--color-surface)">
+        <sc-for list="{{stories}}" as="s" hint-placeholder-count="10">
+          <li style="{{s.rowStyle}}">
+            <span style="display: flex; flex-direction: column; font-family: 'JetBrains Mono', monospace; font-size: 12px; color: var(--color-text-muted); line-height: 1.4"><span>{{s.date}}</span><span style="color: var(--color-text)">{{s.time}}</span></span>
+            <span style="display: flex; flex-direction: column; gap: 6px; min-width: 0">
+              <span style="display: flex; align-items: center; gap: 8px">
+                <span style="{{s.tagStyle}}">{{s.type}}</span>
+                <a href="#" style="{{s.headStyle}}">{{s.headline}}</a>
+              </span>
+              <span style="display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: 12px; color: var(--color-text-muted)">
+                <span style="display: inline-flex; align-items: center; gap: 6px; color: var(--color-text); font-weight: 500"><span style="{{s.crestStyle}}">{{s.crest}}</span>{{s.club}}</span>
+                <span aria-hidden="true">·</span><span>{{s.comp}}</span>
+                <span aria-hidden="true">·</span><span>{{s.source}}</span>
+                <span role="img" aria-label="{{s.relLabel}}" title="{{s.relLabel}}" style="display: inline-flex; align-items: center; gap: 4px; margin-left: 2px"><span style="letter-spacing: 1px; color: var(--color-star)">{{s.starsOn}}</span><span style="letter-spacing: 1px; color: var(--color-border-strong); margin-left: -4px">{{s.starsOff}}</span><span style="font-family: 'JetBrains Mono', monospace; font-size: 11px; color: var(--color-text-muted)">{{s.rating}}/5</span></span>
+                <sc-if value="{{s.isRumour}}" hint-placeholder-val="{{ false }}"><a href="rumours.dc.html" style="margin-left: 4px; color: var(--color-rumour); font-weight: 600">Track rumour →</a></sc-if>
+              </span>
+            </span>
+          </li>
+        </sc-for>
+      </ol>
+      <div style="display: flex; flex-direction: column; align-items: center; gap: 8px; margin-top: 14px; font-size: 12px; color: var(--color-text-muted)">
+        <sc-if value="{{hasMoreStories}}" hint-placeholder-val="{{ true }}">
+          <button onClick="{{loadMore}}" style="padding: 8px 18px; border-radius: 8px; border: 1px solid var(--color-border-strong); background: var(--color-surface); color: var(--color-text); font-size: 13px; font-weight: 600; cursor: pointer">{{moreLabel}}</button>
+        </sc-if>
+        <span>Showing {{feedCount}} of {{feedTotal}}</span>
+        <sc-if value="{{feedDone}}" hint-placeholder-val="{{ false }}"><span>You're all caught up.</span></sc-if>
+      </div>
+    </main>
+
+    <aside aria-label="Your matches" style="flex: 1 1 340px; max-width: 420px; box-sizing: border-box; padding: 20px 20px; border-left: 1px solid var(--color-border); background: var(--color-sunken)">
+      <div style="display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 4px">
+        <h2 style="margin: 0; font-size: 18px; font-weight: 600">Live now</h2>
+        <span style="display: flex; align-items: center; gap: 10px; font-size: 12px; color: var(--color-text-muted)">
+          <sc-if value="{{updateDismissed}}" hint-placeholder-val="{{ false }}"><button onClick="{{replayUpdate}}" style="border: 0; background: transparent; padding: 0; color: var(--color-accent-text); font-size: 12px; font-weight: 600; cursor: pointer">Replay update</button></sc-if>
+          Sat 28 Nov
+        </span>
+      </div>
+      <div role="status" aria-live="polite" aria-atomic="true">
+        <sc-if value="{{showUpdate}}" hint-placeholder-val="{{ true }}">
+          <div style="margin: 10px 0 14px; padding: 12px 14px; border-radius: 12px; background: var(--color-accent-tint); border: 1px solid #26FF67; box-shadow: 0 10px 28px var(--color-shadow-soft)">
+            <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px">
+              <span style="display: flex; align-items: center; gap: 8px">
+                <span style="font-size: 11px; font-weight: 800; letter-spacing: 0.08em; color: #062B12; background: #26FF67; padding: 2px 8px; border-radius: 4px">GOAL</span>
+                <span style="font-family: 'JetBrains Mono', monospace; font-size: 12px; color: var(--color-accent-tint-text)">61′ · just now</span>
+              </span>
+              <button onClick="{{dismissUpdate}}" aria-label="Dismiss update" style="width: 28px; height: 28px; display: grid; place-items: center; border-radius: 6px; border: 1px solid var(--color-accent-mid); background: transparent; color: var(--color-accent-tint-text); cursor: pointer"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button>
+            </div>
+            <div style="display: flex; align-items: baseline; gap: 10px; margin-top: 10px; font-size: 16px">
+              <strong style="font-weight: 700">Liverpool</strong>
+              <span style="font-family: 'JetBrains Mono', monospace; font-size: 22px; font-weight: 700"><span style="color: var(--color-accent-text)">2</span>–1</span>
+              <span>Chelsea</span>
+            </div>
+            <div style="margin-top: 4px; font-size: 12px; color: var(--color-text-secondary)">Premier League · Anfield · Liverpool retake the lead</div>
+            <div style="display: flex; gap: 8px; margin-top: 12px; font-size: 12px">
+              <a href="#" style="padding: 6px 12px; border-radius: 6px; background: #26FF67; color: #062B12; font-weight: 700">View match</a>
+              <button onClick="{{dismissUpdate}}" style="padding: 6px 12px; border-radius: 6px; border: 1px solid var(--color-accent-mid); background: transparent; color: var(--color-accent-tint-text); font-weight: 600; cursor: pointer">Dismiss</button>
+            </div>
+          </div>
+        </sc-if>
+      </div>
+      <div role="tablist" aria-label="Which matches" style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; padding: 4px; margin: 8px 0 12px; background: var(--color-active); border-radius: 10px; font-size: 13px">
+        <button role="tab" aria-selected="{{followSel}}" onClick="{{showFollowing}}" style="{{followTab}}">Following <span style="font-family: 'JetBrains Mono', monospace; font-size: 12px">{{liveCount}}</span></button>
+        <button role="tab" aria-selected="{{allSel}}" onClick="{{showAll}}" style="{{allTab}}">All matches <span style="font-family: 'JetBrains Mono', monospace; font-size: 12px">{{allLiveCount}}</span></button>
+      </div>
+      <sc-if value="{{isFollowing}}" hint-placeholder-val="{{ true }}">
+      <p style="margin: 0 0 12px; font-size: 12px; color: var(--color-text-muted)">Pinned matches stay on top. Everything else is grouped by league.</p>
+
+      <sc-if value="{{hasPinned}}" hint-placeholder-val="{{ true }}">
+        <h3 style="margin: 0 0 8px; font-size: 11px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--color-accent-text); display: flex; align-items: center; gap: 6px"><svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 17v5M9 3h6l-1 6 4 4H6l4-4z"></path></svg>Pinned · {{pinnedCount}}</h3>
+        <div style="display: flex; flex-direction: column; gap: 10px; margin-bottom: 20px">
+          <sc-for list="{{pinnedLive}}" as="m" hint-placeholder-count="2">
+            <article style="{{m.cardStyle}}">
+              <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 8px">
+                <div style="font-size: 11px; color: var(--color-text-muted); line-height: 1.45"><div style="font-weight: 600; color: var(--color-text-secondary)">{{m.comp}} · {{m.round}}</div><div>KO {{m.ko}} · {{m.venue}}</div></div>
+                <span style="display: flex; align-items: center; gap: 8px">
+                  <span style="font-family: 'JetBrains Mono', monospace; font-size: 12px; font-weight: 700; color: var(--color-live-text); background: var(--color-live-tint); border: 1px solid var(--color-live); border-radius: 4px; padding: 1px 7px">{{m.min}}</span>
+                  <button onClick="{{m.pin}}" aria-pressed="true" aria-label="{{m.pinLabel}}" style="{{m.pinStyle}}"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 17v5M9 3h6l-1 6 4 4H6l4-4z"></path></svg></button>
+                </span>
+              </div>
+              <div style="display: grid; grid-template-columns: 26px 1fr auto; align-items: center; gap: 8px 10px; margin-top: 12px">
+                <span style="{{m.hCrestStyle}}">{{m.hc}}</span><span style="{{m.homeStyle}}">{{m.home}}</span><span style="{{m.hsStyle}}">{{m.hs}}</span>
+                <span style="{{m.aCrestStyle}}">{{m.ac}}</span><span style="{{m.awayStyle}}">{{m.away}}</span><span style="font-family: 'JetBrains Mono', monospace; font-size: 24px; font-weight: 700">{{m.as}}</span>
+              </div>
+              <div role="img" aria-label="{{m.min}} played, goals marked" style="position: relative; height: 6px; border-radius: 3px; background: var(--color-border); margin-top: 14px">
+                <span style="{{m.barStyle}}"></span>
+                <sc-for list="{{m.goalMarks}}" as="g" hint-placeholder-count="2"><span style="{{g.style}}"></span></sc-for>
+              </div>
+              <div style="display: flex; justify-content: space-between; font-family: 'JetBrains Mono', monospace; font-size: 10px; color: var(--color-text-muted); margin-top: 4px"><span>0′</span><span>45′</span><span>90′</span></div>
+              <div style="margin-top: 8px; font-size: 13px; color: var(--color-text-secondary)">{{m.last}}</div>
+            </article>
+          </sc-for>
+        </div>
+      </sc-if>
+
+      <div style="display: flex; flex-direction: column; gap: 16px; margin-bottom: 20px">
+        <sc-for list="{{followGroups}}" as="g" hint-placeholder-count="2">
+          <section aria-label="{{g.comp}}">
+            <h3 style="margin: 0 0 8px; font-size: 12px; font-weight: 700; color: var(--color-text); display: flex; align-items: center; gap: 6px"><span style="width: 20px; height: 20px; border-radius: 5px; display: inline-grid; place-items: center; font-size: 8px; font-weight: 700; background: var(--color-accent-tint); color: var(--color-accent-tint-text)">{{g.badge}}</span>{{g.comp}} <span style="font-weight: 500; color: var(--color-text-muted)">· {{g.count}} more live</span></h3>
+            <div style="display: flex; flex-direction: column; gap: 8px">
+              
+              <sc-if value="{{g.hasRows}}" hint-placeholder-val="{{ true }}">
+                <ul style="list-style: none; margin: 0; padding: 0; background: var(--color-surface); border: 1px solid var(--color-border); border-radius: 10px; overflow: hidden">
+                  <sc-for list="{{g.rows}}" as="m" hint-placeholder-count="2">
+                  <li style="{{m.rowStyle}}">
+              <span style="font-family: 'JetBrains Mono', monospace; font-size: 11px; font-weight: 700; color: var(--color-live-text); background: var(--color-live-tint); border: 1px solid var(--color-live); border-radius: 4px; padding: 0 5px; text-align: center">{{m.min}}</span>
+              <span style="min-width: 0"><span style="font-family: 'JetBrains Mono', monospace; font-size: 13px">{{m.hc}} <strong style="font-weight: 700">{{m.hs}}–{{m.as}}</strong> {{m.ac}}</span><span style="display: block; font-size: 11px; color: var(--color-text-muted)">KO {{m.ko}}</span></span>
+              <button onClick="{{m.pin}}" aria-pressed="false" aria-label="{{m.pinLabel}}" style="{{m.pinStyle}}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 17v5M9 3h6l-1 6 4 4H6l4-4z"></path></svg></button>
+            </li>
+                  </sc-for>
+                </ul>
+              </sc-if>
+            </div>
+          </section>
+        </sc-for>
+      </div>
+      </sc-if>
+
+      <sc-if value="{{isAll}}" hint-placeholder-val="{{ false }}">
+        <p style="margin: 0 0 12px; font-size: 12px; color: var(--color-text-muted)">Every live match today. What you follow comes first and is marked ★.</p>
+        <div style="display: flex; flex-direction: column; gap: 14px; margin-bottom: 20px">
+          <sc-for list="{{allGroups}}" as="g" hint-placeholder-count="4">
+            <section aria-label="{{g.comp}}">
+              <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px">
+                <h3 style="margin: 0; font-size: 12px; font-weight: 700; color: var(--color-text); display: flex; align-items: center; gap: 6px"><span style="{{g.badgeStyle}}">{{g.badge}}</span>{{g.comp}} <span style="font-weight: 500; color: var(--color-text-muted)">· {{g.count}}</span></h3>
+                <sc-if value="{{g.canFollow}}" hint-placeholder-val="{{ false }}">
+                  <button style="font-size: 12px; padding: 3px 10px; border-radius: 999px; border: 1px solid var(--color-border-strong); background: var(--color-surface); color: var(--color-text-secondary); cursor: pointer">+ Follow</button>
+                </sc-if>
+                <sc-if value="{{g.followed}}" hint-placeholder-val="{{ true }}">
+                  <span style="font-size: 11px; color: var(--color-accent-text); font-weight: 600">Following</span>
+                </sc-if>
+              </div>
+              <ul style="list-style: none; margin: 0; padding: 0; background: var(--color-surface); border: 1px solid var(--color-border); border-radius: 10px; overflow: hidden">
+                <sc-for list="{{g.matches}}" as="m" hint-placeholder-count="2">
+                  <li style="{{m.rowStyle}}">
+                    <span style="font-family: 'JetBrains Mono', monospace; font-size: 11px; font-weight: 700; color: var(--color-live-text); background: var(--color-live-tint); border: 1px solid var(--color-live); border-radius: 4px; padding: 0 5px; text-align: center">{{m.min}}</span>
+                    <span style="display: grid; grid-template-columns: 1fr auto; row-gap: 2px; font-size: 13px">
+                      <span style="{{m.homeStyle}}">{{m.home}}</span><span style="font-family: 'JetBrains Mono', monospace; font-weight: 700">{{m.hs}}</span>
+                      <span style="{{m.awayStyle}}">{{m.away}}</span><span style="font-family: 'JetBrains Mono', monospace; font-weight: 700">{{m.as}}</span>
+                    </span>
+                    <span aria-label="{{m.starLabel}}" style="{{m.starStyle}}">★</span>
+                  </li>
+                </sc-for>
+              </ul>
+            </section>
+          </sc-for>
+        </div>
+      </sc-if>
+
+      <h3 style="margin: 0 0 8px; font-size: 11px; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; color: var(--color-text-muted)">Next up</h3>
+      <ul style="list-style: none; margin: 0 0 18px; padding: 0; display: flex; flex-direction: column; gap: 8px">
+        <li style="display: grid; grid-template-columns: 52px 1fr auto; align-items: center; gap: 12px; padding: 10px 12px 10px 10px; border-radius: 10px; background: var(--color-surface); border: 1px solid var(--color-border)">
+          <span aria-hidden="true" style="display: flex; flex-direction: column; align-items: center; border-radius: 8px; overflow: hidden; border: 1px solid var(--color-border-strong); background: var(--color-surface)">
+            <span style="width: 100%; text-align: center; font-size: 10px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; background: var(--color-active); color: var(--color-text-secondary); padding: 2px 0">Tue</span>
+            <span style="font-family: 'JetBrains Mono', monospace; font-size: 20px; font-weight: 700; line-height: 1.15; padding-top: 2px">1</span>
+            <span style="font-size: 10px; font-weight: 600; text-transform: uppercase; color: var(--color-text-muted); padding-bottom: 3px">Dec</span>
+          </span>
+          <span style="min-width: 0; display: flex; flex-direction: column; gap: 3px">
+            <span style="font-size: 14px">Napoli v <strong style="font-weight: 700">Real Madrid</strong></span>
+            <span style="font-size: 12px; color: var(--color-text-muted)">Champions League · League phase · Maradona</span>
+          </span>
+          <span style="display: flex; flex-direction: column; align-items: flex-end; gap: 4px">
+            <time style="font-family: 'JetBrains Mono', monospace; font-size: 18px; font-weight: 700">21:00</time>
+            <span style="font-size: 11px; font-weight: 600; color: var(--color-accent-tint-text); background: var(--color-accent-tint); border-radius: 999px; padding: 1px 8px">in 3 days</span>
+          </span>
+          <span style="position: absolute; left: -9999px">Tue 1 Dec, kick-off 21:00, in 3 days</span>
+        </li>
+        <li style="display: grid; grid-template-columns: 52px 1fr auto; align-items: center; gap: 12px; padding: 10px 12px 10px 10px; border-radius: 10px; background: var(--color-surface); border: 1px solid var(--color-border)">
+          <span aria-hidden="true" style="display: flex; flex-direction: column; align-items: center; border-radius: 8px; overflow: hidden; border: 1px solid var(--color-border-strong); background: var(--color-surface)">
+            <span style="width: 100%; text-align: center; font-size: 10px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; background: var(--color-active); color: var(--color-text-secondary); padding: 2px 0">Wed</span>
+            <span style="font-family: 'JetBrains Mono', monospace; font-size: 20px; font-weight: 700; line-height: 1.15; padding-top: 2px">2</span>
+            <span style="font-size: 10px; font-weight: 600; text-transform: uppercase; color: var(--color-text-muted); padding-bottom: 3px">Dec</span>
+          </span>
+          <span style="min-width: 0; display: flex; flex-direction: column; gap: 3px">
+            <span style="font-size: 14px"><strong style="font-weight: 700">Liverpool</strong> v Bayern</span>
+            <span style="font-size: 12px; color: var(--color-text-muted)">Champions League · League phase · Anfield</span>
+          </span>
+          <span style="display: flex; flex-direction: column; align-items: flex-end; gap: 4px">
+            <time style="font-family: 'JetBrains Mono', monospace; font-size: 18px; font-weight: 700">21:00</time>
+            <span style="font-size: 11px; font-weight: 600; color: var(--color-accent-tint-text); background: var(--color-accent-tint); border-radius: 999px; padding: 1px 8px">in 4 days</span>
+          </span>
+          <span style="position: absolute; left: -9999px">Wed 2 Dec, kick-off 21:00, in 4 days</span>
+        </li>
+      </ul>
+
+      <h3 style="margin: 0 0 8px; font-size: 11px; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; color: var(--color-text-muted)">Results</h3>
+      <ul style="list-style: none; margin: 0; padding: 0; font-size: 13px">
+        <li style="display: grid; grid-template-columns: 1fr auto; gap: 2px 8px; padding: 9px 2px; border-bottom: 1px solid var(--color-border)"><span>Brentford v Liverpool</span><span style="font-family: 'JetBrains Mono', monospace">0–2 <span style="color: #062B12; background: #26FF67; padding: 0 5px; border-radius: 3px; font-weight: 700">W</span></span><span style="font-size: 12px; color: var(--color-text-muted)">Premier League · Sat 21 Nov</span></li>
+        <li style="display: grid; grid-template-columns: 1fr auto; gap: 2px 8px; padding: 9px 2px; border-bottom: 1px solid var(--color-border)"><span>Real Madrid v Getafe</span><span style="font-family: 'JetBrains Mono', monospace">3–0 <span style="color: #062B12; background: #26FF67; padding: 0 5px; border-radius: 3px; font-weight: 700">W</span></span><span style="font-size: 12px; color: var(--color-text-muted)">La Liga · Sun 22 Nov</span></li>
+      </ul>
+    </aside>
+  </div>
+
+  
+
+  <sc-if value="{{addOpen}}" hint-placeholder-val="{{ false }}">
+    <div style="position: fixed; inset: 0; z-index: 50; display: grid; place-items: center; padding: 24px">
+      <button onClick="{{closeAdd}}" aria-label="Close" tabindex="-1" style="position: absolute; inset: 0; border: 0; padding: 0; background: var(--color-backdrop); cursor: default"></button>
+      <div role="dialog" aria-modal="true" aria-labelledby="follow-modal-title" style="position: relative; width: 100%; max-width: 440px; max-height: 80vh; overflow: auto; box-sizing: border-box; padding: 20px; border-radius: 14px; background: var(--color-surface); border: 1px solid var(--color-border-strong); box-shadow: 0 24px 60px var(--color-shadow); color: var(--color-text)">
+        <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 12px">
+          <div>
+            <h2 id="follow-modal-title" style="margin: 0; font-size: 18px; font-weight: 700">Follow a club or league</h2>
+            <p style="margin: 4px 0 0; font-size: 13px; color: var(--color-text-muted)">Search, or pick from the suggestions.</p>
+          </div>
+          <button onClick="{{closeAdd}}" aria-label="Close" style="flex: none; width: 32px; height: 32px; display: grid; place-items: center; border-radius: 8px; border: 1px solid var(--color-border-strong); background: transparent; color: var(--color-text-secondary); cursor: pointer"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button>
+        </div>
+        <label style="display: flex; align-items: center; gap: 8px; margin-top: 16px; padding: 9px 12px; border-radius: 8px; border: 1px solid var(--color-border-strong)">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" style="color: var(--color-text-muted)"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path></svg>
+            <span style="position: absolute; left: -9999px">Search clubs or leagues</span>
+            <input value="{{addQuery}}" onInput="{{onAddQuery}}" placeholder="Club or league" style="border: 0; background: transparent; color: var(--color-text); outline: none; font: inherit; font-size: 14px; width: 100%; min-width: 0" autofocus>
+          </label>
+        <ul style="list-style: none; margin: 12px 0 0; padding: 0; display: flex; flex-direction: column">
+            <sc-for list="{{addSuggestions}}" as="g" hint-placeholder-count="4">
+              <li style="{{g.rowStyle}}">
+                <span style="min-width: 0"><span style="display: block">{{g.name}}</span><span style="display: block; font-size: 11px; color: var(--color-text-muted)">{{g.kind}}</span></span>
+                <button onClick="{{g.add}}" aria-label="{{g.aria}}" style="align-self: flex-start; margin-top: 6px; padding: 3px 10px; border-radius: 6px; font-size: 12px; border: 1px solid #26FF67; background: var(--color-accent-tint); color: var(--color-accent-text); font-weight: 700; cursor: pointer">+ Follow</button>
+              </li>
+            </sc-for>
+          </ul>
+        <sc-if value="{{noSuggestions}}" hint-placeholder-val="{{ false }}"><p style="margin: 6px 4px 0; font-size: 12px; color: var(--color-text-muted)">No matches. Try Settings for the full list.</p></sc-if>
+      </div>
+    </div>
+  </sc-if>
+  <button onClick="{{toggleTheme}}" aria-label="{{themeToggleLabel}}" title="Design preview only" style="position: fixed; right: 16px; bottom: 16px; z-index: 60; padding: 6px 12px; border-radius: 999px; border: 1px solid var(--color-border-strong); background: var(--color-surface); color: var(--color-text); font-size: 12px; font-weight: 600; cursor: pointer; box-shadow: 0 4px 12px var(--color-shadow-soft)">{{themeToggleText}}</button>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1080,"height":1640}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { previewTheme: 'light', pinned: ['ars', 'rma'], scope: 'following', updateDismissed: false, addOpen: false, addQuery: '', extraFollows: [], feedShown: 10, typeFilter: 'All' };
+  }
+  renderVals() {
+    const themeNow = this.state.previewTheme;
+    const { pinned, scope, updateDismissed } = this.state;
+    const showUpdate = !updateDismissed;
+    const followed = ['Liverpool', 'Real Madrid'];
+    const matches = [
+      { id: 'rma', comp: 'La Liga', round: 'Matchday 14', ko: '16:15', venue: 'Bernabéu', min: '67′', mins: 67, home: 'Real Madrid', away: 'Sevilla', hc: 'RMA', ac: 'SEV', hs: 2, as: 1, last: '61′ Goal · Real Madrid' },
+      { id: 'ars', comp: 'Premier League', round: 'Matchday 13', ko: '16:30', venue: 'Anfield', min: '61′', mins: 61, home: 'Liverpool', away: 'Chelsea', hc: 'LIV', ac: 'CHE', hs: 2, as: 1, last: '61′ Goal · Liverpool' },
+      { id: 'avl', comp: 'Premier League', round: 'Matchday 13', ko: '16:30', venue: 'Villa Park', min: '52′', mins: 52, home: 'Aston Villa', away: 'Man City', hc: 'AVL', ac: 'MCI', hs: 0, as: 0, last: '48′ Yellow card · Man City' },
+      { id: 'new', comp: 'Premier League', round: 'Matchday 13', ko: '16:00', venue: "St James' Park", min: 'HT', mins: 45, home: 'Newcastle', away: 'Tottenham', hc: 'NEW', ac: 'TOT', hs: 2, as: 0, last: 'Half time' },
+    ];
+    const crestColors = { LIV: 'background: var(--color-red-tint); color: var(--color-red-text)', RMA: 'background: var(--color-indigo-tint); color: var(--color-transfer)' };
+    const crest = (c) => 'width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; font-size: 8px; font-weight: 700; ' + (crestColors[c] || 'background: var(--color-neutral-tint); color: var(--color-text-secondary)');
+    const goals = { rma: [12, 38, 61], ars: [23, 55, 61], avl: [], new: [9, 31] };
+    const live = matches.map((m) => {
+      const isPinned = pinned.includes(m.id);
+      const isUpdated = showUpdate && m.id === 'ars';
+      return {
+        ...m,
+        isUpdated,
+        chipStyle: "flex: none; display: flex; align-items: center; gap: 10px; padding: 7px 12px; border-radius: 8px; font-family: 'JetBrains Mono', monospace; font-size: 13px; " + (isUpdated ? 'background: var(--color-accent-tint); border: 1px solid #26FF67; box-shadow: 0 0 0 3px var(--color-accent-halo)' : 'background: var(--color-live-tint); border: 1px solid var(--color-live)'),
+        cardStyle: 'background: var(--color-surface); border: 1px solid #26FF67; border-radius: 12px; padding: 14px 16px; box-shadow: ' + (isUpdated ? '0 0 0 3px #26FF67' : '0 0 0 3px var(--color-accent-tint)'),
+        hsStyle: "font-family: 'JetBrains Mono', monospace; font-size: 24px; font-weight: 700; border-radius: 6px; padding: 0 6px; " + (isUpdated ? 'background: #26FF67; color: #062B12' : ''),
+        isPinned,
+        pinLabel: (isPinned ? 'Unpin ' : 'Pin ') + m.home + ' v ' + m.away,
+        pinStyle: 'flex: none; width: 28px; height: 28px; border-radius: 6px; display: grid; place-items: center; cursor: pointer; ' + (isPinned ? 'border: 1px solid #26FF67; background: var(--color-accent-tint); color: var(--color-accent-text)' : 'border: 1px solid var(--color-border-strong); background: var(--color-surface); color: var(--color-text-muted)'),
+        hCrestStyle: crest(m.hc), aCrestStyle: crest(m.ac),
+        homeStyle: 'font-size: 16px; ' + (followed.includes(m.home) ? 'font-weight: 700' : 'font-weight: 400'),
+        awayStyle: 'font-size: 16px; ' + (followed.includes(m.away) ? 'font-weight: 700' : 'font-weight: 400'),
+        barStyle: 'position: absolute; left: 0; top: 0; bottom: 0; border-radius: 3px; width: ' + Math.round((m.mins / 90) * 100) + '%; box-sizing: border-box; background: var(--color-live-bar); border: 1px solid var(--color-live)',
+        goalMarks: goals[m.id].map((g) => ({ style: 'position: absolute; top: -3px; width: 4px; height: 12px; border-radius: 2px; background: var(--color-text); left: calc(' + Math.round((g / 90) * 100) + '% - 2px)' })),
+        pin: () => this.setState({ pinned: isPinned ? pinned.filter((p) => p !== m.id) : [...pinned, m.id] }),
+      };
+    });
+    const pinnedLive = live.filter((m) => m.isPinned);
+    const otherLive = live.filter((m) => !m.isPinned).map((m, i) => ({
+      ...m,
+      rowStyle: 'display: grid; grid-template-columns: 44px 1fr auto; align-items: center; gap: 10px; padding: 8px 10px 8px 12px; ' + (i === 0 ? '' : 'border-top: 1px solid var(--color-border)'),
+    }));
+
+    const tag = {
+      Transfer: 'color: var(--color-transfer); background: var(--color-transfer-tint); border: 1px solid var(--color-transfer-border)',
+      News: 'color: var(--color-text-secondary); border: 1px solid var(--color-border-strong)',
+      Rumour: 'color: var(--color-rumour); border: 1px dashed var(--color-rumour)',
+    };
+    const crests = {
+      Liverpool: ['LI', 'background: var(--color-red-tint); color: var(--color-red-text); border-radius: 50%'],
+      'Real Madrid': ['RM', 'background: var(--color-indigo-tint); color: var(--color-transfer); border-radius: 50%'],
+      'Premier League': ['PL', 'background: var(--color-accent-tint); color: var(--color-accent-tint-text); border-radius: 4px'],
+      'Champions League': ['CL', 'background: var(--color-accent-tint); color: var(--color-accent-tint-text); border-radius: 4px'],
+      'La Liga': ['LL', 'background: var(--color-accent-tint); color: var(--color-accent-tint-text); border-radius: 4px'],
+    };
+    const raw = [
+      { date: 'Sat 28 Nov', time: '17:21', type: 'News', headline: 'Chelsea level at the Anfield: how the equaliser came about', club: 'Liverpool', comp: 'Premier League', source: 'Beat reporter' },
+      { date: 'Sat 28 Nov', time: '16:58', type: 'Transfer', headline: 'Liverpool agree fee for midfielder ahead of January window', club: 'Liverpool', comp: 'Premier League', source: 'Official site' },
+      { date: 'Sat 28 Nov', time: '15:40', type: 'News', headline: 'Manager confirms two starters back in training before Napoli', club: 'Real Madrid', comp: 'La Liga', source: 'Beat reporter' },
+      { date: 'Sat 28 Nov', time: '14:05', type: 'Rumour', headline: 'Scouts reportedly watched young winger in midweek cup tie', club: 'Liverpool', comp: 'Premier League', source: 'Transfer blog' },
+      { date: 'Sat 28 Nov', time: '11:30', type: 'News', headline: 'What each league-phase result means for the knockout draw', club: 'Champions League', comp: 'Champions League', source: 'League site' },
+      { date: 'Fri 27 Nov', time: '22:10', type: 'Rumour', headline: 'Full-back linked with summer move as contract talks stall', club: 'Real Madrid', comp: 'La Liga', source: 'National paper' },
+      { date: 'Fri 27 Nov', time: '18:45', type: 'Transfer', headline: 'Academy goalkeeper joins second-tier side on loan', club: 'Liverpool', comp: 'Premier League', source: 'Official site' },
+      { date: 'Fri 27 Nov', time: '16:20', type: 'News', headline: 'Squad list: two academy players travel for the Sevilla game', club: 'Real Madrid', comp: 'La Liga', source: 'Official site' },
+      { date: 'Fri 27 Nov', time: '13:05', type: 'News', headline: 'Pre-match press conference: five things we learned', club: 'Liverpool', comp: 'Premier League', source: 'Beat reporter' },
+      { date: 'Fri 27 Nov', time: '09:40', type: 'Rumour', headline: "Striker's agent in Madrid for early talks, reports claim", club: 'Real Madrid', comp: 'La Liga', source: 'Transfer blog' },
+      { date: 'Thu 26 Nov', time: '21:15', type: 'News', headline: 'December TV picks confirmed, two Liverpool games moved', club: 'Premier League', comp: 'Premier League', source: 'League site' },
+      { date: 'Thu 26 Nov', time: '18:30', type: 'Transfer', headline: 'Captain signs contract extension to 2028', club: 'Real Madrid', comp: 'La Liga', source: 'Official site' },
+      { date: 'Thu 26 Nov', time: '15:50', type: 'Rumour', headline: 'Liverpool among clubs tracking Bundesliga centre-back', club: 'Liverpool', comp: 'Premier League', source: 'National paper' },
+      { date: 'Thu 26 Nov', time: '12:10', type: 'News', headline: 'Winger out for three weeks with a hamstring strain', club: 'Liverpool', comp: 'Premier League', source: 'Beat reporter' },
+      { date: 'Wed 25 Nov', time: '23:40', type: 'News', headline: 'Late winner in Bruges keeps Real Madrid top of the table', club: 'Real Madrid', comp: 'Champions League', source: 'League site' },
+      { date: 'Wed 25 Nov', time: '22:55', type: 'News', headline: 'Liverpool held in Lisbon after a stoppage-time equaliser', club: 'Liverpool', comp: 'Champions League', source: 'Beat reporter' },
+      { date: 'Wed 25 Nov', time: '17:30', type: 'Rumour', headline: 'Former midfielder open to a return next summer', club: 'Real Madrid', comp: 'La Liga', source: 'Transfer blog' },
+      { date: 'Wed 25 Nov', time: '10:15', type: 'News', headline: 'New dates set for the postponed matchday 11 fixtures', club: 'La Liga', comp: 'La Liga', source: 'League site' },
+      { date: 'Tue 24 Nov', time: '20:00', type: 'Transfer', headline: 'Young full-back signs his first professional contract', club: 'Liverpool', comp: 'Premier League', source: 'Official site' },
+      { date: 'Tue 24 Nov', time: '14:30', type: 'News', headline: 'Podcast: the case for rotating the squad in Europe', club: 'Liverpool', comp: 'Premier League', source: 'Club podcast' },
+      { date: 'Tue 24 Nov', time: '09:05', type: 'Rumour', headline: 'Scouts spotted at the Brazilian cup final', club: 'Real Madrid', comp: 'La Liga', source: 'National paper' },
+    ];
+    const reliability = { 'Official site': 5, 'League site': 5, 'Beat reporter': 4, 'National paper': 4, 'Transfer blog': 2, 'Club podcast': 3 };
+    const typeOf = { News: 'News', Transfers: 'Transfer', Rumours: 'Rumour' };
+    const feed = this.state.typeFilter === 'All' ? raw : raw.filter((s) => s.type === typeOf[this.state.typeFilter]);
+    const typeFilters = ['All', 'News', 'Transfers', 'Rumours'].map((label) => ({
+      label,
+      pressed: this.state.typeFilter === label ? 'true' : 'false',
+      style: 'padding: 6px 12px; border-radius: 999px; cursor: pointer; ' + (this.state.typeFilter === label ? 'border: 1px solid #26FF67; background: var(--color-accent-tint); color: var(--color-text)' : 'border: 1px solid var(--color-border-strong); background: transparent; color: var(--color-text-secondary)'),
+      pick: () => this.setState({ typeFilter: label, feedShown: 10 }),
+    }));
+    const stories = feed.slice(0, this.state.feedShown).map((s, i) => ({
+      ...s,
+      isRumour: s.type === 'Rumour',
+      rating: reliability[s.source],
+      starsOn: '★'.repeat(reliability[s.source]),
+      starsOff: '★'.repeat(5 - reliability[s.source]),
+      relLabel: 'Source reliability: ' + reliability[s.source] + ' out of 5 stars',
+      tagStyle: 'flex: none; font-size: 10px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; padding: 2px 7px; border-radius: 4px; ' + tag[s.type],
+      headStyle: 'font-size: 15px; font-weight: 400',
+      crest: crests[s.club][0],
+      crestStyle: 'width: 18px; height: 18px; display: inline-grid; place-items: center; font-size: 8px; font-weight: 700; ' + crests[s.club][1],
+      rowStyle: 'display: grid; grid-template-columns: 84px 1fr; gap: 14px; align-items: start; padding: 12px 16px; ' + (i === 0 ? '' : 'border-top: 1px solid var(--color-border)'),
+    }));
+
+    const tab = (on) => 'padding: 7px 10px; border-radius: 7px; border: 0; cursor: pointer; display: flex; justify-content: center; align-items: center; gap: 6px; ' + (on ? 'background: var(--color-surface); color: var(--color-text); font-weight: 600; box-shadow: 0 0 0 1px #26FF67' : 'background: transparent; color: var(--color-text-secondary); font-weight: 500');
+    const others = [
+      { comp: 'Serie A', badge: 'SA', followed: false, matches: [
+        { min: '63′', home: 'Inter', away: 'Juventus', hs: 1, as: 0 },
+        { min: '60′', home: 'Milan', away: 'Roma', hs: 0, as: 0 } ] },
+      { comp: 'Bundesliga', badge: 'BL', followed: false, matches: [
+        { min: '70′', home: 'Bayern', away: 'Dortmund', hs: 3, as: 1 },
+        { min: '68′', home: 'Leverkusen', away: 'RB Leipzig', hs: 1, as: 1 } ] },
+      { comp: 'Ligue 1', badge: 'L1', followed: false, matches: [
+        { min: '55′', home: 'PSG', away: 'Lyon', hs: 2, as: 0 } ] },
+    ];
+    const byComp = {};
+    live.forEach((m) => { (byComp[m.comp] = byComp[m.comp] || []).push(m); });
+    const followedComps = ['Premier League', 'La Liga'];
+    const mine = Object.keys(byComp).map((c) => ({ comp: c, badge: c === 'La Liga' ? 'LL' : 'PL', followed: followedComps.includes(c), viaClub: false, matches: byComp[c] }));
+    const allGroups = mine.concat(others).map((g) => {
+      const matches = g.matches.map((m, i) => {
+        const isMine = followed.includes(m.home) || followed.includes(m.away);
+        return {
+          min: m.min, home: m.home, away: m.away, hs: m.hs, as: m.as,
+          homeStyle: followed.includes(m.home) ? 'font-weight: 700' : 'font-weight: 400',
+          awayStyle: followed.includes(m.away) ? 'font-weight: 700' : 'font-weight: 400',
+          starLabel: isMine ? 'A club you follow' : '',
+          starStyle: 'font-size: 13px; ' + (isMine ? 'color: var(--color-accent-text)' : 'color: transparent'),
+          rowStyle: 'display: grid; grid-template-columns: 44px 1fr 16px; align-items: center; gap: 10px; padding: 8px 12px; ' + (i === 0 ? '' : 'border-top: 1px solid var(--color-border)'),
+        };
+      });
+      return {
+        comp: g.comp, badge: g.badge, count: matches.length, matches,
+        followed: !!g.followed, canFollow: !g.followed && !g.viaClub,
+        badgeStyle: 'width: 20px; height: 20px; border-radius: 5px; display: inline-grid; place-items: center; font-size: 8px; font-weight: 700; ' + (g.followed || g.viaClub ? 'background: var(--color-accent-tint); color: var(--color-accent-tint-text)' : 'background: var(--color-neutral-tint); color: var(--color-text-secondary)'),
+      };
+    });
+    const compOrder = ['Premier League', 'La Liga'];
+    const followGroups = compOrder.filter((c) => live.some((m) => m.comp === c && !m.isPinned)).map((c) => {
+      const ms = live.filter((m) => m.comp === c);
+      const rows = ms.filter((m) => !m.isPinned).map((m, i) => ({ ...m, rowStyle: 'display: grid; grid-template-columns: 44px 1fr auto; align-items: center; gap: 10px; padding: 8px 10px 8px 12px; ' + (i === 0 ? '' : 'border-top: 1px solid var(--color-border)') }));
+      return { comp: c, badge: c === 'La Liga' ? 'LL' : 'PL', count: rows.length, rows, hasRows: rows.length > 0 };
+    });
+    const allLiveCount = allGroups.reduce((n, g) => n + g.count, 0);
+
+    const addCatalog = [
+      { name: 'Chelsea', code: 'CH', kind: 'Club · Premier League', club: true },
+      { name: 'Arsenal', code: 'AR', kind: 'Club · Premier League', club: true },
+      { name: 'Napoli', code: 'NA', kind: 'Club · Serie A', club: true },
+      { name: 'Bayern', code: 'BA', kind: 'Club · Bundesliga', club: true },
+      { name: 'Serie A', code: 'SA', kind: 'League · Italy', club: false },
+      { name: 'Bundesliga', code: 'BL', kind: 'League · Germany', club: false },
+      { name: 'Ligue 1', code: 'L1', kind: 'League · France', club: false },
+    ];
+    const addCrest = (x) => 'flex: none; width: 22px; height: 22px; display: grid; place-items: center; font-size: 10px; font-weight: 700; ' +
+      (x.club ? 'border-radius: 50%; background: var(--color-neutral-tint); color: var(--color-text-secondary)' : 'border-radius: 6px; background: var(--color-accent-tint); color: var(--color-accent-tint-text)');
+    const addQ = this.state.addQuery.trim().toLowerCase();
+    const addSuggestions = addCatalog
+      .filter((x) => !this.state.extraFollows.some((e) => e.name === x.name))
+      .filter((x) => !addQ || (x.name + ' ' + x.kind).toLowerCase().includes(addQ))
+      .slice(0, 5)
+      .map((x, i) => ({ ...x, rowStyle: 'display: flex; flex-direction: column; padding: 8px 4px; font-size: 13px; ' + (i ? 'border-top: 1px solid var(--color-border)' : ''), aria: 'Follow ' + x.name, add: () => this.setState({ extraFollows: [...this.state.extraFollows, x], addQuery: '' }) }));
+
+    return {
+      themeAttr: themeNow,
+      toggleTheme: () => this.setState({ previewTheme: themeNow === 'dark' ? 'light' : 'dark' }),
+      themeToggleText: themeNow === 'dark' ? '☀ Light' : '☾ Dark',
+      themeToggleLabel: themeNow === 'dark' ? 'Switch preview to light theme' : 'Switch preview to dark theme',
+      live, liveCount: live.length, stories, typeFilters,
+      feedCount: Math.min(this.state.feedShown, feed.length), feedTotal: feed.length,
+      hasMoreStories: this.state.feedShown < feed.length, feedDone: this.state.feedShown >= feed.length,
+      moreLabel: 'Load ' + Math.min(8, feed.length - this.state.feedShown) + ' more',
+      loadMore: () => this.setState({ feedShown: this.state.feedShown + 8 }),
+      pinnedLive, otherLive, pinnedCount: pinnedLive.length, otherCount: otherLive.length,
+      allGroups, allLiveCount, followGroups, isFollowing: scope === 'following', isAll: scope === 'all',
+      followSel: scope === 'following' ? 'true' : 'false', allSel: scope === 'all' ? 'true' : 'false',
+      followTab: tab(scope === 'following'), allTab: tab(scope === 'all'),
+      showFollowing: () => this.setState({ scope: 'following' }), showAll: () => this.setState({ scope: 'all' }),
+      hasPinned: pinnedLive.length > 0, hasOthers: otherLive.length > 0,
+      showUpdate, updateDismissed,
+      addOpen: this.state.addOpen, addClosed: !this.state.addOpen, addQuery: this.state.addQuery,
+      openAdd: () => this.setState({ addOpen: true }),
+      toggleAdd: () => this.setState({ addOpen: !this.state.addOpen, addQuery: '' }),
+      addExpanded: this.state.addOpen ? 'true' : 'false',
+      closeAdd: () => this.setState({ addOpen: false, addQuery: '' }),
+      onAddQuery: (e) => this.setState({ addQuery: e.target.value }),
+      extraFollows: this.state.extraFollows.map((x) => ({ ...x, crestStyle: addCrest(x) })),
+      addSuggestions, noSuggestions: addSuggestions.length === 0,
+      dismissUpdate: () => this.setState({ updateDismissed: true }),
+      replayUpdate: () => this.setState({ updateDismissed: false }),
+    };
+  }
+}
+</script>
+</body>
+</html>

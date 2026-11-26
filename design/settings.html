@@ -1,0 +1,549 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Touchline — Settings</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;family=JetBrains+Mono:wght@400;500;700&amp;display=swap" rel="stylesheet">
+<style>
+.tl-theme {
+  --color-bg: #F7F6FB;
+  --color-surface: #FFFFFF;
+  --color-sunken: #F1EEF8;
+  --color-active: #E9E5F3;
+  --color-active-alt: #F1EEF8;
+  --color-border: #E3E0EC;
+  --color-border-strong: #CFC8DE;
+  --color-text: #1A1625;
+  --color-text-secondary: #433D52;
+  --color-text-muted: #5E5870;
+  --color-accent-text: #0A7A33;
+  --color-accent-strong-text: #0A7A33;
+  --color-accent-tint: #D4FFE0;
+  --color-accent-tint-text: #0A6B2D;
+  --color-accent-mid: #7FE8A0;
+  --color-accent-halo: #C9FFD8;
+  --color-live: #D9AE00;
+  --color-live-tint: #FFF6CC;
+  --color-live-text: #7A5D00;
+  --color-live-bar: #FFE680;
+  --color-transfer: #3F3A7A;
+  --color-transfer-tint: #EEEBFA;
+  --color-transfer-border: #C9C2EC;
+  --color-on-transfer: #FFFFFF;
+  --color-indigo-tint: #E6E4F5;
+  --color-rumour: #6D3FC0;
+  --color-rumour-border: #C9B5EE;
+  --color-red-tint: #F7E1E3;
+  --color-red-text: #8A1C26;
+  --color-red-border: #E8B4BA;
+  --color-neutral-tint: #EDEAF4;
+  --color-neutral-tint-strong: #DDD7EA;
+  --color-star: #F2B705;
+  --color-backdrop: rgba(26,22,37,0.35);
+  --color-shadow: rgba(26,22,37,0.18);
+  --color-shadow-soft: rgba(26,22,37,0.12);
+}
+.tl-theme[data-theme="dark"] {
+  --color-bg: #120E1A;
+  --color-surface: #1A1524;
+  --color-sunken: #151120;
+  --color-active: #231C31;
+  --color-active-alt: #231C31;
+  --color-border: #2C2440;
+  --color-border-strong: #433860;
+  --color-text: #ECE8F4;
+  --color-text-secondary: #CEC6DE;
+  --color-text-muted: #A79CC0;
+  --color-accent-text: #26FF67;
+  --color-accent-strong-text: #BFFFD2;
+  --color-accent-tint: #123A22;
+  --color-accent-tint-text: #BFFFD2;
+  --color-accent-mid: #1E5C34;
+  --color-accent-halo: #1E5C34;
+  --color-live: #FFE14D;
+  --color-live-tint: #29260C;
+  --color-live-text: #FFEA80;
+  --color-live-bar: #5C4F12;
+  --color-transfer: #C9D2FF;
+  --color-transfer-tint: #1F2440;
+  --color-transfer-border: #3E4778;
+  --color-on-transfer: #1A1F3D;
+  --color-indigo-tint: #25283F;
+  --color-rumour: #C9A7FF;
+  --color-rumour-border: #5A3F8F;
+  --color-red-tint: #3A1C1F;
+  --color-red-text: #F2B8BD;
+  --color-red-border: #6B2A31;
+  --color-neutral-tint: #2E2547;
+  --color-neutral-tint-strong: #2A2238;
+  --color-star: #FFD23F;
+  --color-backdrop: rgba(0,0,0,0.6);
+  --color-shadow: rgba(0,0,0,0.5);
+  --color-shadow-soft: rgba(0,0,0,0.45);
+}
+
+body{margin:0}
+a{color:var(--color-text);text-decoration:none}a:hover{color:var(--color-accent-text)}
+button,input,select{font:inherit}
+</style>
+</head>
+<body>
+<div class="tl-theme" data-theme="light" style="min-height: 100vh; background: var(--color-bg); color: var(--color-text); font-family: Inter, system-ui, sans-serif; font-size: 14px; display: flex; flex-direction: column">
+
+  <header style="display: flex; flex-wrap: wrap; align-items: center; gap: 24px; padding: 0 24px; min-height: 56px; border-bottom: 1px solid var(--color-border)">
+    <span style="font-weight: 700; font-size: 17px; letter-spacing: -0.01em; display: flex; align-items: center; gap: 10px"><span style="width: 14px; height: 14px; border: 2px solid #26FF67; background: #26FF67; border-radius: 3px"></span>Touchline</span>
+    <nav aria-label="Main" style="display: flex; gap: 4px; font-size: 13px">
+      <a href="home.html" style="padding: 8px 12px; border-radius: 6px; color: var(--color-text-muted)">Home</a>
+      <a href="rumours.html" style="padding: 8px 12px; border-radius: 6px; color: var(--color-text-muted)">Rumour tracker</a>
+      <a href="settings.html" aria-current="page" style="padding: 8px 12px; border-radius: 6px 6px 0 0; background: var(--color-active); box-shadow: inset 0 -3px 0 #26FF67">Settings</a>
+    </nav>
+    <span style="margin-left: auto; display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--color-text-muted)"><span style="width: 8px; height: 8px; border-radius: 50%; background: #26FF67; box-shadow: 0 0 0 3px var(--color-accent-halo)"></span>Connected · updated 12s ago</span>
+  </header>
+
+  <div style="display: flex; flex-wrap: wrap; flex: 1">
+    <aside aria-label="Settings sections" style="flex: 0 0 200px; box-sizing: border-box; padding: 24px 12px; border-right: 1px solid var(--color-border); background: var(--color-sunken)">
+      <h1 style="margin: 0 12px 14px; font-size: 18px; font-weight: 600">Settings</h1>
+      <nav aria-label="Settings">
+        <ul style="list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 2px; font-size: 14px">
+          <li><a href="#following" style="display: block; padding: 9px 12px; border-radius: 6px; background: var(--color-active)">Following</a></li>
+          <li><a href="#sources" style="display: block; padding: 9px 12px; border-radius: 6px">News sources</a></li>
+          <li><a href="#people" style="display: block; padding: 9px 12px; border-radius: 6px">Journalists &amp; creators</a></li>
+          <li><a href="#appearance" style="display: block; padding: 9px 12px; border-radius: 6px">Appearance</a></li>
+          <li><a href="#server" style="display: block; padding: 9px 12px; border-radius: 6px">Server &amp; data</a></li>
+        </ul>
+      </nav>
+    </aside>
+
+    <main style="flex: 999 1 560px; min-width: 0; box-sizing: border-box; padding: 24px 40px 48px; display: flex; flex-direction: column; gap: 32px; max-width: 980px">
+
+      <!-- Following -->
+      <div style="display: flex; gap: 10px; align-items: flex-start; padding: 10px 12px; margin: 0; border-radius: 8px; background: var(--color-sunken); border: 1px solid var(--color-border); font-size: 12px; color: var(--color-text-secondary); line-height: 1.5">
+        <span aria-hidden="true" style="color: var(--color-rumour); font-weight: 700">i</span>
+        <span>Changes save to your Touchline server as you make them. Nothing is sent anywhere else.</span>
+      </div>
+
+      <section id="following" aria-labelledby="h-following">
+        <h2 id="h-following" style="margin: 0; font-size: 20px; font-weight: 700">Following</h2>
+        <p style="margin: 4px 0 16px; font-size: 13px; color: var(--color-text-muted)">Everything on Home, the scores panel and the rumour tracker is filtered to these.</p>
+        <label style="display: flex; align-items: center; gap: 8px; background: var(--color-surface); border: 1px solid var(--color-border-strong); border-radius: 8px; padding: 9px 12px">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" style="color: var(--color-text-muted)"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path></svg>
+          <span style="position: absolute; left: -9999px">Add a club or competition</span>
+          <input placeholder="Add a club or competition" style="border: 0; background: transparent; color: var(--color-text); outline: none; flex: 1">
+        </label>
+        <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin-top: 16px">
+          <div>
+            <h3 style="margin: 0 0 8px; font-size: 11px; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; color: var(--color-text-muted)">Clubs</h3>
+            <ul style="list-style: none; margin: 0; padding: 0; background: var(--color-surface); border: 1px solid var(--color-border); border-radius: 10px; overflow: hidden">
+              
+                <li style="display: flex; align-items: center; gap: 12px; padding: 10px 12px; ">
+                  <span style="flex: none; width: 28px; height: 28px; display: grid; place-items: center; font-size: 9px; font-weight: 700; border-radius: 50%; background: var(--color-red-tint); color: var(--color-red-text)">LI</span>
+                  <span style="flex: 1; min-width: 0"><span style="display: block">Liverpool</span><span style="display: block; font-size: 12px; color: var(--color-text-muted)">Premier League · 9 stories this week</span></span>
+                  <button aria-pressed="true" aria-label="Unfollow Liverpool" style="flex: none; padding: 5px 12px; border-radius: 6px; font-size: 12px; cursor: pointer; border: 1px solid #26FF67; background: var(--color-accent-tint); color: var(--color-text)">Following</button>
+                </li>
+              
+                <li style="display: flex; align-items: center; gap: 12px; padding: 10px 12px; border-top: 1px solid var(--color-border)">
+                  <span style="flex: none; width: 28px; height: 28px; display: grid; place-items: center; font-size: 9px; font-weight: 700; border-radius: 50%; background: var(--color-indigo-tint); color: var(--color-transfer)">RM</span>
+                  <span style="flex: 1; min-width: 0"><span style="display: block">Real Madrid</span><span style="display: block; font-size: 12px; color: var(--color-text-muted)">La Liga · 7 stories this week</span></span>
+                  <button aria-pressed="true" aria-label="Unfollow Real Madrid" style="flex: none; padding: 5px 12px; border-radius: 6px; font-size: 12px; cursor: pointer; border: 1px solid #26FF67; background: var(--color-accent-tint); color: var(--color-text)">Following</button>
+                </li>
+              
+            </ul>
+          </div>
+          <div>
+            <h3 style="margin: 0 0 8px; font-size: 11px; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; color: var(--color-text-muted)">Competitions</h3>
+            <ul style="list-style: none; margin: 0; padding: 0; background: var(--color-surface); border: 1px solid var(--color-border); border-radius: 10px; overflow: hidden">
+              
+                <li style="display: flex; align-items: center; gap: 12px; padding: 10px 12px; ">
+                  <span style="flex: none; width: 28px; height: 28px; display: grid; place-items: center; font-size: 9px; font-weight: 700; border-radius: 6px; background: var(--color-accent-tint); color: var(--color-accent-tint-text)">PL</span>
+                  <span style="flex: 1; min-width: 0"><span style="display: block">Premier League</span><span style="display: block; font-size: 12px; color: var(--color-text-muted)">England · tables, fixtures, news</span></span>
+                  <button aria-pressed="true" aria-label="Unfollow Premier League" style="flex: none; padding: 5px 12px; border-radius: 6px; font-size: 12px; cursor: pointer; border: 1px solid #26FF67; background: var(--color-accent-tint); color: var(--color-text)">Following</button>
+                </li>
+              
+                <li style="display: flex; align-items: center; gap: 12px; padding: 10px 12px; border-top: 1px solid var(--color-border)">
+                  <span style="flex: none; width: 28px; height: 28px; display: grid; place-items: center; font-size: 9px; font-weight: 700; border-radius: 6px; background: var(--color-accent-tint); color: var(--color-accent-tint-text)">LL</span>
+                  <span style="flex: 1; min-width: 0"><span style="display: block">La Liga</span><span style="display: block; font-size: 12px; color: var(--color-text-muted)">Spain · tables, fixtures, news</span></span>
+                  <button aria-pressed="true" aria-label="Unfollow La Liga" style="flex: none; padding: 5px 12px; border-radius: 6px; font-size: 12px; cursor: pointer; border: 1px solid #26FF67; background: var(--color-accent-tint); color: var(--color-text)">Following</button>
+                </li>
+              
+                <li style="display: flex; align-items: center; gap: 12px; padding: 10px 12px; border-top: 1px solid var(--color-border)">
+                  <span style="flex: none; width: 28px; height: 28px; display: grid; place-items: center; font-size: 9px; font-weight: 700; border-radius: 6px; background: var(--color-accent-tint); color: var(--color-accent-tint-text)">CL</span>
+                  <span style="flex: 1; min-width: 0"><span style="display: block">Champions League</span><span style="display: block; font-size: 12px; color: var(--color-text-muted)">Europe · fixtures, news</span></span>
+                  <button aria-pressed="true" aria-label="Unfollow Champions League" style="flex: none; padding: 5px 12px; border-radius: 6px; font-size: 12px; cursor: pointer; border: 1px solid #26FF67; background: var(--color-accent-tint); color: var(--color-text)">Following</button>
+                </li>
+              
+            </ul>
+          </div>
+        </div>
+        
+          <nav aria-label="Pages of clubs and competitions you follow" style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; margin-top: 10px; font-size: 12px; color: var(--color-text-muted)">
+            <span>Showing 1–5 of 5</span>
+            <span style="display: flex; align-items: center; gap: 4px">
+              <button aria-disabled="true" aria-label="Previous page" style="min-width: 32px; height: 30px; padding: 0 10px; border-radius: 7px; font-size: 12px; border: 1px solid var(--color-border); background: transparent; color: var(--color-border-strong); cursor: default">‹ Prev</button>
+              
+                <button aria-current="page" aria-label="Page 1" style="min-width: 30px; height: 30px; padding: 0 8px; border-radius: 7px; font-size: 12px; cursor: pointer; border: 1px solid #26FF67; background: var(--color-accent-tint); color: var(--color-text); font-weight: 600">1</button>
+              
+              <button aria-disabled="true" aria-label="Next page" style="min-width: 32px; height: 30px; padding: 0 10px; border-radius: 7px; font-size: 12px; border: 1px solid var(--color-border); background: transparent; color: var(--color-border-strong); cursor: default">Next ›</button>
+            </span>
+          </nav>
+        
+        <div style="margin-top: 14px; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: 12px">
+          <span style="color: var(--color-text-muted); margin-right: 4px">Suggested:</span>
+          
+            <button style="padding: 5px 10px; border-radius: 999px; border: 1px dashed var(--color-border-strong); background: transparent; color: var(--color-text-secondary); cursor: pointer">+ Chelsea</button>
+          
+            <button style="padding: 5px 10px; border-radius: 999px; border: 1px dashed var(--color-border-strong); background: transparent; color: var(--color-text-secondary); cursor: pointer">+ Napoli</button>
+          
+            <button style="padding: 5px 10px; border-radius: 999px; border: 1px dashed var(--color-border-strong); background: transparent; color: var(--color-text-secondary); cursor: pointer">+ Serie A</button>
+          
+            <button style="padding: 5px 10px; border-radius: 999px; border: 1px dashed var(--color-border-strong); background: transparent; color: var(--color-text-secondary); cursor: pointer">+ Bundesliga</button>
+          
+        </div>
+      </section>
+
+      <!-- News sources -->
+      <section id="sources" aria-labelledby="h-sources">
+        <h2 id="h-sources" style="margin: 0; font-size: 20px; font-weight: 700">News sources</h2>
+        <p style="margin: 4px 0 16px; font-size: 13px; color: var(--color-text-muted)">RSS feeds Touchline reads for news, transfers and rumours. Your star rating shows on every story and weights rumour confidence.</p>
+        <ul style="list-style: none; margin: 0; padding: 0; background: var(--color-surface); border: 1px solid var(--color-border); border-radius: 10px; overflow: hidden">
+          
+            <li style="display: grid; grid-template-columns: 36px 1fr auto 96px 32px; align-items: center; gap: 14px; padding: 12px 14px; ">
+              <button role="switch" aria-checked="true" aria-label="Turn off Official site (Liverpool)" style="flex: none; position: relative; width: 36px; height: 20px; border-radius: 999px; cursor: pointer; padding: 0; background: #26FF67; border: 1px solid #26FF67"><span style="position: absolute; top: 2px; width: 14px; height: 14px; border-radius: 50%; left: 18px; background: #062B12"></span></button>
+              <span style="min-width: 0">
+                <span style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px"><span style="font-weight: 600; ">Official site</span><span style="font-size: 11px; color: var(--color-text-muted); border: 1px solid var(--color-border-strong); border-radius: 4px; padding: 0 6px">Club</span><span style="display: inline-flex; align-items: center; gap: 5px; padding: 1px 8px 1px 2px; border-radius: 999px; font-size: 11px; font-weight: 500; white-space: nowrap; border: 1px solid var(--color-border); color: var(--color-text-secondary)"><span style="width: 16px; height: 16px; display: inline-grid; place-items: center; font-size: 7px; font-weight: 700; border-radius: 50%; background: var(--color-red-tint); color: var(--color-red-text)">LI</span>Liverpool</span></span>
+                <span style="display: block; margin-top: 2px; font-family: 'JetBrains Mono', monospace; font-size: 11px; color: var(--color-text-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap">https://liverpool.example/news/rss</span>
+              </span>
+              <span role="radiogroup" aria-label="Reliability for Official site (Liverpool)" style="display: inline-flex; align-items: center; gap: 2px">
+                
+                  <button role="radio" aria-checked="false" aria-label="1 star" style="border: 0; background: transparent; padding: 0 1px; font-size: 16px; line-height: 1; cursor: pointer; color: var(--color-star)">★</button>
+                
+                  <button role="radio" aria-checked="false" aria-label="2 stars" style="border: 0; background: transparent; padding: 0 1px; font-size: 16px; line-height: 1; cursor: pointer; color: var(--color-star)">★</button>
+                
+                  <button role="radio" aria-checked="false" aria-label="3 stars" style="border: 0; background: transparent; padding: 0 1px; font-size: 16px; line-height: 1; cursor: pointer; color: var(--color-star)">★</button>
+                
+                  <button role="radio" aria-checked="false" aria-label="4 stars" style="border: 0; background: transparent; padding: 0 1px; font-size: 16px; line-height: 1; cursor: pointer; color: var(--color-star)">★</button>
+                
+                  <button role="radio" aria-checked="true" aria-label="5 stars" style="border: 0; background: transparent; padding: 0 1px; font-size: 16px; line-height: 1; cursor: pointer; color: var(--color-star)">★</button>
+                
+                <span style="margin-left: 6px; font-family: 'JetBrains Mono', monospace; font-size: 11px; color: var(--color-text-muted)">5/5</span>
+              </span>
+              <span style="font-size: 12px; color: var(--color-text-muted); text-align: right">23 this month</span>
+              <button aria-label="Remove Official site (Liverpool)" title="Remove source" style="width: 32px; height: 32px; display: grid; place-items: center; border-radius: 8px; border: 1px solid var(--color-border-strong); background: transparent; color: var(--color-text-muted); cursor: pointer"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"></path></svg></button>
+            </li>
+          
+            <li style="display: grid; grid-template-columns: 36px 1fr auto 96px 32px; align-items: center; gap: 14px; padding: 12px 14px; border-top: 1px solid var(--color-border)">
+              <button role="switch" aria-checked="true" aria-label="Turn off Official site (Real Madrid)" style="flex: none; position: relative; width: 36px; height: 20px; border-radius: 999px; cursor: pointer; padding: 0; background: #26FF67; border: 1px solid #26FF67"><span style="position: absolute; top: 2px; width: 14px; height: 14px; border-radius: 50%; left: 18px; background: #062B12"></span></button>
+              <span style="min-width: 0">
+                <span style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px"><span style="font-weight: 600; ">Official site</span><span style="font-size: 11px; color: var(--color-text-muted); border: 1px solid var(--color-border-strong); border-radius: 4px; padding: 0 6px">Club</span><span style="display: inline-flex; align-items: center; gap: 5px; padding: 1px 8px 1px 2px; border-radius: 999px; font-size: 11px; font-weight: 500; white-space: nowrap; border: 1px solid var(--color-border); color: var(--color-text-secondary)"><span style="width: 16px; height: 16px; display: inline-grid; place-items: center; font-size: 7px; font-weight: 700; border-radius: 50%; background: var(--color-indigo-tint); color: var(--color-transfer)">RM</span>Real Madrid</span></span>
+                <span style="display: block; margin-top: 2px; font-family: 'JetBrains Mono', monospace; font-size: 11px; color: var(--color-text-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap">https://realmadrid.example/news/rss</span>
+              </span>
+              <span role="radiogroup" aria-label="Reliability for Official site (Real Madrid)" style="display: inline-flex; align-items: center; gap: 2px">
+                
+                  <button role="radio" aria-checked="false" aria-label="1 star" style="border: 0; background: transparent; padding: 0 1px; font-size: 16px; line-height: 1; cursor: pointer; color: var(--color-star)">★</button>
+                
+                  <button role="radio" aria-checked="false" aria-label="2 stars" style="border: 0; background: transparent; padding: 0 1px; font-size: 16px; line-height: 1; cursor: pointer; color: var(--color-star)">★</button>
+                
+                  <button role="radio" aria-checked="false" aria-label="3 stars" style="border: 0; background: transparent; padding: 0 1px; font-size: 16px; line-height: 1; cursor: pointer; color: var(--color-star)">★</button>
+                
+                  <button role="radio" aria-checked="false" aria-label="4 stars" style="border: 0; background: transparent; padding: 0 1px; font-size: 16px; line-height: 1; cursor: pointer; color: var(--color-star)">★</button>
+                
+                  <button role="radio" aria-checked="true" aria-label="5 stars" style="border: 0; background: transparent; padding: 0 1px; font-size: 16px; line-height: 1; cursor: pointer; color: var(--color-star)">★</button>
+                
+                <span style="margin-left: 6px; font-family: 'JetBrains Mono', monospace; font-size: 11px; color: var(--color-text-muted)">5/5</span>
+              </span>
+              <span style="font-size: 12px; color: var(--color-text-muted); text-align: right">18 this month</span>
+              <button aria-label="Remove Official site (Real Madrid)" title="Remove source" style="width: 32px; height: 32px; display: grid; place-items: center; border-radius: 8px; border: 1px solid var(--color-border-strong); background: transparent; color: var(--color-text-muted); cursor: pointer"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"></path></svg></button>
+            </li>
+          
+            <li style="display: grid; grid-template-columns: 36px 1fr auto 96px 32px; align-items: center; gap: 14px; padding: 12px 14px; border-top: 1px solid var(--color-border)">
+              <button role="switch" aria-checked="true" aria-label="Turn off League site (Premier League)" style="flex: none; position: relative; width: 36px; height: 20px; border-radius: 999px; cursor: pointer; padding: 0; background: #26FF67; border: 1px solid #26FF67"><span style="position: absolute; top: 2px; width: 14px; height: 14px; border-radius: 50%; left: 18px; background: #062B12"></span></button>
+              <span style="min-width: 0">
+                <span style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px"><span style="font-weight: 600; ">League site</span><span style="font-size: 11px; color: var(--color-text-muted); border: 1px solid var(--color-border-strong); border-radius: 4px; padding: 0 6px">League</span><span style="display: inline-flex; align-items: center; gap: 5px; padding: 1px 8px 1px 2px; border-radius: 999px; font-size: 11px; font-weight: 500; white-space: nowrap; border: 1px solid var(--color-border); color: var(--color-text-secondary)"><span style="width: 16px; height: 16px; display: inline-grid; place-items: center; font-size: 7px; font-weight: 700; border-radius: 4px; background: var(--color-accent-tint); color: var(--color-accent-tint-text)">PL</span>Premier League</span></span>
+                <span style="display: block; margin-top: 2px; font-family: 'JetBrains Mono', monospace; font-size: 11px; color: var(--color-text-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap">https://premierleague.example/feed.xml</span>
+              </span>
+              <span role="radiogroup" aria-label="Reliability for League site (Premier League)" style="display: inline-flex; align-items: center; gap: 2px">
+                
+                  <button role="radio" aria-checked="false" aria-label="1 star" style="border: 0; background: transparent; padding: 0 1px; font-size: 16px; line-height: 1; cursor: pointer; color: var(--color-star)">★</button>
+                
+                  <button role="radio" aria-checked="false" aria-label="2 stars" style="border: 0; background: transparent; padding: 0 1px; font-size: 16px; line-height: 1; cursor: pointer; color: var(--color-star)">★</button>
+                
+                  <button role="radio" aria-checked="false" aria-label="3 stars" style="border: 0; background: transparent; padding: 0 1px; font-size: 16px; line-height: 1; cursor: pointer; color: var(--color-star)">★</button>
+                
+                  <button role="radio" aria-checked="false" aria-label="4 stars" style="border: 0; background: transparent; padding: 0 1px; font-size: 16px; line-height: 1; cursor: pointer; color: var(--color-star)">★</button>
+                
+                  <button role="radio" aria-checked="true" aria-label="5 stars" style="border: 0; background: transparent; padding: 0 1px; font-size: 16px; line-height: 1; cursor: pointer; color: var(--color-star)">★</button>
+                
+                <span style="margin-left: 6px; font-family: 'JetBrains Mono', monospace; font-size: 11px; color: var(--color-text-muted)">5/5</span>
+              </span>
+              <span style="font-size: 12px; color: var(--color-text-muted); text-align: right">15 this month</span>
+              <button aria-label="Remove League site (Premier League)" title="Remove source" style="width: 32px; height: 32px; display: grid; place-items: center; border-radius: 8px; border: 1px solid var(--color-border-strong); background: transparent; color: var(--color-text-muted); cursor: pointer"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"></path></svg></button>
+            </li>
+          
+            <li style="display: grid; grid-template-columns: 36px 1fr auto 96px 32px; align-items: center; gap: 14px; padding: 12px 14px; border-top: 1px solid var(--color-border)">
+              <button role="switch" aria-checked="true" aria-label="Turn off League site (La Liga)" style="flex: none; position: relative; width: 36px; height: 20px; border-radius: 999px; cursor: pointer; padding: 0; background: #26FF67; border: 1px solid #26FF67"><span style="position: absolute; top: 2px; width: 14px; height: 14px; border-radius: 50%; left: 18px; background: #062B12"></span></button>
+              <span style="min-width: 0">
+                <span style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px"><span style="font-weight: 600; ">League site</span><span style="font-size: 11px; color: var(--color-text-muted); border: 1px solid var(--color-border-strong); border-radius: 4px; padding: 0 6px">League</span><span style="display: inline-flex; align-items: center; gap: 5px; padding: 1px 8px 1px 2px; border-radius: 999px; font-size: 11px; font-weight: 500; white-space: nowrap; border: 1px solid var(--color-border); color: var(--color-text-secondary)"><span style="width: 16px; height: 16px; display: inline-grid; place-items: center; font-size: 7px; font-weight: 700; border-radius: 4px; background: var(--color-accent-tint); color: var(--color-accent-tint-text)">LL</span>La Liga</span></span>
+                <span style="display: block; margin-top: 2px; font-family: 'JetBrains Mono', monospace; font-size: 11px; color: var(--color-text-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap">https://laliga.example/feed.xml</span>
+              </span>
+              <span role="radiogroup" aria-label="Reliability for League site (La Liga)" style="display: inline-flex; align-items: center; gap: 2px">
+                
+                  <button role="radio" aria-checked="false" aria-label="1 star" style="border: 0; background: transparent; padding: 0 1px; font-size: 16px; line-height: 1; cursor: pointer; color: var(--color-star)">★</button>
+                
+                  <button role="radio" aria-checked="false" aria-label="2 stars" style="border: 0; background: transparent; padding: 0 1px; font-size: 16px; line-height: 1; cursor: pointer; color: var(--color-star)">★</button>
+                
+                  <button role="radio" aria-checked="false" aria-label="3 stars" style="border: 0; background: transparent; padding: 0 1px; font-size: 16px; line-height: 1; cursor: pointer; color: var(--color-star)">★</button>
+                
+                  <button role="radio" aria-checked="false" aria-label="4 stars" style="border: 0; background: transparent; padding: 0 1px; font-size: 16px; line-height: 1; cursor: pointer; color: var(--color-star)">★</button>
+                
+                  <button role="radio" aria-checked="true" aria-label="5 stars" style="border: 0; background: transparent; padding: 0 1px; font-size: 16px; line-height: 1; cursor: pointer; color: var(--color-star)">★</button>
+                
+                <span style="margin-left: 6px; font-family: 'JetBrains Mono', monospace; font-size: 11px; color: var(--color-text-muted)">5/5</span>
+              </span>
+              <span style="font-size: 12px; color: var(--color-text-muted); text-align: right">11 this month</span>
+              <button aria-label="Remove League site (La Liga)" title="Remove source" style="width: 32px; height: 32px; display: grid; place-items: center; border-radius: 8px; border: 1px solid var(--color-border-strong); background: transparent; color: var(--color-text-muted); cursor: pointer"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"></path></svg></button>
+            </li>
+          
+            <li style="display: grid; grid-template-columns: 36px 1fr auto 96px 32px; align-items: center; gap: 14px; padding: 12px 14px; border-top: 1px solid var(--color-border)">
+              <button role="switch" aria-checked="true" aria-label="Turn off Beat reporter (Liverpool)" style="flex: none; position: relative; width: 36px; height: 20px; border-radius: 999px; cursor: pointer; padding: 0; background: #26FF67; border: 1px solid #26FF67"><span style="position: absolute; top: 2px; width: 14px; height: 14px; border-radius: 50%; left: 18px; background: #062B12"></span></button>
+              <span style="min-width: 0">
+                <span style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px"><span style="font-weight: 600; ">Beat reporter</span><span style="font-size: 11px; color: var(--color-text-muted); border: 1px solid var(--color-border-strong); border-radius: 4px; padding: 0 6px">Newspaper</span><span style="display: inline-flex; align-items: center; gap: 5px; padding: 1px 8px 1px 2px; border-radius: 999px; font-size: 11px; font-weight: 500; white-space: nowrap; border: 1px solid var(--color-border); color: var(--color-text-secondary)"><span style="width: 16px; height: 16px; display: inline-grid; place-items: center; font-size: 7px; font-weight: 700; border-radius: 50%; background: var(--color-red-tint); color: var(--color-red-text)">LI</span>Liverpool</span></span>
+                <span style="display: block; margin-top: 2px; font-family: 'JetBrains Mono', monospace; font-size: 11px; color: var(--color-text-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap">https://localpaper.example/football/rss</span>
+              </span>
+              <span role="radiogroup" aria-label="Reliability for Beat reporter (Liverpool)" style="display: inline-flex; align-items: center; gap: 2px">
+                
+                  <button role="radio" aria-checked="false" aria-label="1 star" style="border: 0; background: transparent; padding: 0 1px; font-size: 16px; line-height: 1; cursor: pointer; color: var(--color-star)">★</button>
+                
+                  <button role="radio" aria-checked="false" aria-label="2 stars" style="border: 0; background: transparent; padding: 0 1px; font-size: 16px; line-height: 1; cursor: pointer; color: var(--color-star)">★</button>
+                
+                  <button role="radio" aria-checked="false" aria-label="3 stars" style="border: 0; background: transparent; padding: 0 1px; font-size: 16px; line-height: 1; cursor: pointer; color: var(--color-star)">★</button>
+                
+                  <button role="radio" aria-checked="true" aria-label="4 stars" style="border: 0; background: transparent; padding: 0 1px; font-size: 16px; line-height: 1; cursor: pointer; color: var(--color-star)">★</button>
+                
+                  <button role="radio" aria-checked="false" aria-label="5 stars" style="border: 0; background: transparent; padding: 0 1px; font-size: 16px; line-height: 1; cursor: pointer; color: var(--color-border-strong)">★</button>
+                
+                <span style="margin-left: 6px; font-family: 'JetBrains Mono', monospace; font-size: 11px; color: var(--color-text-muted)">4/5</span>
+              </span>
+              <span style="font-size: 12px; color: var(--color-text-muted); text-align: right">58 this month</span>
+              <button aria-label="Remove Beat reporter (Liverpool)" title="Remove source" style="width: 32px; height: 32px; display: grid; place-items: center; border-radius: 8px; border: 1px solid var(--color-border-strong); background: transparent; color: var(--color-text-muted); cursor: pointer"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"></path></svg></button>
+            </li>
+          
+        </ul>
+        
+          <nav aria-label="News source pages" style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; margin-top: 10px; font-size: 12px; color: var(--color-text-muted)">
+            <span>Showing 1–5 of 8</span>
+            <span style="display: flex; align-items: center; gap: 4px">
+              <button aria-disabled="true" aria-label="Previous page" style="min-width: 32px; height: 30px; padding: 0 10px; border-radius: 7px; font-size: 12px; border: 1px solid var(--color-border); background: transparent; color: var(--color-border-strong); cursor: default">‹ Prev</button>
+              
+                <button aria-current="page" aria-label="Page 1" style="min-width: 30px; height: 30px; padding: 0 8px; border-radius: 7px; font-size: 12px; cursor: pointer; border: 1px solid #26FF67; background: var(--color-accent-tint); color: var(--color-text); font-weight: 600">1</button>
+              
+                <button aria-current="false" aria-label="Page 2" style="min-width: 30px; height: 30px; padding: 0 8px; border-radius: 7px; font-size: 12px; cursor: pointer; border: 1px solid var(--color-border-strong); background: transparent; color: var(--color-text-secondary)">2</button>
+              
+              <button aria-disabled="false" aria-label="Next page" style="min-width: 32px; height: 30px; padding: 0 10px; border-radius: 7px; font-size: 12px; border: 1px solid var(--color-border-strong); background: transparent; color: var(--color-text-secondary); cursor: pointer">Next ›</button>
+            </span>
+          </nav>
+
+          <div style="margin-top: 12px; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: 12px">
+            <span style="color: var(--color-text-muted); margin-right: 4px">Suggested:</span>
+            
+              <button aria-label="Add Regional paper as a news source" style="padding: 5px 10px; border-radius: 999px; border: 1px dashed var(--color-border-strong); background: transparent; color: var(--color-text-secondary); cursor: pointer">+ Regional paper <span style="color: var(--color-text-muted)">· Covers Liverpool</span></button>
+            
+              <button aria-label="Add Madrid fan site as a news source" style="padding: 5px 10px; border-radius: 999px; border: 1px dashed var(--color-border-strong); background: transparent; color: var(--color-text-secondary); cursor: pointer">+ Madrid fan site <span style="color: var(--color-text-muted)">· Covers Real Madrid</span></button>
+            
+              <button aria-label="Add Stats blog as a news source" style="padding: 5px 10px; border-radius: 999px; border: 1px dashed var(--color-border-strong); background: transparent; color: var(--color-text-secondary); cursor: pointer">+ Stats blog <span style="color: var(--color-text-muted)">· Premier League analysis</span></button>
+            
+              <button aria-label="Add Wire service as a news source" style="padding: 5px 10px; border-radius: 999px; border: 1px dashed var(--color-border-strong); background: transparent; color: var(--color-text-secondary); cursor: pointer">+ Wire service <span style="color: var(--color-text-muted)">· Fast breaking news</span></button>
+            
+          </div>
+        
+        <div style="display: flex; gap: 8px; margin-top: 12px">
+          <label style="flex: 1; display: flex; align-items: center; gap: 8px; background: var(--color-surface); border: 1px solid var(--color-border-strong); border-radius: 8px; padding: 9px 12px">
+            <span style="position: absolute; left: -9999px">RSS feed URL</span>
+            <input placeholder="Paste an RSS or Atom feed URL" style="border: 0; background: transparent; color: var(--color-text); outline: none; flex: 1; font-family: 'JetBrains Mono', monospace; font-size: 12px">
+          </label>
+          <button style="padding: 9px 16px; border-radius: 8px; border: 0; background: #26FF67; color: #062B12; font-weight: 700; cursor: pointer">Add feed</button>
+        </div>
+      </section>
+
+      <!-- Journalists & creators -->
+      <section id="people" aria-labelledby="h-people">
+        <h2 id="h-people" style="margin: 0; font-size: 20px; font-weight: 700">Journalists &amp; creators</h2>
+        <p style="margin: 4px 0 12px; font-size: 13px; color: var(--color-text-muted)">Follow individual reporters, insiders and creators. Their posts appear in your feed tagged with their name and your rating.</p>
+        <div style="display: flex; gap: 10px; align-items: flex-start; padding: 10px 12px; margin-bottom: 12px; border-radius: 8px; background: var(--color-sunken); border: 1px solid var(--color-border); font-size: 12px; color: var(--color-text-secondary); line-height: 1.5">
+          <span aria-hidden="true" style="color: var(--color-rumour); font-weight: 700">i</span>
+          <span>Bluesky, Mastodon, YouTube, podcasts and newsletters work through their public feeds. X (Twitter) needs a paid API key on your server, so it's off until you add one in Server &amp; data.</span>
+        </div>
+        <div style="background: var(--color-sunken); border: 1px solid var(--color-border); border-radius: 12px; padding: 16px; margin-bottom: 18px">
+          <div style="display: flex; justify-content: space-between; align-items: baseline; gap: 12px">
+            <h3 style="margin: 0; font-size: 15px; font-weight: 700">Find people and shows</h3>
+            <span style="font-size: 12px; color: var(--color-text-muted)">Results show active soccer shows only</span>
+          </div>
+          <div style="display: flex; gap: 8px; margin-top: 12px">
+            <label style="flex: 1; display: flex; align-items: center; gap: 8px; background: var(--color-surface); border: 1px solid var(--color-border-strong); border-radius: 8px; padding: 9px 12px">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" style="color: var(--color-text-muted)"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path></svg>
+              <span style="position: absolute; left: -9999px">Search podcasts, channels and reporters</span>
+              <input value="" placeholder="Search podcasts, YouTube channels, reporters…" style="border: 0; background: transparent; color: var(--color-text); outline: none; flex: 1">
+            </label>
+            <button style="padding: 9px 16px; border-radius: 8px; border: 0; background: #26FF67; color: #062B12; font-weight: 700; cursor: pointer">Search</button>
+          </div>
+
+          <div style="display: flex; gap: 8px; align-items: center; margin-top: 12px">
+            <span style="font-size: 12px; color: var(--color-text-muted)">Have a link?</span>
+            <label style="flex: 1; display: flex; background: var(--color-surface); border: 1px solid var(--color-border-strong); border-radius: 8px; padding: 7px 10px">
+              <span style="position: absolute; left: -9999px">Podcast feed, YouTube channel or profile URL</span>
+              <input placeholder="Paste a podcast feed, YouTube channel or profile URL" style="border: 0; background: transparent; color: var(--color-text); outline: none; flex: 1; font-family: 'JetBrains Mono', monospace; font-size: 12px">
+            </label>
+            <button style="padding: 7px 14px; border-radius: 8px; border: 1px solid var(--color-border-strong); background: transparent; color: var(--color-text-secondary); font-size: 13px; cursor: pointer">Add</button>
+          </div>
+        </div>
+
+        <div style="display: flex; justify-content: space-between; align-items: baseline; margin: 0 0 8px">
+          <h3 style="margin: 0; font-size: 15px; font-weight: 700">You follow <span style="font-weight: 500; color: var(--color-text-muted)">· 4</span></h3>
+          <span style="font-size: 12px; color: var(--color-text-muted)">Press Following to unfollow</span>
+        </div>
+        
+        <ul style="list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px">
+          
+            <li style="display: flex; align-items: flex-start; gap: 12px; padding: 12px 14px; border-radius: 10px; background: var(--color-surface); border: 1px solid var(--color-border)">
+              <span style="flex: none; width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; font-size: 12px; font-weight: 700; background: var(--color-neutral-tint); color: var(--color-text-secondary)">BW</span>
+              <span style="flex: 1; min-width: 0">
+                <span style="display: block; font-weight: 600">Liverpool beat writer</span>
+                <span style="display: block; font-size: 12px; color: var(--color-text-muted)">@beatwriter.example</span>
+                <span style="display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 6px; font-size: 11px">
+                  <span style="font-size: 11px; font-weight: 700; padding: 1px 7px; border-radius: 4px; color: var(--color-text-secondary); border: 1px solid var(--color-border-strong)">Bluesky</span><span style="display: inline-flex; align-items: center; gap: 5px; padding: 1px 8px 1px 2px; border-radius: 999px; font-size: 11px; font-weight: 500; white-space: nowrap; border: 1px solid var(--color-border); color: var(--color-text-secondary)"><span style="width: 16px; height: 16px; display: inline-grid; place-items: center; font-size: 7px; font-weight: 700; border-radius: 50%; background: var(--color-red-tint); color: var(--color-red-text)">LI</span>Liverpool</span>
+                  <span style="color: var(--color-text-muted)">via public feed</span>
+                </span>
+              </span>
+              <button aria-pressed="true" aria-label="Unfollow Liverpool beat writer" style="flex: none; padding: 5px 12px; border-radius: 6px; font-size: 12px; cursor: pointer; border: 1px solid #26FF67; background: var(--color-accent-tint); color: var(--color-text)">Following</button>
+            </li>
+          
+            <li style="display: flex; align-items: flex-start; gap: 12px; padding: 12px 14px; border-radius: 10px; background: var(--color-surface); border: 1px solid var(--color-border)">
+              <span style="flex: none; width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; font-size: 12px; font-weight: 700; background: var(--color-neutral-tint); color: var(--color-text-secondary)">TA</span>
+              <span style="flex: 1; min-width: 0">
+                <span style="display: block; font-weight: 600">Tactics analyst</span>
+                <span style="display: block; font-size: 12px; color: var(--color-text-muted)">Tactics Weekly · Match analysis</span>
+                <span style="display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 6px; font-size: 11px">
+                  <span style="font-size: 11px; font-weight: 700; padding: 1px 7px; border-radius: 4px; color: var(--color-transfer); background: var(--color-transfer-tint); border: 1px solid var(--color-transfer-border)">YouTube</span>
+                  <span style="color: var(--color-text-muted)">via channel RSS</span>
+                </span>
+              </span>
+              <button aria-pressed="true" aria-label="Unfollow Tactics analyst" style="flex: none; padding: 5px 12px; border-radius: 6px; font-size: 12px; cursor: pointer; border: 1px solid #26FF67; background: var(--color-accent-tint); color: var(--color-text)">Following</button>
+            </li>
+          
+            <li style="display: flex; align-items: flex-start; gap: 12px; padding: 12px 14px; border-radius: 10px; background: var(--color-surface); border: 1px solid var(--color-border)">
+              <span style="flex: none; width: 36px; height: 36px; border-radius: 8px; display: grid; place-items: center; font-size: 12px; font-weight: 700; background: var(--color-neutral-tint); color: var(--color-text-secondary)">FP</span>
+              <span style="flex: 1; min-width: 0">
+                <span style="display: block; font-weight: 600">Weekly football podcast</span>
+                <span style="display: block; font-size: 12px; color: var(--color-text-muted)">The Touchline Pod</span>
+                <span style="display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 6px; font-size: 11px">
+                  <span style="font-size: 11px; font-weight: 700; padding: 1px 7px; border-radius: 4px; color: var(--color-rumour); border: 1px solid var(--color-rumour-border)">Podcast</span><span style="display: inline-flex; align-items: center; gap: 5px; padding: 1px 8px 1px 2px; border-radius: 999px; font-size: 11px; font-weight: 500; white-space: nowrap; border: 1px solid var(--color-border); color: var(--color-text-secondary)"><span style="width: 16px; height: 16px; display: inline-grid; place-items: center; font-size: 7px; font-weight: 700; border-radius: 4px; background: var(--color-accent-tint); color: var(--color-accent-tint-text)">PL</span>Premier League</span>
+                  <span style="color: var(--color-text-muted)">via RSS</span>
+                </span>
+              </span>
+              <button aria-pressed="true" aria-label="Unfollow Weekly football podcast" style="flex: none; padding: 5px 12px; border-radius: 6px; font-size: 12px; cursor: pointer; border: 1px solid #26FF67; background: var(--color-accent-tint); color: var(--color-text)">Following</button>
+            </li>
+          
+            <li style="display: flex; align-items: flex-start; gap: 12px; padding: 12px 14px; border-radius: 10px; background: var(--color-surface); border: 1px solid var(--color-border)">
+              <span style="flex: none; width: 36px; height: 36px; border-radius: 8px; display: grid; place-items: center; font-size: 12px; font-weight: 700; background: var(--color-neutral-tint); color: var(--color-text-secondary)">KE</span>
+              <span style="flex: 1; min-width: 0">
+                <span style="display: block; font-weight: 600">Kop End Weekly</span>
+                <span style="display: block; font-size: 12px; color: var(--color-text-muted)">312 episodes</span>
+                <span style="display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 6px; font-size: 11px">
+                  <span style="font-size: 11px; font-weight: 700; padding: 1px 7px; border-radius: 4px; color: var(--color-rumour); border: 1px solid var(--color-rumour-border)">Podcast</span><span style="display: inline-flex; align-items: center; gap: 5px; padding: 1px 8px 1px 2px; border-radius: 999px; font-size: 11px; font-weight: 500; white-space: nowrap; border: 1px solid var(--color-border); color: var(--color-text-secondary)"><span style="width: 16px; height: 16px; display: inline-grid; place-items: center; font-size: 7px; font-weight: 700; border-radius: 50%; background: var(--color-red-tint); color: var(--color-red-text)">LI</span>Liverpool</span>
+                  <span style="color: var(--color-text-muted)">added from search</span>
+                </span>
+              </span>
+              <button aria-pressed="true" aria-label="Unfollow Kop End Weekly" style="flex: none; padding: 5px 12px; border-radius: 6px; font-size: 12px; cursor: pointer; border: 1px solid #26FF67; background: var(--color-accent-tint); color: var(--color-text)">Following</button>
+            </li>
+          
+        </ul>
+        
+          <nav aria-label="Pages of people you follow" style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; margin-top: 10px; font-size: 12px; color: var(--color-text-muted)">
+            <span>Showing 1–4 of 4</span>
+            <span style="display: flex; align-items: center; gap: 4px">
+              <button aria-disabled="true" aria-label="Previous page" style="min-width: 32px; height: 30px; padding: 0 10px; border-radius: 7px; font-size: 12px; border: 1px solid var(--color-border); background: transparent; color: var(--color-border-strong); cursor: default">‹ Prev</button>
+              
+                <button aria-current="page" aria-label="Page 1" style="min-width: 30px; height: 30px; padding: 0 8px; border-radius: 7px; font-size: 12px; cursor: pointer; border: 1px solid #26FF67; background: var(--color-accent-tint); color: var(--color-text); font-weight: 600">1</button>
+              
+              <button aria-disabled="true" aria-label="Next page" style="min-width: 32px; height: 30px; padding: 0 10px; border-radius: 7px; font-size: 12px; border: 1px solid var(--color-border); background: transparent; color: var(--color-border-strong); cursor: default">Next ›</button>
+            </span>
+          </nav>
+
+          <div style="margin-top: 12px; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: 12px">
+            <span style="color: var(--color-text-muted); margin-right: 4px">Suggested:</span>
+            
+              <button aria-label="Follow Merseyside Matchday on YouTube" style="padding: 5px 10px; border-radius: 999px; border: 1px dashed var(--color-border-strong); background: transparent; color: var(--color-text-secondary); cursor: pointer">+ Merseyside Matchday <span style="color: var(--color-text-muted)">· YouTube, Liverpool</span></button>
+            
+              <button aria-label="Follow Bernabéu Bulletin on Podcast" style="padding: 5px 10px; border-radius: 999px; border: 1px dashed var(--color-border-strong); background: transparent; color: var(--color-text-secondary); cursor: pointer">+ Bernabéu Bulletin <span style="color: var(--color-text-muted)">· Podcast, Real Madrid</span></button>
+            
+              <button aria-label="Follow Reds reporter on Bluesky" style="padding: 5px 10px; border-radius: 999px; border: 1px dashed var(--color-border-strong); background: transparent; color: var(--color-text-secondary); cursor: pointer">+ Reds reporter <span style="color: var(--color-text-muted)">· Bluesky, Liverpool</span></button>
+            
+              <button aria-label="Follow Madrid Tactics Lab on YouTube" style="padding: 5px 10px; border-radius: 999px; border: 1px dashed var(--color-border-strong); background: transparent; color: var(--color-text-secondary); cursor: pointer">+ Madrid Tactics Lab <span style="color: var(--color-text-muted)">· YouTube, Real Madrid</span></button>
+            
+          </div>
+
+      </section>
+
+      <!-- Appearance -->
+      <section id="appearance" aria-labelledby="h-appearance">
+        <h2 id="h-appearance" style="margin: 0; font-size: 20px; font-weight: 700">Appearance</h2>
+        <p style="margin: 4px 0 16px; font-size: 13px; color: var(--color-text-muted)">Theme and time display.</p>
+        <div style="display: flex; flex-wrap: wrap; gap: 24px; align-items: center">
+          <div role="radiogroup" aria-label="Theme" style="display: inline-grid; grid-template-columns: repeat(3, auto); gap: 4px; padding: 4px; border-radius: 10px; background: var(--color-active); font-size: 13px">
+            
+              <button role="radio" aria-checked="false" style="padding: 7px 16px; border-radius: 7px; border: 0; cursor: pointer; background: transparent; color: var(--color-text-secondary)">Light</button>
+            
+              <button role="radio" aria-checked="false" style="padding: 7px 16px; border-radius: 7px; border: 0; cursor: pointer; background: transparent; color: var(--color-text-secondary)">Dark</button>
+            
+              <button role="radio" aria-checked="true" style="padding: 7px 16px; border-radius: 7px; border: 0; cursor: pointer; background: var(--color-surface); color: var(--color-text); font-weight: 600; box-shadow: 0 0 0 1px #26FF67">System</button>
+            
+          </div>
+          <label style="display: flex; align-items: center; gap: 10px; font-size: 13px; color: var(--color-text-secondary)">Time zone
+            <select style="background: var(--color-surface); color: var(--color-text); border: 1px solid var(--color-border-strong); border-radius: 8px; padding: 7px 10px">
+              <option>America/New_York (your device)</option>
+              <option>Europe/London</option>
+              <option>Europe/Madrid</option>
+            </select>
+          </label>
+          <label style="display: flex; align-items: center; gap: 10px; font-size: 13px; color: var(--color-text-secondary)">Clock
+            <select style="background: var(--color-surface); color: var(--color-text); border: 1px solid var(--color-border-strong); border-radius: 8px; padding: 7px 10px">
+              <option>24-hour</option>
+              <option>12-hour</option>
+            </select>
+          </label>
+        </div>
+      </section>
+
+      <!-- Server & data -->
+      <section id="server" aria-labelledby="h-server">
+        <h2 id="h-server" style="margin: 0; font-size: 20px; font-weight: 700">Server &amp; data</h2>
+        <p style="margin: 4px 0 16px; font-size: 13px; color: var(--color-text-muted)">Your self-hosted Touchline server and the data providers it calls.</p>
+        <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px">
+          <div style="background: var(--color-surface); border: 1px solid var(--color-border); border-radius: 10px; padding: 14px 16px">
+            <div style="display: flex; justify-content: space-between; align-items: center"><strong style="font-weight: 600">Scores provider</strong><span style="font-size: 11px; font-weight: 700; color: var(--color-accent-tint-text); background: var(--color-accent-tint); border-radius: 999px; padding: 1px 8px">Connected</span></div>
+            
+              <div style="margin-top: 8px; font-size: 12px; color: var(--color-text-muted)">Provider <strong style="color: var(--color-text); font-weight: 600">football-data.org</strong></div>
+              <div style="margin-top: 4px; font-size: 12px; color: var(--color-text-muted)">API key <span style="font-family: 'JetBrains Mono', monospace; color: var(--color-text-secondary)">••••••••••••3f9a</span></div>
+              <div style="margin-top: 4px; font-size: 12px; color: var(--color-text-muted)">Live refresh every <strong style="color: var(--color-text); font-weight: 600">15 s</strong> · fixtures daily</div>
+              <button style="margin-top: 10px; padding: 6px 12px; border-radius: 6px; border: 1px solid var(--color-border-strong); background: transparent; color: var(--color-text-secondary); font-size: 12px; cursor: pointer">Change provider</button>
+
+          </div>
+          <div style="background: var(--color-surface); border: 1px solid var(--color-border); border-radius: 10px; padding: 14px 16px">
+            <div style="display: flex; justify-content: space-between; align-items: center"><strong style="font-weight: 600">X (Twitter) API</strong><span style="font-size: 11px; font-weight: 700; color: var(--color-text-secondary); border: 1px solid var(--color-border-strong); border-radius: 999px; padding: 1px 8px">Not set up</span></div>
+            <div style="margin-top: 8px; font-size: 12px; color: var(--color-text-muted)">Optional. Needed only to follow people on X.</div>
+            <button style="margin-top: 10px; padding: 6px 12px; border-radius: 6px; border: 1px solid var(--color-border-strong); background: transparent; color: var(--color-text-secondary); font-size: 12px; cursor: pointer">Add API key</button>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+  <button aria-label="Switch preview to dark theme" title="Design preview only" style="position: fixed; right: 16px; bottom: 16px; z-index: 60; padding: 6px 12px; border-radius: 999px; border: 1px solid var(--color-border-strong); background: var(--color-surface); color: var(--color-text); font-size: 12px; font-weight: 600; cursor: pointer; box-shadow: 0 4px 12px var(--color-shadow-soft)">☾ Dark</button>
+</div>
+<script>
+// Design preview only: flips light/dark.
+document.querySelectorAll('.tl-theme > button[aria-label^="Switch preview"]').forEach((b) => b.addEventListener('click', () => {
+  const root = b.closest('.tl-theme'); const dark = root.dataset.theme !== 'dark';
+  root.dataset.theme = dark ? 'dark' : 'light'; b.textContent = dark ? '☀ Light' : '☾ Dark';
+}));
+</script>
+</body>
+</html>
