@@ -1,0 +1,121 @@
+// Design tokens as CSS variables. Components use var(--…) only: no hex values outside this file.
+// Light and dark palettes come from the design canvas (Page 2).
+
+@mixin light {
+  --color-bg: #f7f6fb;
+  --color-surface: #ffffff;
+  --color-sunken: #f1eef8;
+  --color-active: #e9e5f3;
+  --color-border: #e3e0ec;
+  --color-border-strong: #cfc8de;
+
+  --color-text: #1a1625;
+  --color-text-secondary: #433d52;
+  --color-text-muted: #5e5870;
+
+  --color-accent: #26ff67;
+  --color-on-accent: #062b12;
+  --color-accent-text: #0a7a33;
+  --color-accent-tint: #d4ffe0;
+  --color-accent-tint-text: #0a6b2d;
+  --color-accent-halo: #c9ffd8;
+
+  --color-live: #d9ae00;
+  --color-live-tint: #fff6cc;
+  --color-live-text: #7a5d00;
+
+  --color-transfer: #3f3a7a;
+  --color-transfer-tint: #eeebfa;
+  --color-transfer-border: #c9c2ec;
+  --color-rumour: #6d3fc0;
+
+  --color-star: #f2b705;
+  --color-star-off: #cfc8de;
+
+  --color-backdrop: rgb(26 22 37 / 35%);
+}
+
+@mixin dark {
+  --color-bg: #120e1a;
+  --color-surface: #1a1524;
+  --color-sunken: #151120;
+  --color-active: #231c31;
+  --color-border: #2c2440;
+  --color-border-strong: #433860;
+
+  --color-text: #ece8f4;
+  --color-text-secondary: #cec6de;
+  --color-text-muted: #a79cc0;
+
+  --color-accent: #26ff67;
+  --color-on-accent: #062b12;
+  --color-accent-text: #26ff67;
+  --color-accent-tint: #123a22;
+  --color-accent-tint-text: #bfffd2;
+  --color-accent-halo: #1e5c34;
+
+  --color-live: #ffe14d;
+  --color-live-tint: #29260c;
+  --color-live-text: #ffea80;
+
+  --color-transfer: #c9d2ff;
+  --color-transfer-tint: #1f2440;
+  --color-transfer-border: #3e4778;
+  --color-rumour: #c9a7ff;
+
+  --color-star: #ffd23f;
+  --color-star-off: #433860;
+
+  --color-backdrop: rgb(0 0 0 / 55%);
+}
+
+:root {
+  @include light;
+  color-scheme: light;
+
+  // Spacing: 4-pt scale
+  --space-xs: 0.25rem; // 4px
+  --space-sm: 0.5rem; // 8px
+  --space-md: 1rem; // 16px
+  --space-lg: 1.5rem; // 24px
+  --space-xl: 2rem; // 32px
+
+  // Type
+  --font-sans: Inter, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, 'SFMono-Regular', monospace;
+  --text-2xs: 0.625rem; // 10px
+  --text-xs: 0.6875rem; // 11px
+  --text-sm: 0.75rem; // 12px
+  --text-md: 0.875rem; // 14px
+  --text-base: 0.9375rem; // 15px
+  --text-lg: 1.125rem; // 18px
+  --text-xl: 1.25rem; // 20px
+  --text-2xl: 1.625rem; // 26px
+
+  // Dimensions (px)
+  --radius-sm: 4px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --radius-pill: 999px;
+  --header-height: 56px;
+  --rail-width: 200px;
+  --panel-width: 380px;
+}
+
+// Before JS sets data-theme, follow the OS so there's no flash.
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) {
+    @include dark;
+    color-scheme: dark;
+  }
+}
+
+:root[data-theme='light'] {
+  @include light;
+  color-scheme: light;
+}
+
+:root[data-theme='dark'] {
+  @include dark;
+  color-scheme: dark;
+}

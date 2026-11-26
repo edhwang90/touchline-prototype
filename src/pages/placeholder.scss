@@ -1,0 +1,21 @@
+// Shared by pages that aren't built yet. Delete once every page has its own styles.
+.placeholder-page {
+  flex: 1;
+  padding: var(--space-xl);
+}
+
+.placeholder-page-title {
+  font-size: var(--text-2xl);
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+.placeholder-page-text {
+  margin-top: var(--space-sm);
+  color: var(--color-text-muted);
+}
+
+.placeholder-page-link {
+  font-weight: 600;
+  color: var(--color-accent-text);
+}

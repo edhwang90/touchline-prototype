@@ -1,0 +1,5 @@
+dist
+storybook-static
+coverage
+pnpm-lock.yaml
+src/types/database.types.ts

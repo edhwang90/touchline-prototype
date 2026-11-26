@@ -1,0 +1,1 @@
+export { RumoursPage } from './RumoursPage';

@@ -1,0 +1,57 @@
+import { screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { describe, expect, it, vi } from 'vitest';
+import { renderWithProviders } from '@/test/renderWithProviders';
+import { storyFixtures } from '../../mocks/fixtures';
+import type { FeedState } from '../../types/feed.types';
+import { FeedList } from './FeedList';
+
+const feed = (overrides: Partial<FeedState> = {}): FeedState => ({
+  stories: storyFixtures.slice(0, 10),
+  total: storyFixtures.length,
+  status: 'ready',
+  hasMore: true,
+  isLoadingMore: false,
+  loadMore: vi.fn(),
+  retry: vi.fn(),
+  ...overrides,
+});
+
+describe('FeedList', () => {
+  it('lists the stories with a count', () => {
+    renderWithProviders(<FeedList feed={feed()} />);
+    expect(screen.getAllByRole('listitem')).toHaveLength(10);
+    expect(screen.getByText('Showing 10 of 21')).toBeInTheDocument();
+  });
+
+  it('asks for more stories', async () => {
+    const state = feed();
+    renderWithProviders(<FeedList feed={state} />);
+    await userEvent.click(screen.getByRole('button', { name: 'Load more' }));
+    expect(state.loadMore).toHaveBeenCalledOnce();
+  });
+
+  it('says when everything is loaded', () => {
+    renderWithProviders(<FeedList feed={feed({ stories: storyFixtures, hasMore: false })} />);
+    expect(screen.queryByRole('button', { name: 'Load more' })).not.toBeInTheDocument();
+    expect(screen.getByText('You’re all caught up.')).toBeInTheDocument();
+  });
+
+  it('shows a loading message', () => {
+    renderWithProviders(<FeedList feed={feed({ status: 'loading', stories: [] })} />);
+    expect(screen.getByRole('status')).toHaveTextContent('Loading stories…');
+  });
+
+  it('offers a retry on error', async () => {
+    const state = feed({ status: 'error', stories: [] });
+    renderWithProviders(<FeedList feed={state} />);
+    expect(screen.getByRole('alert')).toHaveTextContent('Couldn’t load stories.');
+    await userEvent.click(screen.getByRole('button', { name: 'Try again' }));
+    expect(state.retry).toHaveBeenCalledOnce();
+  });
+
+  it('shows an empty message', () => {
+    renderWithProviders(<FeedList feed={feed({ stories: [], total: 0, hasMore: false })} />);
+    expect(screen.getByText(/Nothing here yet/)).toBeInTheDocument();
+  });
+});

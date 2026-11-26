@@ -1,0 +1,13 @@
+// Storybook-only helpers.
+.sb-show-main {
+  background: var(--color-bg);
+}
+
+.storybook-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border: 1px solid var(--color-border);
+  border-radius: 10px;
+  background: var(--color-surface);
+}

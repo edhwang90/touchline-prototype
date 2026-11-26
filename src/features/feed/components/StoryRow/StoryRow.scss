@@ -1,0 +1,104 @@
+@use '@/assets/styles/mixins' as *;
+
+.story-row {
+  display: flex;
+  gap: 0.875rem;
+  padding: 0.75rem var(--space-md);
+
+  & + & {
+    border-top: 1px solid var(--color-border);
+  }
+}
+
+.story-row-time {
+  @include mono;
+  flex: 0 0 84px;
+  display: flex;
+  flex-direction: column;
+  font-size: var(--text-sm);
+  line-height: 1.4;
+  color: var(--color-text-muted);
+}
+
+.story-row-clock {
+  color: var(--color-text);
+}
+
+.story-row-body {
+  display: flex;
+  flex-direction: column;
+  gap: 0.375rem;
+  min-width: 0;
+}
+
+.story-row-head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+}
+
+.story-row-tag {
+  flex: none;
+  padding: 0.125rem 0.4375rem;
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-sm);
+  font-size: var(--text-2xs);
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--color-text-secondary);
+}
+
+.story-row-tag-transfer {
+  border-color: var(--color-transfer-border);
+  background: var(--color-transfer-tint);
+  color: var(--color-transfer);
+}
+
+.story-row-tag-rumour {
+  border-style: dashed;
+  border-color: var(--color-rumour);
+  color: var(--color-rumour);
+}
+
+.story-row-headline {
+  font-size: var(--text-base);
+}
+
+.story-row-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.375rem;
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
+}
+
+.story-row-club {
+  font-weight: 500;
+  color: var(--color-text);
+}
+
+.story-row-stars {
+  margin-left: 0.125rem;
+  letter-spacing: 1px;
+}
+
+.story-row-stars-on {
+  color: var(--color-star);
+}
+
+.story-row-stars-off {
+  color: var(--color-star-off);
+}
+
+.story-row-rating {
+  @include mono;
+  font-size: var(--text-xs);
+}
+
+.story-row-track {
+  margin-left: var(--space-xs);
+  font-weight: 600;
+  color: var(--color-rumour);
+}

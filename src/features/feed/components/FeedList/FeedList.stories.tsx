@@ -1,0 +1,45 @@
+import type { Meta, StoryObj } from '@storybook/react-vite';
+import { fn } from 'storybook/test';
+import { storyFixtures } from '../../mocks/fixtures';
+import { FeedList } from './FeedList';
+
+const meta = {
+  title: 'Feed/FeedList',
+  component: FeedList,
+  args: {
+    feed: {
+      stories: storyFixtures.slice(0, 10),
+      total: storyFixtures.length,
+      status: 'ready',
+      hasMore: true,
+      isLoadingMore: false,
+      loadMore: fn(),
+      retry: fn(),
+    },
+  },
+} satisfies Meta<typeof FeedList>;
+
+export default meta;
+type Story = StoryObj<typeof meta>;
+
+export const Default: Story = {};
+
+export const AllLoaded: Story = {
+  args: { feed: { ...meta.args.feed, stories: storyFixtures, hasMore: false } },
+};
+
+export const LoadingMore: Story = {
+  args: { feed: { ...meta.args.feed, isLoadingMore: true } },
+};
+
+export const Loading: Story = {
+  args: { feed: { ...meta.args.feed, status: 'loading', stories: [] } },
+};
+
+export const Empty: Story = {
+  args: { feed: { ...meta.args.feed, stories: [], total: 0, hasMore: false } },
+};
+
+export const ErrorState: Story = {
+  args: { feed: { ...meta.args.feed, status: 'error', stories: [] } },
+};
