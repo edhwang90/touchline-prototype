@@ -34,6 +34,25 @@ describe('StoryRow', () => {
     expect(screen.getByRole('link', { name: 'Track rumour →' })).toHaveAttribute('href', '/rumours');
   });
 
+  it('opens the story in a new tab from its headline', () => {
+    const story = renderRow('news');
+    const link = screen.getByRole('link', { name: story.headline });
+    expect(link).toHaveAttribute('href', 'https://www.google.com');
+    expect(link).toHaveAttribute('target', '_blank');
+    expect(link).toHaveAttribute('rel', 'noopener noreferrer');
+  });
+
+  it('shows a plain headline when the story has no link', () => {
+    const story = { ...fixtureOfType('news'), url: null };
+    renderWithProviders(
+      <ol>
+        <StoryRow story={story} />
+      </ol>,
+    );
+    expect(screen.getByText(story.headline)).toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: story.headline })).not.toBeInTheDocument();
+  });
+
   it('has no tracker link for news', () => {
     renderRow('news');
     expect(screen.queryByRole('link', { name: 'Track rumour →' })).not.toBeInTheDocument();

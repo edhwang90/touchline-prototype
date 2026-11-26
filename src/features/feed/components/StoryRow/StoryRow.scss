@@ -1,6 +1,7 @@
 @use '@/assets/styles/mixins' as *;
 
 .story-row {
+  position: relative;
   display: flex;
   gap: 0.875rem;
   padding: 0.75rem var(--space-md);
@@ -65,6 +66,13 @@
   font-size: var(--text-base);
 }
 
+// Stretches the headline link over the whole row, so a click anywhere opens the story.
+.story-row-link::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+}
+
 .story-row-meta {
   display: flex;
   flex-wrap: wrap;
@@ -101,6 +109,7 @@
 }
 
 .story-row-track {
+  position: relative; // sits above the stretched headline link so it stays clickable
   margin-left: var(--space-xs);
   font-weight: 600;
   color: var(--color-rumour);

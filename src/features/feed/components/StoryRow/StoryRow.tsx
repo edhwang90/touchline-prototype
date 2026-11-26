@@ -35,7 +35,12 @@ export const StoryRow = ({ story }: StoryRowProps) => {
             {TYPE_LABEL[story.type]}
           </span>
           {story.url ? (
-            <a className="story-row-headline" href={story.url}>
+            <a
+              className="story-row-headline story-row-link"
+              href={story.url}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
               {story.headline}
             </a>
           ) : (
