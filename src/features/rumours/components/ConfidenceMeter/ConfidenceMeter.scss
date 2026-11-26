@@ -1,0 +1,33 @@
+.confidence-meter {
+  display: inline-flex;
+  gap: 2px;
+}
+
+.confidence-meter-lg {
+  display: flex;
+  gap: 3px;
+}
+
+.confidence-meter-segment {
+  border-radius: 2px;
+  background: var(--color-border);
+
+  .confidence-meter-sm & {
+    width: 14px;
+    height: 6px;
+  }
+
+  .confidence-meter-lg & {
+    flex: 1 1 0;
+    min-width: 0;
+    height: 10px;
+  }
+}
+
+.confidence-meter-segment-full {
+  background: var(--color-accent);
+}
+
+.confidence-meter-segment-half {
+  background: var(--color-accent-mid);
+}

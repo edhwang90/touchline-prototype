@@ -43,11 +43,11 @@ export interface KickoffDate {
   relative: string;
 }
 
-/** Splits a kick-off for the date tile, with how many calendar days away it is. */
-export const formatKickoff = (iso: string, now: Date, timeZone?: string): KickoffDate => {
-  const date = new Date(iso);
-  const part = (options: Intl.DateTimeFormatOptions) =>
-    new Intl.DateTimeFormat('en-GB', { ...options, timeZone }).format(date);
+/**
+ * Calendar days from `now` to `iso`: 0 for today, 1 for tomorrow, -1 for yesterday.
+ * Counts midnights crossed in the time zone, not 24-hour periods.
+ */
+export const calendarDaysFrom = (iso: string, now: Date, timeZone?: string): number => {
   // en-CA formats as YYYY-MM-DD, which Date.parse reads as UTC midnight.
   const calendarDay = (d: Date) =>
     Date.parse(
@@ -58,7 +58,37 @@ export const formatKickoff = (iso: string, now: Date, timeZone?: string): Kickof
         timeZone,
       }).format(d),
     );
-  const days = Math.round((calendarDay(date) - calendarDay(now)) / 86_400_000);
+  return Math.round((calendarDay(new Date(iso)) - calendarDay(now)) / 86_400_000);
+};
+
+/** Day and short month, e.g. "12 Nov". */
+export const formatDayMonth = (iso: string, timeZone?: string): string =>
+  new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', timeZone }).format(
+    new Date(iso),
+  );
+
+/** Calendar days ago: "today", "yesterday", then "16 days ago". */
+export const formatDaysAgo = (iso: string, now: Date, timeZone?: string): string =>
+  new Intl.RelativeTimeFormat('en-GB', { numeric: 'auto' }).format(
+    calendarDaysFrom(iso, now, timeZone),
+    'day',
+  );
+
+/** When something last happened: "14:05 today", "Thu 15:50" within a week, then "12 Nov". */
+export const formatLastSeen = (iso: string, now: Date, timeZone?: string): string => {
+  const days = -calendarDaysFrom(iso, now, timeZone);
+  const { day, time } = formatStoryDate(iso, timeZone);
+  if (days <= 0) return `${time} today`;
+  if (days < 7) return `${day.split(' ')[0]} ${time}`;
+  return formatDayMonth(iso, timeZone);
+};
+
+/** Splits a kick-off for the date tile, with how many calendar days away it is. */
+export const formatKickoff = (iso: string, now: Date, timeZone?: string): KickoffDate => {
+  const date = new Date(iso);
+  const part = (options: Intl.DateTimeFormatOptions) =>
+    new Intl.DateTimeFormat('en-GB', { ...options, timeZone }).format(date);
+  const days = calendarDaysFrom(iso, now, timeZone);
 
   return {
     weekday: part({ weekday: 'short' }),

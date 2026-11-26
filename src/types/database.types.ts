@@ -135,6 +135,80 @@ export type Database = {
         };
         Relationships: [];
       };
+      rumour_threads: {
+        Row: {
+          id: string;
+          club: string;
+          direction: Database['public']['Enums']['transfer_direction'];
+          transfer_window: Database['public']['Enums']['transfer_window'];
+          title: string;
+          summary: string;
+          created_at: string;
+        };
+        Insert: {
+          id?: string;
+          club: string;
+          direction: Database['public']['Enums']['transfer_direction'];
+          transfer_window: Database['public']['Enums']['transfer_window'];
+          title: string;
+          summary: string;
+          created_at?: string;
+        };
+        Update: {
+          id?: string;
+          club?: string;
+          direction?: Database['public']['Enums']['transfer_direction'];
+          transfer_window?: Database['public']['Enums']['transfer_window'];
+          title?: string;
+          summary?: string;
+          created_at?: string;
+        };
+        Relationships: [];
+      };
+      rumour_reports: {
+        Row: {
+          id: string;
+          thread_id: string;
+          published_at: string;
+          source_name: string;
+          source_rating: number;
+          stance: Database['public']['Enums']['report_stance'];
+          stage: Database['public']['Enums']['deal_stage'] | null;
+          claim: string;
+          created_at: string;
+        };
+        Insert: {
+          id?: string;
+          thread_id: string;
+          published_at: string;
+          source_name: string;
+          source_rating: number;
+          stance: Database['public']['Enums']['report_stance'];
+          stage?: Database['public']['Enums']['deal_stage'] | null;
+          claim: string;
+          created_at?: string;
+        };
+        Update: {
+          id?: string;
+          thread_id?: string;
+          published_at?: string;
+          source_name?: string;
+          source_rating?: number;
+          stance?: Database['public']['Enums']['report_stance'];
+          stage?: Database['public']['Enums']['deal_stage'] | null;
+          claim?: string;
+          created_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'rumour_reports_thread_id_fkey';
+            columns: ['thread_id'];
+            isOneToOne: false;
+            referencedRelation: 'rumour_threads';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
     };
     Views: { [_ in never]: never };
     Functions: { [_ in never]: never };
@@ -143,6 +217,17 @@ export type Database = {
       follow_kind: 'club' | 'league';
       crest_tone: 'neutral' | 'red' | 'indigo';
       match_status: 'scheduled' | 'live' | 'half_time' | 'finished';
+      transfer_direction: 'inbound' | 'outbound';
+      transfer_window: 'january' | 'summer';
+      deal_stage: 'rumour' | 'interest' | 'talks' | 'fee_agreed' | 'signed';
+      report_stance:
+        | 'first_report'
+        | 'supports'
+        | 'new_detail'
+        | 'disputes'
+        | 'denies'
+        | 'confirms'
+        | 'fee_agreed';
     };
     CompositeTypes: { [_ in never]: never };
   };

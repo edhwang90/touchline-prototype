@@ -1,13 +1,18 @@
-import '../placeholder.scss';
+import { FollowModal } from '@/components/shared';
+import { useFollowModal } from '@/features/following';
+import { ThreadDetail, ThreadList, useRumourTracker } from '@/features/rumours';
+import './RumoursPage.scss';
 
-/** Rumour tracker: threads by club on the left, the selected thread on the right. Not built yet. */
+/** Rumour tracker: threads by club on the left, the selected thread on the right. */
 export const RumoursPage = () => {
+  const tracker = useRumourTracker();
+  const followModal = useFollowModal();
+
   return (
-    <main className="placeholder-page">
-      <h1 className="placeholder-page-title">Rumour tracker</h1>
-      <p className="placeholder-page-text">
-        Not built yet. See the rumour tracker on Page 2 of the design canvas.
-      </p>
-    </main>
+    <div className="rumours-page">
+      <ThreadList tracker={tracker} onFollowClick={followModal.open} />
+      <ThreadDetail summary={tracker.selected} now={tracker.now} />
+      <FollowModal {...followModal} />
+    </div>
   );
 };
