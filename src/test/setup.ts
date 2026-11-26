@@ -6,6 +6,15 @@ afterEach(() => {
   cleanup();
 });
 
+// jsdom has <dialog> but not showModal/close. Toggle `open` and fire "close" like a browser does.
+HTMLDialogElement.prototype.showModal ??= function (this: HTMLDialogElement) {
+  this.open = true;
+};
+HTMLDialogElement.prototype.close ??= function (this: HTMLDialogElement) {
+  this.open = false;
+  this.dispatchEvent(new Event('close'));
+};
+
 // jsdom has no matchMedia. Report "no match" for every query (light theme, no reduced motion).
 Object.defineProperty(window, 'matchMedia', {
   writable: true,

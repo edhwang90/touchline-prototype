@@ -1,0 +1,73 @@
+.club-crest {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.club-crest-club {
+  border-radius: 50%;
+}
+
+.club-crest-league {
+  border-radius: 6px;
+}
+
+.club-crest-neutral {
+  background: var(--color-neutral-tint);
+  color: var(--color-text-secondary);
+}
+
+.club-crest-red {
+  background: var(--color-red-tint);
+  color: var(--color-red-text);
+}
+
+.club-crest-indigo {
+  background: var(--color-indigo-tint);
+  color: var(--color-transfer);
+}
+
+.club-crest-accent {
+  background: var(--color-accent-tint);
+  color: var(--color-accent-tint-text);
+}
+
+.club-crest-strong {
+  background: var(--color-neutral-tint-strong);
+  color: var(--color-text);
+}
+
+.club-crest-xs {
+  width: 18px;
+  height: 18px;
+  font-size: 0.5rem;
+
+  &.club-crest-league {
+    border-radius: 4px;
+  }
+}
+
+.club-crest-sm {
+  width: 20px;
+  height: 20px;
+  font-size: 0.5rem;
+
+  &.club-crest-league {
+    border-radius: 5px;
+  }
+}
+
+.club-crest-md {
+  width: 22px;
+  height: 22px;
+  font-size: var(--text-2xs);
+}
+
+.club-crest-lg {
+  width: 26px;
+  height: 26px;
+  font-size: 0.5rem;
+}

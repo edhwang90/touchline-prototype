@@ -29,7 +29,12 @@ export function FeedList({ feed }: FeedListProps) {
   }
 
   if (feed.stories.length === 0) {
-    return <p className="feed-list-message">Nothing here yet. New stories show up as they’re published.</p>;
+    return (
+      <p className="feed-list-message">
+        Nothing from {feed.scope ?? 'what you follow'} yet. New stories will show up here as they
+        are published.
+      </p>
+    );
   }
 
   return (
@@ -41,8 +46,8 @@ export function FeedList({ feed }: FeedListProps) {
       </ol>
       <div className="feed-list-footer">
         {feed.hasMore && (
-          <Button onClick={feed.loadMore} disabled={feed.isLoadingMore}>
-            {feed.isLoadingMore ? 'Loading…' : 'Load more'}
+          <Button className="feed-list-more" onClick={feed.loadMore} disabled={feed.isLoadingMore}>
+            {feed.isLoadingMore ? 'Loading…' : `Load ${feed.nextCount} more`}
           </Button>
         )}
         <span>

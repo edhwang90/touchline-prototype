@@ -28,3 +28,50 @@ export function formatStoryDate(iso: string, timeZone?: string): StoryDate {
   }).format(date);
   return { day, time };
 }
+
+/** A kick-off split for the Next up date tile. */
+export interface KickoffDate {
+  /** e.g. "Tue". */
+  weekday: string;
+  /** Day of the month, e.g. "1". */
+  day: string;
+  /** e.g. "Dec". */
+  month: string;
+  /** 24-hour time, e.g. "21:00". */
+  time: string;
+  /** Calendar days from `now`, e.g. "in 3 days", "tomorrow" or "today". */
+  relative: string;
+}
+
+/** Splits a kick-off for the date tile, with how many calendar days away it is. */
+export function formatKickoff(iso: string, now: Date, timeZone?: string): KickoffDate {
+  const date = new Date(iso);
+  const part = (options: Intl.DateTimeFormatOptions) =>
+    new Intl.DateTimeFormat('en-GB', { ...options, timeZone }).format(date);
+  // en-CA formats as YYYY-MM-DD, which Date.parse reads as UTC midnight.
+  const calendarDay = (d: Date) =>
+    Date.parse(
+      new Intl.DateTimeFormat('en-CA', {
+        year: 'numeric',
+        month: '2-digit',
+        day: '2-digit',
+        timeZone,
+      }).format(d),
+    );
+  const days = Math.round((calendarDay(date) - calendarDay(now)) / 86_400_000);
+
+  return {
+    weekday: part({ weekday: 'short' }),
+    day: part({ day: 'numeric' }),
+    month: part({ month: 'short' }),
+    time: formatStoryDate(iso, timeZone).time,
+    relative: new Intl.RelativeTimeFormat('en-GB', { numeric: 'auto' }).format(days, 'day'),
+  };
+}
+
+/** How long ago something happened: "just now" under a minute, then "5 minutes ago". */
+export function formatAgo(iso: string, now: Date): string {
+  const minutes = Math.floor((now.getTime() - new Date(iso).getTime()) / 60_000);
+  if (minutes < 1) return 'just now';
+  return new Intl.RelativeTimeFormat('en-GB', { numeric: 'auto' }).format(-minutes, 'minute');
+}

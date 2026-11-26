@@ -1,0 +1,80 @@
+import type { z } from 'zod';
+import type { Crest } from '@/features/following';
+import type { matchSchema } from '../schemas/match.schema';
+
+/** A match: scheduled, live, at half time, or finished. */
+export type Match = z.infer<typeof matchSchema>;
+
+/** One team in a match. */
+export type MatchSide = Match['home'];
+
+/** A team as the live panel draws it. */
+export interface PanelSide extends MatchSide {
+  /** The user follows this club: its name is bold. */
+  followed: boolean;
+  crest: Crest;
+}
+
+/** A match as the live panel draws it. */
+export interface PanelMatch extends Omit<Match, 'home' | 'away'> {
+  home: PanelSide;
+  away: PanelSide;
+  /** "67′" while live, "HT" at half time. */
+  clock: string;
+  /** A followed club plays in it. */
+  involvesFollowed: boolean;
+}
+
+/** Live matches in one competition. */
+export interface MatchGroup {
+  competition: string;
+  crest: Crest;
+  /** The user follows this league. */
+  followed: boolean;
+  /** Catalog id to follow this league, or null when it can't be followed from here. */
+  followId: string | null;
+  matches: PanelMatch[];
+}
+
+/** A finished match with the result for the followed club. */
+export interface ResultMatch extends PanelMatch {
+  /** W, D or L for the followed club, or null when it isn't clear whose result it is. */
+  outcome: 'W' | 'D' | 'L' | null;
+}
+
+/** A score change pushed by Realtime. */
+export interface ScoreChange {
+  matchId: string;
+  /** Scores just before the change. */
+  before: { home: number; away: number };
+  /** When the app received it (ISO). */
+  receivedAt: string;
+}
+
+/** The latest score change, as the live panel shows it. */
+export interface PanelUpdate {
+  match: PanelMatch;
+  /** The side that scored, or null when a goal was taken off. */
+  scorer: 'home' | 'away' | null;
+  /** e.g. "Liverpool take the lead". */
+  summary: string;
+  /** Shown as the GOAL alert: a goal in a match you follow or pinned. Otherwise only announced. */
+  alert: boolean;
+  receivedAt: string;
+}
+
+/** Everything the live panel lists. */
+export interface LivePanelData {
+  /** Pinned live matches, shown as cards on the Following tab. */
+  pinned: PanelMatch[];
+  /** Unpinned live matches you follow, by competition. */
+  followingGroups: MatchGroup[];
+  followingCount: number;
+  /** Every live match, by competition, followed leagues first. */
+  allGroups: MatchGroup[];
+  allCount: number;
+  nextUp: PanelMatch[];
+  results: ResultMatch[];
+  /** The latest score change, until dismissed. */
+  update: PanelUpdate | null;
+}

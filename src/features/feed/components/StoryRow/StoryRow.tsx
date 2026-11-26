@@ -1,5 +1,7 @@
 import { Link } from 'react-router';
+import { ClubCrest } from '@/components/shared/ClubCrest';
 import { PATHS } from '@/config/paths';
+import { useCrest } from '@/features/following';
 import { formatStoryDate } from '@/utils';
 import type { Story, StoryType } from '../../types/feed.types';
 import './StoryRow.scss';
@@ -19,6 +21,7 @@ export interface StoryRowProps {
 export function StoryRow({ story }: StoryRowProps) {
   const { day, time } = formatStoryDate(story.publishedAt);
   const rating = story.source.rating;
+  const crest = useCrest(story.club);
 
   return (
     <li className="story-row">
@@ -28,7 +31,9 @@ export function StoryRow({ story }: StoryRowProps) {
       </time>
       <div className="story-row-body">
         <div className="story-row-head">
-          <span className={`story-row-tag story-row-tag-${story.type}`}>{TYPE_LABEL[story.type]}</span>
+          <span className={`story-row-tag story-row-tag-${story.type}`}>
+            {TYPE_LABEL[story.type]}
+          </span>
           {story.url ? (
             <a className="story-row-headline" href={story.url}>
               {story.headline}
@@ -38,7 +43,10 @@ export function StoryRow({ story }: StoryRowProps) {
           )}
         </div>
         <p className="story-row-meta">
-          <span className="story-row-club">{story.club}</span>
+          <span className="story-row-club">
+            {crest && <ClubCrest {...crest} size="xs" />}
+            {story.club}
+          </span>
           <span aria-hidden="true">·</span>
           <span>{story.competition}</span>
           <span aria-hidden="true">·</span>

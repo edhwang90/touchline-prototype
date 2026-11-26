@@ -10,8 +10,10 @@ const meta = {
     feed: {
       stories: storyFixtures.slice(0, 10),
       total: storyFixtures.length,
+      scope: null,
       status: 'ready',
       hasMore: true,
+      nextCount: 8,
       isLoadingMore: false,
       loadMore: fn(),
       retry: fn(),
@@ -38,6 +40,10 @@ export const Loading: Story = {
 
 export const Empty: Story = {
   args: { feed: { ...meta.args.feed, stories: [], total: 0, hasMore: false } },
+};
+
+export const EmptyForClub: Story = {
+  args: { feed: { ...meta.args.feed, scope: 'Liverpool', stories: [], total: 0, hasMore: false } },
 };
 
 export const ErrorState: Story = {

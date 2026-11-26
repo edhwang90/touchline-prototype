@@ -3,6 +3,10 @@
   background: var(--color-bg);
 }
 
+.storybook-narrow {
+  max-width: 380px;
+}
+
 .storybook-list {
   margin: 0;
   padding: 0;

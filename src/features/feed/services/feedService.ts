@@ -7,8 +7,13 @@ import type { FeedFilter, FeedPage, Story } from '../types/feed.types';
 
 type StoryRow = Database['public']['Tables']['stories']['Row'];
 
-/** Stories per page in the feed. */
+/** Stories in the first page of the feed. */
 export const FEED_PAGE_SIZE = 10;
+
+/** Stories each Load more adds. */
+export const FEED_MORE_SIZE = 8;
+
+const pageSize = (offset: number) => (offset === 0 ? FEED_PAGE_SIZE : FEED_MORE_SIZE);
 
 const mockRows = storyRows as StoryRow[];
 
@@ -31,24 +36,33 @@ function toPage(rows: StoryRow[], total: number, offset: number): FeedPage {
   return { stories: rows.map(toStory), total, nextOffset: next < total ? next : null };
 }
 
-function getMockPage(filter: FeedFilter, offset: number): FeedPage {
+function getMockPage(filter: FeedFilter, scope: string | null, offset: number): FeedPage {
   const matching = mockRows
     .filter((row) => filter === 'all' || row.type === filter)
+    .filter((row) => !scope || row.club === scope || row.competition === scope)
     .sort((a, b) => b.published_at.localeCompare(a.published_at));
-  return toPage(matching.slice(offset, offset + FEED_PAGE_SIZE), matching.length, offset);
+  return toPage(matching.slice(offset, offset + pageSize(offset)), matching.length, offset);
 }
 
 /** Reads feed stories from Supabase, or from mocks when `VITE_USE_MOCKS=true`. */
 export const feedService = {
-  /** Returns one page of stories for a filter, newest first. */
-  async getStories(filter: FeedFilter, offset: number): Promise<FeedPage> {
-    if (env.useMocks) return getMockPage(filter, offset);
+  /**
+   * Returns one page of stories, newest first.
+   * `scope` is a club or league name from the Following rail: stories about it or played in it.
+   */
+  async getStories(filter: FeedFilter, scope: string | null, offset: number): Promise<FeedPage> {
+    if (env.useMocks) return getMockPage(filter, scope, offset);
 
-    const base = supabase.from('stories').select('*', { count: 'exact' });
-    const filtered = filter === 'all' ? base : base.eq('type', filter);
-    const { data, error, count } = await filtered
+    let query = supabase.from('stories').select('*', { count: 'exact' });
+    if (filter !== 'all') query = query.eq('type', filter);
+    if (scope) {
+      // PostgREST or-filters need values with spaces or commas double-quoted.
+      const quoted = `"${scope.replaceAll('"', '\\"')}"`;
+      query = query.or(`club.eq.${quoted},competition.eq.${quoted}`);
+    }
+    const { data, error, count } = await query
       .order('published_at', { ascending: false })
-      .range(offset, offset + FEED_PAGE_SIZE - 1);
+      .range(offset, offset + pageSize(offset) - 1);
     if (error) throw error;
     return toPage(data, count ?? data.length, offset);
   },

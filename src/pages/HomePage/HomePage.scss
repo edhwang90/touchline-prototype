@@ -1,19 +1,11 @@
-@use '@/assets/styles/mixins' as *;
-
 .home-page {
   display: flex;
   flex: 1;
   min-width: 0;
 }
 
-.home-page-rail {
-  flex: 0 0 var(--rail-width);
-  padding: 1.25rem 0.75rem;
-  border-right: 1px solid var(--color-border);
-}
-
 .home-page-feed {
-  flex: 1 1 440px;
+  flex: 999 1 440px;
   min-width: 0;
   padding: 1.25rem var(--space-lg);
 }
@@ -27,25 +19,7 @@
   margin-bottom: 0.75rem;
 }
 
-.home-page-live {
-  flex: 0 1 var(--panel-width);
-  padding: 1.25rem;
-  border-left: 1px solid var(--color-border);
-  background: var(--color-sunken);
-}
-
-.home-page-label {
-  @include section-label;
-  margin: 0 0.75rem 0.625rem;
-}
-
 .home-page-title {
   font-size: var(--text-lg);
   font-weight: 600;
-}
-
-.home-page-todo {
-  margin-top: var(--space-sm);
-  font-size: var(--text-sm);
-  color: var(--color-text-muted);
 }

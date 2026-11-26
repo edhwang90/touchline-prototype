@@ -1,0 +1,278 @@
+import { Pin } from 'lucide-react';
+import { useId } from 'react';
+import { flushSync } from 'react-dom';
+import { ClubCrest } from '@/components/shared/ClubCrest';
+import { Button, Tabs } from '@/components/ui';
+import type { LiveTab } from '@/store';
+import { formatKickoff, formatStoryDate } from '@/utils';
+import type { LivePanelState } from '../../hooks/useLivePanel';
+import type { MatchGroup, PanelMatch } from '../../types/liveScores.types';
+import { GoalAlert } from '../GoalAlert';
+import { LiveMatchCard } from '../LiveMatchCard';
+import { LiveMatchRow } from '../LiveMatchRow';
+import './LivePanel.scss';
+
+/** Props for LivePanel. */
+export interface LivePanelProps {
+  /** Usually the result of `useLivePanel()`. */
+  panel: LivePanelState;
+}
+
+function GroupHeading({ group, suffix }: { group: MatchGroup; suffix: string }) {
+  return (
+    <h3 className="live-panel-group-title">
+      <ClubCrest {...group.crest} size="sm" />
+      {group.competition}
+      <span className="live-panel-group-count">· {suffix}</span>
+    </h3>
+  );
+}
+
+function FollowingTab({ panel }: LivePanelProps) {
+  const { pinned, followingGroups, followingCount, update } = panel.data;
+  const togglePin = (match: PanelMatch) => () => panel.togglePin(match);
+  const scorerIn = (match: PanelMatch) =>
+    update?.alert && update.match.id === match.id ? update.scorer : null;
+
+  if (followingCount === 0) {
+    return <p className="live-panel-hint">Nothing you follow is playing right now.</p>;
+  }
+
+  return (
+    <>
+      <p className="live-panel-hint">
+        Pinned matches stay on top. Everything else is grouped by league.
+      </p>
+      {pinned.length > 0 && (
+        <section className="live-panel-section" aria-labelledby="live-panel-pinned">
+          <h3 id="live-panel-pinned" className="live-panel-pinned-title">
+            <Pin size={12} aria-hidden="true" fill="currentColor" />
+            Pinned · {pinned.length}
+          </h3>
+          <div className="live-panel-cards">
+            {pinned.map((match) => (
+              <LiveMatchCard
+                key={match.id}
+                match={match}
+                onTogglePin={togglePin(match)}
+                scorer={scorerIn(match)}
+              />
+            ))}
+          </div>
+        </section>
+      )}
+      <div className="live-panel-groups">
+        {followingGroups.map((group) => (
+          <section key={group.competition} aria-label={group.competition}>
+            <GroupHeading
+              group={group}
+              suffix={`${group.matches.length} ${pinned.length > 0 ? 'more ' : ''}live`}
+            />
+            <ul className="live-panel-box">
+              {group.matches.map((match) => (
+                <LiveMatchRow key={match.id} match={match} onTogglePin={togglePin(match)} />
+              ))}
+            </ul>
+          </section>
+        ))}
+      </div>
+    </>
+  );
+}
+
+function AllTab({ panel }: LivePanelProps) {
+  return (
+    <>
+      <p className="live-panel-hint">
+        Every live match today. What you follow comes first and is marked ★.
+      </p>
+      <div className="live-panel-groups">
+        {panel.data.allGroups.map((group) => (
+          <section key={group.competition} aria-label={group.competition}>
+            <div className="live-panel-group-head">
+              <GroupHeading group={group} suffix={String(group.matches.length)} />
+              {group.followed && <span className="live-panel-following">Following</span>}
+              {group.followId && (
+                <button
+                  type="button"
+                  className="live-panel-follow"
+                  aria-label={`Follow ${group.competition}`}
+                  onClick={() => group.followId && panel.followLeague(group.followId)}
+                >
+                  + Follow
+                </button>
+              )}
+            </div>
+            <ul className="live-panel-box">
+              {group.matches.map((match) => (
+                <li key={match.id} className="live-panel-all-row">
+                  <span className="live-panel-clock">{match.clock}</span>
+                  <span className="live-panel-all-teams">
+                    {[match.home, match.away].map((side) => (
+                      <span key={side.name} className="live-panel-all-side">
+                        <span className={side.followed ? 'live-panel-followed' : undefined}>
+                          {side.name}
+                        </span>
+                        <span className="live-panel-all-score">{side.score ?? 0}</span>
+                      </span>
+                    ))}
+                  </span>
+                  {match.involvesFollowed ? (
+                    <span className="live-panel-star" role="img" aria-label="A club you follow">
+                      ★
+                    </span>
+                  ) : (
+                    <span className="live-panel-star" />
+                  )}
+                </li>
+              ))}
+            </ul>
+          </section>
+        ))}
+      </div>
+    </>
+  );
+}
+
+function NextUp({ matches, now }: { matches: PanelMatch[]; now: Date }) {
+  return (
+    <section className="live-panel-section" aria-labelledby="live-panel-next">
+      <h3 id="live-panel-next" className="live-panel-label">
+        Next up
+      </h3>
+      <ul className="live-panel-next">
+        {matches.map((match) => {
+          const k = formatKickoff(match.kickoffAt, now);
+          return (
+            <li key={match.id} className="live-panel-next-item">
+              <span className="live-panel-tile" aria-hidden="true">
+                <span className="live-panel-tile-weekday">{k.weekday}</span>
+                <span className="live-panel-tile-day">{k.day}</span>
+                <span className="live-panel-tile-month">{k.month}</span>
+              </span>
+              <span className="live-panel-next-body">
+                <span className="live-panel-next-teams">
+                  <span className={match.home.followed ? 'live-panel-followed' : undefined}>
+                    {match.home.name}
+                  </span>{' '}
+                  v{' '}
+                  <span className={match.away.followed ? 'live-panel-followed' : undefined}>
+                    {match.away.name}
+                  </span>
+                </span>
+                <span className="live-panel-muted">
+                  {match.competition} · {match.round} · {match.venue}
+                </span>
+              </span>
+              <span className="live-panel-next-when" aria-hidden="true">
+                <span className="live-panel-next-time">{k.time}</span>
+                <span className="live-panel-next-relative">{k.relative}</span>
+              </span>
+              <span className="visually-hidden">
+                {k.weekday} {k.day} {k.month}, kick-off {k.time}, {k.relative}
+              </span>
+            </li>
+          );
+        })}
+      </ul>
+    </section>
+  );
+}
+
+function Results({ panel }: LivePanelProps) {
+  return (
+    <section aria-labelledby="live-panel-results">
+      <h3 id="live-panel-results" className="live-panel-label">
+        Results
+      </h3>
+      <ul className="live-panel-results">
+        {panel.data.results.map((match) => (
+          <li key={match.id} className="live-panel-result">
+            <span>
+              {match.home.name} v {match.away.name}
+            </span>
+            <span className="live-panel-result-score">
+              {match.home.score ?? 0}–{match.away.score ?? 0}
+              {match.outcome && (
+                <abbr
+                  className={`live-panel-outcome live-panel-outcome-${match.outcome.toLowerCase()}`}
+                  title={{ W: 'Win', D: 'Draw', L: 'Loss' }[match.outcome]}
+                >
+                  {match.outcome}
+                </abbr>
+              )}
+            </span>
+            <span className="live-panel-muted">
+              {match.competition} · {formatStoryDate(match.kickoffAt).day}
+            </span>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
+/**
+ * The live panel on Home: the GOAL alert, pinned matches, matches by league, Next up and Results.
+ * Score changes are announced through a polite live region.
+ */
+export function LivePanel({ panel }: LivePanelProps) {
+  const headingId = useId();
+  const { data } = panel;
+  const { update } = data;
+
+  return (
+    <aside className="live-panel" aria-labelledby={headingId}>
+      <div className="live-panel-head">
+        <h2 id={headingId} className="live-panel-title">
+          Live now
+        </h2>
+        <span className="live-panel-date">{formatStoryDate(panel.today).day}</span>
+      </div>
+      <div role="status" aria-live="polite" aria-atomic="true">
+        {update?.alert && (
+          <GoalAlert
+            update={update}
+            now={new Date(panel.today)}
+            // The match is only on the Following tab; render it before the browser jumps to it.
+            onView={() => flushSync(() => panel.setTab('following'))}
+            onDismiss={panel.dismissUpdate}
+          />
+        )}
+        {update && !update.alert && (
+          <span className="visually-hidden">
+            {update.match.home.name} {update.match.home.score ?? 0}–{update.match.away.score ?? 0}{' '}
+            {update.match.away.name}. {update.summary}.
+          </span>
+        )}
+      </div>
+
+      {panel.status === 'loading' && <p className="live-panel-hint">Loading matches…</p>}
+
+      {panel.status === 'error' && (
+        <div className="live-panel-error" role="alert">
+          <p>Couldn’t load matches.</p>
+          <Button onClick={panel.retry}>Try again</Button>
+        </div>
+      )}
+
+      {panel.status === 'ready' && (
+        <>
+          <Tabs<LiveTab>
+            label="Which matches"
+            value={panel.tab}
+            onChange={panel.setTab}
+            tabs={[
+              { value: 'following', label: 'Following', count: data.followingCount },
+              { value: 'all', label: 'All matches', count: data.allCount },
+            ]}
+          >
+            {panel.tab === 'following' ? <FollowingTab panel={panel} /> : <AllTab panel={panel} />}
+          </Tabs>
+          {data.nextUp.length > 0 && <NextUp matches={data.nextUp} now={new Date(panel.today)} />}
+          {data.results.length > 0 && <Results panel={panel} />}
+        </>
+      )}
+    </aside>
+  );
+}

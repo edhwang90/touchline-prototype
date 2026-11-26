@@ -1,12 +1,43 @@
 import { describe, expect, it } from 'vitest';
-import { formatStoryDate } from './dateFormatter';
+import { formatAgo, formatKickoff, formatStoryDate } from './dateFormatter';
 
 describe('formatStoryDate', () => {
   it('splits a timestamp into a short day and a 24-hour time', () => {
-    expect(formatStoryDate('2026-11-28T17:21:00Z', 'UTC')).toEqual({ day: 'Sat 28 Nov', time: '17:21' });
+    expect(formatStoryDate('2026-11-28T17:21:00Z', 'UTC')).toEqual({
+      day: 'Sat 28 Nov',
+      time: '17:21',
+    });
   });
 
   it('pads single-digit hours', () => {
     expect(formatStoryDate('2026-11-24T09:05:00Z', 'UTC').time).toBe('09:05');
+  });
+});
+
+describe('formatKickoff', () => {
+  const now = new Date('2026-11-28T17:30:00Z');
+
+  it('splits a kick-off for the date tile', () => {
+    expect(formatKickoff('2026-12-01T21:00:00Z', now, 'UTC')).toEqual({
+      weekday: 'Tue',
+      day: '1',
+      month: 'Dec',
+      time: '21:00',
+      relative: 'in 3 days',
+    });
+  });
+
+  it('counts calendar days, not 24-hour spans', () => {
+    expect(formatKickoff('2026-11-29T09:00:00Z', now, 'UTC').relative).toBe('tomorrow');
+    expect(formatKickoff('2026-11-28T20:00:00Z', now, 'UTC').relative).toBe('today');
+  });
+});
+
+describe('formatAgo', () => {
+  const now = new Date('2026-11-28T17:30:00Z');
+
+  it('says just now for the first minute, then counts minutes', () => {
+    expect(formatAgo('2026-11-28T17:29:30Z', now)).toBe('just now');
+    expect(formatAgo('2026-11-28T17:25:00Z', now)).toBe('5 minutes ago');
   });
 });

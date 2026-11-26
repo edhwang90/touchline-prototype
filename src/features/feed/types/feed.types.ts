@@ -23,8 +23,12 @@ export interface FeedPage {
 export interface FeedState {
   stories: Story[];
   total: number;
+  /** The club or league picked in the Following rail, or null for Everything. */
+  scope: string | null;
   status: 'loading' | 'error' | 'ready';
   hasMore: boolean;
+  /** How many stories the next Load more adds. */
+  nextCount: number;
   isLoadingMore: boolean;
   loadMore: () => void;
   retry: () => void;

@@ -1,0 +1,39 @@
+@use '@/assets/styles/mixins' as *;
+
+.live-match-row {
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+  padding: var(--space-sm) 0.625rem var(--space-sm) 0.75rem;
+
+  & + & {
+    border-top: 1px solid var(--color-border);
+  }
+}
+
+.live-match-row-clock {
+  @include live-clock;
+  flex: 0 0 44px;
+  padding: 0 0.3125rem;
+  font-size: var(--text-xs);
+}
+
+.live-match-row-body {
+  flex: 1;
+  min-width: 0;
+}
+
+.live-match-row-score {
+  @include mono;
+  font-size: 0.8125rem;
+
+  strong {
+    font-weight: 700;
+  }
+}
+
+.live-match-row-ko {
+  display: block;
+  font-size: var(--text-xs);
+  color: var(--color-text-muted);
+}
