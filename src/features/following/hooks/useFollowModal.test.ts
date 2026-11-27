@@ -29,6 +29,13 @@ describe('useFollowModal', () => {
     expect(result.current.suggestions.map((s) => s.name)).toEqual(['Bundesliga']);
   });
 
+  it('lists a name match before clubs that only match through their league', async () => {
+    const { result } = renderHook(useFollowModal, { wrapper: createQueryWrapper() });
+    await waitFor(() => expect(result.current.suggestions.length).toBeGreaterThan(0));
+    act(() => result.current.setQuery('serie a'));
+    expect(result.current.suggestions.map((s) => s.name)).toEqual(['Serie A', 'Napoli']);
+  });
+
   it('opens and closes, clearing the search', () => {
     const { result } = renderHook(useFollowModal, { wrapper: createQueryWrapper() });
     act(() => result.current.open());

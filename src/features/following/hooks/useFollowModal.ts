@@ -35,6 +35,7 @@ export const useFollowModal = () => {
   const followMutation = useFollow();
 
   const needle = query.trim().toLowerCase();
+  const nameMatches = (s: FollowSuggestion) => s.name.toLowerCase().includes(needle);
   const suggestions: FollowSuggestion[] = targets
     .filter((t) => t.followedAt === null)
     .map((t) => ({
@@ -43,6 +44,8 @@ export const useFollowModal = () => {
       kindLabel: `${t.kind === 'club' ? 'Club' : 'League'} · ${t.detail}`,
     }))
     .filter((s) => !needle || `${s.name} ${s.kindLabel}`.toLowerCase().includes(needle))
+    // Name matches first, so searching a league's name finds the league before its clubs.
+    .toSorted((a, b) => Number(nameMatches(b)) - Number(nameMatches(a)))
     .slice(0, MAX_SUGGESTIONS);
 
   return {
