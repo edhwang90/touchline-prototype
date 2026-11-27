@@ -59,9 +59,7 @@ export const useScoresProvider = () => {
     result: status,
     isSaving: save.isPending,
     edit: () => {
-      if (!query.data) return;
-      const { provider, refreshSeconds } = query.data;
-      openDraft({ provider, key: '', refreshSeconds });
+      if (query.data) openDraft({ provider: query.data.provider, key: '' });
     },
     changeDraft: (changes: Partial<ProviderDraft>) => {
       if (draft) openDraft({ ...draft, ...changes });

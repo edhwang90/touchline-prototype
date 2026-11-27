@@ -174,7 +174,7 @@ describe('SettingsPage', () => {
     renderPage();
     const card = await screen.findByRole('region', { name: 'Scores provider' });
     expect(await within(card).findByText(/3f9a/)).toBeInTheDocument();
-    expect(card).toHaveTextContent('Live refresh every 15 s');
+    expect(card).toHaveTextContent('Live refresh every 15 min');
 
     await userEvent.click(within(card).getByRole('button', { name: 'Change provider' }));
     await userEvent.selectOptions(
@@ -182,10 +182,6 @@ describe('SettingsPage', () => {
       'API-Football',
     );
     await userEvent.type(within(card).getByLabelText('API key'), 'abcd1234');
-    await userEvent.selectOptions(
-      within(card).getByRole('combobox', { name: 'Live refresh' }),
-      'Every 30 s',
-    );
     await userEvent.click(within(card).getByRole('button', { name: 'Test connection' }));
     expect(await within(card).findByRole('status')).toHaveTextContent(
       'Connection works with API-Football',
@@ -199,17 +195,16 @@ describe('SettingsPage', () => {
     await userEvent.click(within(card).getByRole('button', { name: 'Save' }));
     await waitFor(() => expect(card).toHaveTextContent('Provider API-Football'));
     expect(card).toHaveTextContent('API key ending in ••••••••••••1234');
-    expect(card).toHaveTextContent('Live refresh every 30 s');
     expect(card).not.toHaveTextContent('3f9a');
 
     await userEvent.click(within(card).getByRole('button', { name: 'Change provider' }));
     expect(within(card).getByLabelText('API key')).toHaveValue('');
     await userEvent.selectOptions(
-      within(card).getByRole('combobox', { name: 'Live refresh' }),
-      'Every 60 s',
+      within(card).getByRole('combobox', { name: 'Provider' }),
+      'Sportmonks',
     );
     await userEvent.click(within(card).getByRole('button', { name: 'Cancel' }));
-    expect(card).toHaveTextContent('Live refresh every 30 s');
+    expect(card).toHaveTextContent('Provider API-Football');
   });
 
   it('switches the theme, and the header agrees', async () => {

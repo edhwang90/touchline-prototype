@@ -301,19 +301,16 @@ export type Database = {
           id: boolean;
           scores_provider: Database['public']['Enums']['scores_provider'] | null;
           scores_key_last4: string | null;
-          scores_refresh_seconds: number;
         };
         Insert: {
           id?: boolean;
           scores_provider?: Database['public']['Enums']['scores_provider'] | null;
           scores_key_last4?: string | null;
-          scores_refresh_seconds?: number;
         };
         Update: {
           id?: boolean;
           scores_provider?: Database['public']['Enums']['scores_provider'] | null;
           scores_key_last4?: string | null;
-          scores_refresh_seconds?: number;
         };
         Relationships: [];
       };

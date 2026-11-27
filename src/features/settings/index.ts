@@ -57,7 +57,7 @@ export { scoresKeys, useScoresProvider } from './hooks/useScoresProvider';
 export type { ProviderStatus, ScoresProviderState } from './hooks/useScoresProvider';
 export { CREATOR_PLATFORMS, PLATFORM } from './schemas/creator.schema';
 export { SOURCE_KINDS } from './schemas/newsSource.schema';
-export { PROVIDER_LABEL, REFRESH_SECONDS, SCORES_PROVIDERS } from './schemas/scoresSettings.schema';
+export { PROVIDER_LABEL, SCORES_PROVIDERS } from './schemas/scoresSettings.schema';
 export type {
   CoverTag,
   Creator,
@@ -66,7 +66,6 @@ export type {
   NewsSource,
   NewsSourcePatch,
   ProviderDraft,
-  RefreshSeconds,
   ScoresProvider,
   ScoresSettings,
 } from './types/settings.types';

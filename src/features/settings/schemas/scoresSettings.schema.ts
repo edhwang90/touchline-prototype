@@ -16,14 +16,10 @@ export const PROVIDER_LABEL: Record<(typeof SCORES_PROVIDERS)[number], string> =
   thesportsdb: 'TheSportsDB',
 };
 
-/** Live refresh intervals the user can pick, in seconds. */
-export const REFRESH_SECONDS = [10, 15, 30, 60] as const;
-
 /** The scores provider setup (camelCase). The key itself never reaches the client. */
 export const scoresSettingsSchema = z.object({
   /** Null until the user sets one up. */
   provider: z.enum(SCORES_PROVIDERS).nullable(),
   /** The key's last characters, for the masked display. Null when no key is stored. */
   keyLast4: z.string().min(1).max(4).nullable(),
-  refreshSeconds: z.literal(REFRESH_SECONDS),
 });

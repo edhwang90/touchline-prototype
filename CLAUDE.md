@@ -127,7 +127,7 @@ Do not add a dependency without asking first, and explain why it's needed.
 ## Data and Security
 
 * **News and rumours**: the `ingest-feeds` Edge Function runs on a schedule. It reads the user's sources and creators (RSS/Atom, podcast feeds, YouTube channel RSS) and writes `stories` and `rumour_reports`. Reports about the same move are grouped into `rumour_threads`.
-* **Scores**: the `poll-scores` Edge Function calls the scores provider (football-data.org, API-Football, Sportmonks or TheSportsDB) at the refresh interval chosen in Settings, then writes `matches`. The app receives live changes through Realtime.
+* **Scores**: the `poll-scores` Edge Function calls the scores provider chosen in Settings (football-data.org, API-Football, Sportmonks or TheSportsDB) every 15 minutes while a followed match is live, then writes `matches`. The app receives live changes through Realtime.
 * **Secrets**: provider API keys are stored as Supabase secrets. They are only read inside Edge Functions.
   * Never put a secret in a `VITE_` variable. Those are shipped to the browser.
   * Never return a key to the client. Settings shows a masked key only.
@@ -209,15 +209,20 @@ Page/Component → query hook (useQuery/useMutation) → service → supabase | 
 * **Storybook**: every component gets a colocated `*.stories.tsx` covering its default, loading, empty, and error states, plus key variants. Show both light and dark themes.
 * When you add a component, add its test and its story in the same change.
 
+## Decisions
+
+* Sign-in: magic link for the single user. Public sign-ups are turned off in the Supabase project, and sign-in calls pass `shouldCreateUser: false`.
+* Hosting: the frontend is hosted on Google Firebase Hosting. Supabase hosts the backend.
+* Scores provider: API-Football, on the free plan (100 requests a day). `poll-scores` refreshes live scores every 15 minutes, and only while a followed match is live.
+* `ingest-feeds` runs every 15 minutes.
+* Settings banner copy: "Changes save to your Touchline server as you make them." (the "Nothing is sent anywhere else" promise was dropped).
+* Rumour threads: `ingest-feeds` asks Claude (Anthropic API) to extract player, from club, to club and transfer window from each rumour item. Reports with the same player, destination and window join one thread; anything else opens a new thread. The Anthropic API key is a Supabase secret, and article text is sent to Anthropic.
+
 ## Open Decisions
 
 Ask before deciding any of these.
 
-* Sign-in method for the single user (email + password or magic link). Either way, public sign-ups are turned off in the Supabase project.
-* Which scores provider is the default.
-* How often `ingest-feeds` runs.
-* How reports are matched into the same rumour thread.
-* Settings promises that "Nothing is sent anywhere else", but data is stored on hosted Supabase. Reword the copy, or plan a self-hosted option.
+* None right now.
 
 ## Working Rules for Claude
 

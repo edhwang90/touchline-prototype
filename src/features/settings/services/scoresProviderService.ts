@@ -18,7 +18,6 @@ export const toScoresSettings = (row: AppSettingsRow): ScoresSettings => {
   return scoresSettingsSchema.parse({
     provider: row.scores_provider,
     keyLast4: row.scores_key_last4,
-    refreshSeconds: row.scores_refresh_seconds,
   });
 };
 
@@ -34,7 +33,7 @@ const toError = (error: unknown): Error => {
  * The API key is a Supabase secret: the client only ever sees its last 4 characters.
  */
 export const scoresProviderService = {
-  /** The provider, the masked key ending and the live refresh interval. */
+  /** The provider and the masked key ending. */
   async getSettings(): Promise<ScoresSettings> {
     if (env.useMocks) return toScoresSettings(mockRow);
 
@@ -43,13 +42,12 @@ export const scoresProviderService = {
     return toScoresSettings(data);
   },
 
-  /** Saves the provider and refresh interval, and a new key when one was entered. */
+  /** Saves the provider, and a new key when one was entered. */
   async save({
     provider,
     key,
-    refreshSeconds,
   }: ProviderDraft & { provider: ScoresProvider }): Promise<ScoresSettings> {
-    const values = { scores_provider: provider, scores_refresh_seconds: refreshSeconds };
+    const values = { scores_provider: provider };
     if (env.useMocks) {
       Object.assign(mockRow, values);
       if (key) mockRow.scores_key_last4 = key.slice(-4);

@@ -22,16 +22,12 @@ export type ScoresSettings = z.infer<typeof scoresSettingsSchema>;
 /** A scores provider poll-scores can call. */
 export type ScoresProvider = NonNullable<ScoresSettings['provider']>;
 
-/** A live refresh interval, in seconds. */
-export type RefreshSeconds = ScoresSettings['refreshSeconds'];
-
 /** The scores provider form while it's open. The key lives only here until it's saved. */
 export interface ProviderDraft {
   /** Null until the user picks one: there is no default provider. */
   provider: ScoresProvider | null;
   /** Empty keeps the stored key. */
   key: string;
-  refreshSeconds: RefreshSeconds;
 }
 
 /** Find people and shows: the search box and the filters on its results. */

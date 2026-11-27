@@ -19,7 +19,7 @@ const makeScores = (overrides: Partial<ScoresProviderState> = {}): ScoresProvide
   ...overrides,
 });
 
-const editing = { provider: 'football_data', key: '', refreshSeconds: 15 } as const;
+const editing = { provider: 'football_data', key: '' } as const;
 
 const meta = {
   title: 'Settings/ServerSettings',

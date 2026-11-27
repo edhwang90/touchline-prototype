@@ -92,9 +92,8 @@ create table public.app_settings (
   scores_provider public.scores_provider,
   -- The provider key's last characters, for the masked display. The key itself is a Supabase
   -- secret. Only Edge Functions (service role) write this column.
-  scores_key_last4 text check (char_length(scores_key_last4) between 1 and 4),
-  scores_refresh_seconds smallint not null default 15
-    check (scores_refresh_seconds in (10, 15, 30, 60))
+  scores_key_last4 text check (char_length(scores_key_last4) between 1 and 4)
+  -- No refresh interval: live scores refresh every 15 minutes on the poll-scores schedule.
 );
 
 -- The app can't insert, so the one row exists from the start.
@@ -108,6 +107,6 @@ create policy "Signed-in user can read app settings"
 create policy "Signed-in user can change app settings"
   on public.app_settings for update to authenticated using (true) with check (true);
 
--- The app picks the provider and refresh interval. The key ending is never client-writable.
+-- The app picks the provider. The key ending is never client-writable.
 revoke update on public.app_settings from authenticated;
-grant update (scores_provider, scores_refresh_seconds) on public.app_settings to authenticated;
+grant update (scores_provider) on public.app_settings to authenticated;

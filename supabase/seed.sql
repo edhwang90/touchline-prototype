@@ -210,4 +210,4 @@ insert into public.creators (name, initials, platform, handle, focus, about, sta
 
 -- Mirrors src/features/settings/mocks/appSettings.json. Seed data only: the app has no default provider.
 update public.app_settings
-set scores_provider = 'football_data', scores_key_last4 = '3f9a', scores_refresh_seconds = 15;
+set scores_provider = 'football_data', scores_key_last4 = '3f9a';

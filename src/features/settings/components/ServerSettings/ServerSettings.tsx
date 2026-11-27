@@ -1,10 +1,6 @@
 import { Button } from '@/components/ui';
 import type { ScoresProviderState } from '../../hooks/useScoresProvider';
-import {
-  PROVIDER_LABEL,
-  REFRESH_SECONDS,
-  SCORES_PROVIDERS,
-} from '../../schemas/scoresSettings.schema';
+import { PROVIDER_LABEL, SCORES_PROVIDERS } from '../../schemas/scoresSettings.schema';
 import { SettingsSection } from '../SettingsSection';
 import './ServerSettings.scss';
 
@@ -76,23 +72,6 @@ const ScoresProviderCard = ({ scores }: ServerSettingsProps) => {
             onChange={(event) => scores.changeDraft({ key: event.target.value })}
           />
         </label>
-        <label className="server-settings-label">
-          Live refresh
-          <select
-            className="server-settings-input"
-            value={draft.refreshSeconds}
-            onChange={(event) => {
-              const seconds = REFRESH_SECONDS.find((s) => String(s) === event.target.value);
-              if (seconds) scores.changeDraft({ refreshSeconds: seconds });
-            }}
-          >
-            {REFRESH_SECONDS.map((seconds) => (
-              <option key={seconds} value={seconds}>
-                Every {seconds} s
-              </option>
-            ))}
-          </select>
-        </label>
         <p
           role="status"
           className={
@@ -144,7 +123,7 @@ const ScoresProviderCard = ({ scores }: ServerSettingsProps) => {
         </p>
       )}
       <p className="server-settings-text">
-        Live refresh every <strong>{settings.refreshSeconds} s</strong> · fixtures daily
+        Live refresh every <strong>15 min</strong> · fixtures daily
       </p>
       <Button className="server-settings-change" onClick={scores.edit}>
         Change provider
