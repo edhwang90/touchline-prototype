@@ -1,2 +1,2 @@
 export { ProtectedRoute } from './ProtectedRoute';
-export { router } from './router';
+export { router, routes } from './router';

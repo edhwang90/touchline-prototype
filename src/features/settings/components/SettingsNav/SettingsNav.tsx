@@ -1,4 +1,5 @@
-import { useLocation } from 'react-router';
+import { Link, useLocation } from 'react-router';
+import { PATHS } from '@/config/paths';
 import type { UserRole } from '@/features/auth';
 import './SettingsNav.scss';
 
@@ -49,6 +50,9 @@ export const SettingsNav = ({ role }: SettingsNavProps) => {
           ))}
         </ul>
       </nav>
+      <Link to={PATHS.privacy} className="settings-nav-privacy">
+        Privacy
+      </Link>
     </aside>
   );
 };

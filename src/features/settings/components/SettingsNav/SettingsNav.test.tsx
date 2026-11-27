@@ -20,7 +20,10 @@ describe('SettingsNav', () => {
   });
 
   it('gives a guest Account instead of Server & data and Users, and shows neither until the role is known', () => {
-    const hrefs = () => screen.getAllByRole('link').map((link) => link.getAttribute('href'));
+    const hrefs = () =>
+      within(screen.getByRole('navigation', { name: 'Settings' }))
+        .getAllByRole('link')
+        .map((link) => link.getAttribute('href'));
     const { unmount } = renderWithProviders(<SettingsNav role="guest" />, {
       route: '/settings#server',
     });
@@ -32,6 +35,11 @@ describe('SettingsNav', () => {
     unmount();
     renderWithProviders(<SettingsNav role={null} />, { route: '/settings' });
     expect(hrefs()).toEqual(['#following', '#sources', '#people', '#appearance']);
+  });
+
+  it('links to the privacy policy', () => {
+    renderWithProviders(<SettingsNav role="guest" />, { route: '/settings' });
+    expect(screen.getByRole('link', { name: 'Privacy' })).toHaveAttribute('href', '/privacy');
   });
 
   it('marks the section in the URL', () => {

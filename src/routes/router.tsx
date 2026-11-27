@@ -1,12 +1,23 @@
-import { createBrowserRouter } from 'react-router';
+import { createBrowserRouter, type RouteObject } from 'react-router';
 import { PATHS } from '@/config/paths';
 import { MainLayout } from '@/layout/MainLayout';
-import { HomePage, NotFoundPage, RumoursPage, SettingsPage, SignInPage } from '@/pages';
+import {
+  HomePage,
+  NotFoundPage,
+  PrivacyPage,
+  RumoursPage,
+  SettingsPage,
+  SignInPage,
+} from '@/pages';
 import { ProtectedRoute } from './ProtectedRoute';
 
-/** Every page in the app. Signed-in pages sit inside ProtectedRoute and MainLayout. */
-export const router = createBrowserRouter([
+/**
+ * Every page in the app. Sign in and Privacy are public. Signed-in pages sit inside ProtectedRoute
+ * and MainLayout.
+ */
+export const routes: RouteObject[] = [
   { path: PATHS.signIn, element: <SignInPage /> },
+  { path: PATHS.privacy, element: <PrivacyPage /> },
   {
     element: <ProtectedRoute />,
     children: [
@@ -21,4 +32,7 @@ export const router = createBrowserRouter([
     ],
   },
   { path: '*', element: <NotFoundPage /> },
-]);
+];
+
+/** The app's router, built from `routes`. */
+export const router = createBrowserRouter(routes);

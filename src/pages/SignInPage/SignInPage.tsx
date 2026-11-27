@@ -1,5 +1,5 @@
 import type { FormEvent } from 'react';
-import { Navigate } from 'react-router';
+import { Link, Navigate } from 'react-router';
 import { Button } from '@/components/ui';
 import { PATHS } from '@/config/paths';
 import { useAuth, useSignIn } from '@/features/auth';
@@ -80,6 +80,11 @@ export const SignInPage = () => {
             </Button>
           </form>
         )}
+        <p className="sign-in-page-privacy">
+          <Link to={PATHS.privacy} className="sign-in-page-link">
+            Privacy
+          </Link>
+        </p>
       </div>
     </main>
   );

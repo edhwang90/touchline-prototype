@@ -4,4 +4,5 @@ export const PATHS = {
   rumours: '/rumours',
   settings: '/settings',
   signIn: '/sign-in',
+  privacy: '/privacy',
 } as const;

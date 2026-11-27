@@ -61,6 +61,11 @@ describe('SignInPage', () => {
     );
   });
 
+  it('links to the privacy policy', () => {
+    renderPage();
+    expect(screen.getByRole('link', { name: 'Privacy' })).toHaveAttribute('href', '/privacy');
+  });
+
   it('sends a signed-in user to Home', () => {
     vi.mocked(authService.subscribe).mockImplementation((listener) => {
       listener({ status: 'signed-in', userId: 'u1' });
