@@ -42,7 +42,8 @@ const listDefaults = (catalog: NewsSourceRow[]) => {
       rating: row.default_rating,
       added_at: addedAt,
     }));
-  myList.write(defaults);
+  // Saved only once there are defaults, so a guest who came before the catalog had any still gets them.
+  if (defaults.length > 0) myList.write(defaults);
   return defaults;
 };
 
