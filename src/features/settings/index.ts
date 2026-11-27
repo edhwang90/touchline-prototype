@@ -1,4 +1,21 @@
 // Settings: following, news sources, journalists & creators, appearance, and the scores provider.
+export { AppearanceSettings } from './components/AppearanceSettings';
+export type { AppearanceSettingsProps } from './components/AppearanceSettings';
+export { CoverTags } from './components/CoverTags';
+export type { CoverTagsProps } from './components/CoverTags';
+export { CreatorSearch } from './components/CreatorSearch';
+export type { CreatorSearchProps } from './components/CreatorSearch';
+export { CreatorsSettings } from './components/CreatorsSettings';
+export type { CreatorsSettingsProps } from './components/CreatorsSettings';
+export { FollowingSettings } from './components/FollowingSettings';
+export type { FollowingSettingsProps } from './components/FollowingSettings';
+export { NewsSourcesSettings } from './components/NewsSourcesSettings';
+export type { NewsSourcesSettingsProps } from './components/NewsSourcesSettings';
+export { ServerSettings } from './components/ServerSettings';
+export type { ServerSettingsProps } from './components/ServerSettings';
+export { SETTINGS_SECTIONS, SettingsNav } from './components/SettingsNav';
+export { SettingsSection } from './components/SettingsSection';
+export type { SettingsSectionProps } from './components/SettingsSection';
 export { buildTimeZones, useAppearance } from './hooks/useAppearance';
 export type { AppearanceState, TimeZoneOption } from './hooks/useAppearance';
 export { useCoverTags } from './hooks/useCoverTags';

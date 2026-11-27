@@ -1,13 +1,50 @@
-import '../placeholder.scss';
+import { FollowModal } from '@/components/shared';
+import { useFollowModal } from '@/features/following';
+import {
+  AppearanceSettings,
+  CreatorsSettings,
+  FollowingSettings,
+  NewsSourcesSettings,
+  ServerSettings,
+  SettingsNav,
+  useAppearance,
+  useCreatorSearch,
+  useCreators,
+  useFollowingSettings,
+  useNewsSources,
+  useScoresProvider,
+} from '@/features/settings';
+import './SettingsPage.scss';
 
-/** Settings: Following, News sources, Journalists & creators, Appearance, Server & data. Not built yet. */
+/** Settings: Following, News sources, Journalists & creators, Appearance, and Server & data. */
 export const SettingsPage = () => {
+  const following = useFollowingSettings();
+  const followModal = useFollowModal();
+  const sources = useNewsSources();
+  const creators = useCreators();
+  const search = useCreatorSearch();
+  const appearance = useAppearance();
+  const scores = useScoresProvider();
+
   return (
-    <main className="placeholder-page">
-      <h1 className="placeholder-page-title">Settings</h1>
-      <p className="placeholder-page-text">
-        Not built yet. See Settings on Page 2 of the design canvas.
-      </p>
-    </main>
+    <div className="settings-page">
+      <SettingsNav />
+      <main className="settings-page-main">
+        <div className="settings-page-content">
+          <p className="settings-page-note">
+            <span className="settings-page-note-icon" aria-hidden="true">
+              i
+            </span>
+            Changes save to your Touchline server as you make them.
+          </p>
+          <FollowingSettings following={following} onAddClick={followModal.open} />
+          <NewsSourcesSettings sources={sources} />
+          <CreatorsSettings creators={creators} search={search} />
+          <AppearanceSettings appearance={appearance} />
+          <ServerSettings scores={scores} />
+        </div>
+      </main>
+      <FollowModal {...followModal} />
+    </div>
   );
 };

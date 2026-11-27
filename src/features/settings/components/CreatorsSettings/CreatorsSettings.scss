@@ -1,0 +1,106 @@
+@use '@/assets/styles/mixins' as *;
+
+.creators-settings-note {
+  @include info-note;
+  margin-bottom: 0.75rem;
+}
+
+.creators-settings-note-icon {
+  @include info-note-icon;
+}
+
+.creators-settings-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  margin-bottom: var(--space-sm);
+}
+
+.creators-settings-title {
+  font-size: var(--text-base);
+  font-weight: 700;
+}
+
+.creators-settings-count {
+  font-weight: 500;
+  color: var(--color-text-muted);
+}
+
+.creators-settings-hint {
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
+}
+
+.creators-settings-cards {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.625rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.creators-settings-card {
+  display: flex;
+  flex: 0 1 calc(50% - 0.3125rem);
+  align-items: flex-start;
+  gap: 0.75rem;
+  min-width: 0;
+  padding: 0.75rem 0.875rem;
+  border: 1px solid var(--color-border);
+  border-radius: 10px;
+  background: var(--color-surface);
+}
+
+.creators-settings-avatar {
+  @include creator-avatar(36px);
+}
+
+.creators-settings-about {
+  flex: 1;
+  min-width: 0;
+}
+
+.creators-settings-name {
+  display: block;
+  font-weight: 600;
+}
+
+.creators-settings-subtitle {
+  display: block;
+  overflow: hidden;
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.creators-settings-tags {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.375rem;
+  margin-top: 0.375rem;
+  font-size: var(--text-xs);
+}
+
+.creators-settings-badge {
+  @include platform-badge;
+}
+
+.creators-settings-via {
+  color: var(--color-text-muted);
+}
+
+.creators-settings-message {
+  font-size: 0.8125rem;
+  color: var(--color-text-muted);
+
+  p {
+    margin-bottom: var(--space-sm);
+  }
+}
+
+.creators-settings-suggested {
+  @include chip-row;
+}

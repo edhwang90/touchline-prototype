@@ -1,0 +1,129 @@
+@use '@/assets/styles/mixins' as *;
+
+.news-sources-settings-list {
+  @include row-list;
+}
+
+.news-sources-settings-row {
+  display: flex;
+  align-items: center;
+  gap: 0.875rem;
+  padding: 0.75rem 0.875rem;
+}
+
+.news-sources-settings-about {
+  flex: 1;
+  min-width: 0;
+}
+
+.news-sources-settings-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-sm);
+}
+
+.news-sources-settings-name {
+  font-weight: 600;
+}
+
+.news-sources-settings-name-off {
+  color: var(--color-text-muted);
+}
+
+.news-sources-settings-kind {
+  padding: 0 0.375rem;
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-sm);
+  font-size: var(--text-xs);
+  color: var(--color-text-muted);
+}
+
+.news-sources-settings-url {
+  @include mono;
+  display: block;
+  margin-top: 2px;
+  overflow: hidden;
+  font-size: var(--text-xs);
+  color: var(--color-text-muted);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.news-sources-settings-activity {
+  flex: 0 0 96px;
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
+  text-align: right;
+}
+
+.news-sources-settings-remove {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-md);
+  background: transparent;
+  color: var(--color-text-muted);
+  cursor: pointer;
+
+  &:hover {
+    border-color: var(--color-red);
+    color: var(--color-red-text);
+  }
+}
+
+.news-sources-settings-message {
+  font-size: 0.8125rem;
+  color: var(--color-text-muted);
+
+  p {
+    margin-bottom: var(--space-sm);
+  }
+}
+
+.news-sources-settings-suggested {
+  @include chip-row;
+}
+
+.news-sources-settings-add {
+  display: flex;
+  gap: var(--space-sm);
+  margin-top: 0.75rem;
+}
+
+.news-sources-settings-submit {
+  padding: 0.5625rem var(--space-md);
+}
+
+.news-sources-settings-field {
+  display: flex;
+  flex: 1;
+  padding: 0.5625rem 0.75rem;
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+
+  &:focus-within {
+    border-color: var(--color-accent);
+  }
+}
+
+.news-sources-settings-input {
+  @include mono;
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  background: transparent;
+  font-size: var(--text-sm);
+  outline: none;
+}
+
+.news-sources-settings-error {
+  margin-top: var(--space-xs);
+  font-size: var(--text-sm);
+  color: var(--color-red-text);
+}

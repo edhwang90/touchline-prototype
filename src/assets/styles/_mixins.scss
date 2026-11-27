@@ -35,3 +35,88 @@
   border-radius: var(--radius-sm);
   text-align: center;
 }
+
+// The bordered "i" note (Settings banner and the X notice). Put the "i" in a child span.
+@mixin info-note {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.625rem;
+  padding: 0.625rem 0.75rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-sunken);
+  font-size: var(--text-sm);
+  line-height: 1.5;
+  color: var(--color-text-secondary);
+}
+
+@mixin info-note-icon {
+  color: var(--color-rumour);
+  font-weight: 700;
+}
+
+// "Suggested:" followed by a wrapping row of chips.
+@mixin chip-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.375rem;
+  margin-top: 0.75rem;
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
+}
+
+// A rounded white box around a list of rows, each after the first with a top rule.
+@mixin row-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border: 1px solid var(--color-border);
+  border-radius: 10px;
+  background: var(--color-surface);
+  overflow: hidden;
+
+  > li + li {
+    border-top: 1px solid var(--color-border);
+  }
+}
+
+// Round for people and channels. Add the `-square` modifier class for podcasts and newsletters.
+@mixin creator-avatar($size) {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: $size;
+  height: $size;
+  border-radius: 50%;
+  background: var(--color-neutral-tint);
+  color: var(--color-text-secondary);
+  font-size: var(--text-sm);
+  font-weight: 700;
+
+  &-square {
+    border-radius: var(--radius-md);
+  }
+}
+
+// The platform name badge. Add a `-youtube` or `-podcast` modifier class for their colours.
+@mixin platform-badge {
+  padding: 1px 7px;
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-sm);
+  color: var(--color-text-secondary);
+  font-size: var(--text-xs);
+  font-weight: 700;
+
+  &-youtube {
+    border-color: var(--color-transfer-border);
+    background: var(--color-transfer-tint);
+    color: var(--color-transfer);
+  }
+
+  &-podcast {
+    border-color: var(--color-rumour-border);
+    color: var(--color-rumour);
+  }
+}

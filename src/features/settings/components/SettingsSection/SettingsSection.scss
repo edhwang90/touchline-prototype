@@ -1,0 +1,15 @@
+.settings-section {
+  // Keeps the heading clear of the top edge when the nav scrolls to it.
+  scroll-margin-top: var(--space-lg);
+}
+
+.settings-section-title {
+  font-size: var(--text-xl);
+  font-weight: 700;
+}
+
+.settings-section-intro {
+  margin: var(--space-xs) 0 var(--space-md);
+  font-size: 0.8125rem;
+  color: var(--color-text-muted);
+}

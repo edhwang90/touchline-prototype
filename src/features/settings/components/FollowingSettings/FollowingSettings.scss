@@ -1,0 +1,77 @@
+@use '@/assets/styles/mixins' as *;
+
+.following-settings-add {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  width: 100%;
+  padding: 0.5625rem 0.75rem;
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  color: var(--color-text-muted);
+  text-align: left;
+  cursor: pointer;
+
+  &:hover {
+    border-color: var(--color-accent);
+  }
+}
+
+.following-settings-columns {
+  display: flex;
+  gap: var(--space-md);
+  margin-top: var(--space-md);
+
+  > * {
+    flex: 1 1 0;
+    min-width: 0;
+  }
+}
+
+.following-settings-column-title {
+  @include section-label;
+  margin-bottom: var(--space-sm);
+}
+
+.following-settings-list {
+  @include row-list;
+
+  &:empty {
+    display: none;
+  }
+}
+
+.following-settings-row {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.625rem 0.75rem;
+}
+
+.following-settings-name {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-width: 0;
+}
+
+.following-settings-detail {
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
+}
+
+.following-settings-message {
+  margin-top: var(--space-md);
+  font-size: 0.8125rem;
+  color: var(--color-text-muted);
+
+  p {
+    margin-bottom: var(--space-sm);
+  }
+}
+
+.following-settings-suggested {
+  @include chip-row;
+  margin-top: 0.875rem;
+}

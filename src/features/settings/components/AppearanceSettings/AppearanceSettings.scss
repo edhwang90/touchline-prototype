@@ -1,0 +1,56 @@
+@use '@/assets/styles/mixins' as *;
+
+.appearance-settings-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-lg);
+}
+
+.appearance-settings-themes {
+  display: inline-flex;
+  gap: var(--space-xs);
+  padding: var(--space-xs);
+  border-radius: 10px;
+  background: var(--color-active);
+  font-size: 0.8125rem;
+}
+
+.appearance-settings-theme {
+  padding: 0.4375rem var(--space-md);
+  border-radius: 7px;
+  color: var(--color-text-secondary);
+  cursor: pointer;
+
+  &:has(:focus-visible) {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 2px;
+  }
+}
+
+.appearance-settings-theme-checked {
+  background: var(--color-surface);
+  box-shadow: 0 0 0 1px var(--color-accent);
+  color: var(--color-text);
+  font-weight: 600;
+}
+
+.appearance-settings-radio {
+  @include visually-hidden;
+}
+
+.appearance-settings-field {
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+  font-size: 0.8125rem;
+  color: var(--color-text-secondary);
+}
+
+.appearance-settings-select {
+  padding: 0.4375rem 0.625rem;
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  color: var(--color-text);
+}

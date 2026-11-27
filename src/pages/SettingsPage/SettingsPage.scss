@@ -1,0 +1,31 @@
+@use '@/assets/styles/mixins' as *;
+
+.settings-page {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+}
+
+// Scrolls on its own: MainLayout fixes the page to the viewport.
+.settings-page-main {
+  flex: 1;
+  min-width: 0;
+  overflow-y: auto;
+  scroll-behavior: smooth;
+}
+
+.settings-page-content {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xl);
+  max-width: 980px;
+  padding: var(--space-lg) 2.5rem 3rem;
+}
+
+.settings-page-note {
+  @include info-note;
+}
+
+.settings-page-note-icon {
+  @include info-note-icon;
+}
