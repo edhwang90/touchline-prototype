@@ -1,5 +1,5 @@
 import { FollowModal } from '@/components/shared';
-import { useClearUsers, useDeleteAccount, useRole, useSignOut } from '@/features/auth';
+import { useAuth, useClearUsers, useDeleteAccount, useRole, useSignOut } from '@/features/auth';
 import { useFollowModal } from '@/features/following';
 import {
   AccountSettings,
@@ -24,6 +24,7 @@ import './SettingsPage.scss';
  * Users for the admin, then Account for everyone (Delete my account is guest-only).
  */
 export const SettingsPage = () => {
+  const isGuest = useAuth().status === 'guest';
   const role = useRole();
   const following = useFollowingSettings();
   const followModal = useFollowModal();
@@ -45,7 +46,9 @@ export const SettingsPage = () => {
             <span className="settings-page-note-icon" aria-hidden="true">
               i
             </span>
-            Changes save to your Touchline server as you make them.
+            {isGuest
+              ? 'Changes save in this browser as you make them.'
+              : 'Changes save to your Touchline server as you make them.'}
           </p>
           <FollowingSettings following={following} onAddClick={followModal.open} />
           <NewsSourcesSettings sources={sources} />
@@ -57,7 +60,12 @@ export const SettingsPage = () => {
               <UsersSettings users={users} />
             </>
           )}
-          <AccountSettings signOut={signOut} account={account} canDelete={role === 'guest'} />
+          <AccountSettings
+            signOut={signOut}
+            account={account}
+            canDelete={role === 'guest'}
+            savedIn={isGuest ? 'browser' : 'account'}
+          />
         </div>
       </main>
       <FollowModal {...followModal} />

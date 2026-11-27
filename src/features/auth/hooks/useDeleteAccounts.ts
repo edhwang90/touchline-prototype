@@ -90,8 +90,9 @@ export const useClearUsers = () => {
 export type ClearUsersState = ReturnType<typeof useClearUsers>;
 
 /**
- * A guest's "Delete my account" behind a typed DELETE. Once deleted, the session ends and the
- * app goes back to sign-in with nothing of theirs left in the cache.
+ * A guest's "Delete my data" (what this browser holds) or "Delete my account", behind a typed
+ * DELETE. Once deleted, the session ends and the app goes back to sign-in with nothing of theirs
+ * left in the cache.
  */
 export const useDeleteAccount = (): TypedConfirmState => {
   const queryClient = useQueryClient();

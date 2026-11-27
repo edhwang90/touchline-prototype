@@ -26,14 +26,23 @@ const makeSignOut = (overrides: Partial<SignOutState> = {}): SignOutState => ({
 const meta = {
   title: 'Settings/AccountSettings',
   component: AccountSettings,
-  args: { signOut: makeSignOut(), account: makeAccount(), canDelete: true },
+  args: { signOut: makeSignOut(), account: makeAccount(), canDelete: true, savedIn: 'account' },
 } satisfies Meta<typeof AccountSettings>;
 
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-/** A guest: Sign out and Delete my account. */
+/** A guest with an account: Sign out and Delete my account. */
 export const Default: Story = {};
+
+/** A guest with no account, whose data is in this browser: Sign out and Delete my data. */
+export const Browser: Story = { args: { savedIn: 'browser' } };
+
+export const BrowserConfirming: Story = {
+  args: { savedIn: 'browser', account: makeAccount({ isOpen: true }) },
+};
+
+export const BrowserDark: Story = { args: { savedIn: 'browser' }, globals: { theme: 'dark' } };
 
 /** The admin can't delete their account here. */
 export const Admin: Story = { args: { canDelete: false } };

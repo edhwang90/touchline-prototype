@@ -2,6 +2,7 @@ import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { AppHeader } from '@/components/shared';
+import { guestSession } from '@/features/auth';
 // Deep imports so a test can sign in as a guest (the mock user is the admin) and stand in for
 // signing out.
 import { authService } from '@/features/auth/services/authService';
@@ -26,8 +27,29 @@ describe('SettingsPage', () => {
     vi.restoreAllMocks();
   });
 
+  it('tells a guest their changes save in this browser, and Delete my data erases them', async () => {
+    guestSession.start();
+    renderPage();
+    expect(
+      await screen.findByText('Changes save in this browser as you make them.'),
+    ).toBeInTheDocument();
+    await userEvent.click(await screen.findByRole('button', { name: 'Delete my data' }));
+    const dialog = screen.getByRole('dialog', { name: 'Delete my data' });
+    await userEvent.type(
+      within(dialog).getByRole('textbox', { name: 'Type DELETE to confirm' }),
+      'DELETE',
+    );
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Delete my data' }));
+
+    await waitFor(() => expect(guestSession.isActive()).toBe(false));
+    expect(localStorage.getItem('touchline.guest.sources')).toBeNull();
+  });
+
   it('shows the admin Server & data, Users, Add feed and "Have a link?", and Sign out but not Delete my account', async () => {
     renderPage();
+    expect(
+      screen.getByText('Changes save to your Touchline server as you make them.'),
+    ).toBeInTheDocument();
     expect(await screen.findByRole('heading', { name: 'Server & data' })).toBeInTheDocument();
     expect(screen.getByRole('heading', { name: 'Users' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Sign out' })).toBeInTheDocument();
