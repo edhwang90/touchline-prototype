@@ -6,14 +6,16 @@ import { useAuth, useSignIn } from '@/features/auth';
 import './SignInPage.scss';
 
 /**
- * Sign in, or sign up with a new email: pass the Turnstile check, email a magic link, then
- * "Check your email".
+ * Continue as guest, with nothing to sign up for. "Admin sign in" switches to the admin's form:
+ * pass the Turnstile check, email a magic link, then "Check your email".
  */
 export const SignInPage = () => {
   const { status: authStatus } = useAuth();
   const signIn = useSignIn();
 
-  if (authStatus === 'signed-in') return <Navigate to={PATHS.home} replace />;
+  if (authStatus === 'signed-in' || authStatus === 'guest') {
+    return <Navigate to={PATHS.home} replace />;
+  }
 
   const onSubmit = (event: FormEvent) => {
     event.preventDefault();
@@ -28,7 +30,31 @@ export const SignInPage = () => {
           Touchline
         </p>
 
-        {signIn.status === 'sent' ? (
+        {signIn.view === 'guest' ? (
+          <section aria-labelledby="sign-in-heading">
+            <h1 id="sign-in-heading" className="sign-in-page-title">
+              Welcome to Touchline
+            </h1>
+            <p className="sign-in-page-text">
+              No account needed. What you follow, pin and rate is saved in this browser.
+            </p>
+            {signIn.guestError && (
+              <p className="sign-in-page-error" role="alert">
+                Couldn’t continue: {signIn.guestError}
+              </p>
+            )}
+            <Button
+              variant="primary"
+              className="sign-in-page-submit"
+              onClick={signIn.continueAsGuest}
+            >
+              Continue as guest
+            </Button>
+            <button type="button" className="sign-in-page-switch" onClick={signIn.showAdmin}>
+              Admin sign in
+            </button>
+          </section>
+        ) : signIn.status === 'sent' ? (
           <section aria-labelledby="sign-in-heading" role="status">
             <h1 id="sign-in-heading" className="sign-in-page-title">
               Check your email
@@ -44,7 +70,7 @@ export const SignInPage = () => {
         ) : (
           <form aria-labelledby="sign-in-heading" onSubmit={onSubmit}>
             <h1 id="sign-in-heading" className="sign-in-page-title">
-              Sign in or create an account
+              Admin sign in
             </h1>
             <p className="sign-in-page-text">We’ll email you a link.</p>
             <label className="sign-in-page-label" htmlFor="sign-in-email">
@@ -78,6 +104,9 @@ export const SignInPage = () => {
             >
               {signIn.status === 'sending' ? 'Sending…' : 'Email me a link'}
             </Button>
+            <button type="button" className="sign-in-page-switch" onClick={signIn.showGuest}>
+              Continue as guest instead
+            </button>
           </form>
         )}
         <p className="sign-in-page-privacy">

@@ -21,6 +21,14 @@ vi.mock('@/config/env', () => ({
 const signInWithOtp = vi.hoisted(() => vi.fn());
 vi.mock('@/lib/supabase', () => ({ supabase: { auth: { signInWithOtp } } }));
 
+/** Opens Sign in and switches to the admin's form, where the check lives. */
+const renderAdminForm = async () => {
+  renderWithProviders(<SignInPage />, { route: '/sign-in' });
+  // Continue as guest needs no check, so the widget waits for the admin's form.
+  expect(window.turnstile?.render).not.toHaveBeenCalled();
+  await userEvent.click(screen.getByRole('button', { name: 'Admin sign in' }));
+};
+
 describe('SignInPage with Turnstile', () => {
   let options: TurnstileOptions | undefined;
 
@@ -47,7 +55,7 @@ describe('SignInPage with Turnstile', () => {
 
   it('waits for the check, then signs in with its token and asks for a new one', async () => {
     signInWithOtp.mockResolvedValue({ data: { user: null, session: null }, error: null });
-    renderWithProviders(<SignInPage />, { route: '/sign-in' });
+    await renderAdminForm();
     await userEvent.type(screen.getByLabelText('Email'), 'admin@example.com');
     const submit = screen.getByRole('button', { name: 'Email me a link' });
     expect(submit).toBeDisabled();
@@ -72,7 +80,7 @@ describe('SignInPage with Turnstile', () => {
   });
 
   it('turns sending off again when the token expires', async () => {
-    renderWithProviders(<SignInPage />, { route: '/sign-in' });
+    await renderAdminForm();
     await userEvent.type(screen.getByLabelText('Email'), 'me@example.com');
     act(() => options?.callback('turnstile-token'));
     const submit = screen.getByRole('button', { name: 'Email me a link' });
@@ -86,7 +94,7 @@ describe('SignInPage with Turnstile', () => {
       data: { user: null, session: null },
       error: { code: 'otp_disabled', message: 'Signups not allowed for otp' },
     });
-    renderWithProviders(<SignInPage />, { route: '/sign-in' });
+    await renderAdminForm();
     await userEvent.type(screen.getByLabelText('Email'), 'stranger@example.com');
     act(() => options?.callback('turnstile-token'));
     await userEvent.click(screen.getByRole('button', { name: 'Email me a link' }));

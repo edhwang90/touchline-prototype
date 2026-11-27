@@ -103,3 +103,21 @@
 .sign-in-page-back {
   margin-top: var(--space-lg);
 }
+
+// A button that looks like a link: switches between Continue as guest and Admin sign in.
+.sign-in-page-switch {
+  display: block;
+  margin: var(--space-md) auto 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  cursor: pointer;
+
+  &:hover {
+    color: var(--color-accent-text);
+  }
+}

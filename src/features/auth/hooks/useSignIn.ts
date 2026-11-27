@@ -4,10 +4,12 @@ import { authService } from '../services/authService';
 import { useTurnstile } from './useTurnstile';
 
 /**
- * The sign-in form: the email typed, the Turnstile check, sending the magic link, and where that
- * stands. A new email signs up as a guest.
+ * The sign-in page: Continue as guest, or the admin's magic-link form, with the email typed, the
+ * Turnstile check, sending the link, and where that stands.
  */
 export const useSignIn = () => {
+  const [view, setView] = useState<'guest' | 'admin'>('guest');
+  const [guestError, setGuestError] = useState<string | null>(null);
   const [email, setEmail] = useState('');
   const captcha = useTurnstile();
   const mutation = useMutation({
@@ -24,6 +26,20 @@ export const useSignIn = () => {
         : 'idle';
 
   return {
+    /** "guest" offers Continue as guest. "admin" is the magic-link form. */
+    view,
+    showAdmin: () => setView('admin'),
+    showGuest: () => setView('guest'),
+    /** Starts the guest session. Once it has, the page sends the guest Home. */
+    continueAsGuest: () => {
+      try {
+        authService.continueAsGuest();
+      } catch (error) {
+        setGuestError(error instanceof Error ? error.message : String(error));
+      }
+    },
+    /** Why Continue as guest failed, e.g. the browser blocks storage. */
+    guestError,
     email,
     setEmail,
     status,
