@@ -173,3 +173,41 @@ from thread, (values
   ('2026-11-25T08:30:00Z', 'Aggregator', 1, 'supports', null, 'Forward said to be weighing offers from abroad.'),
   ('2026-11-24T21:00:00Z', 'Transfer blog', 2, 'first_report', null, 'Contract talks yet to begin. An exit next summer is possible.')
 ) as r (published_at, source_name, source_rating, stance, stage, claim);
+
+-- Mirrors src/features/settings/mocks/newsSources.json. Listed sources first, in list order,
+-- then the suggestions (added_at null, with a reason).
+insert into public.news_sources (name, kind, url, covers, enabled, rating, stories_this_month, suggestion_reason, added_at) values
+  ('Official site', 'Club', 'https://liverpool.example/news/rss', '{Liverpool}', true, 5, 23, null, '2026-11-01T10:00:00Z'),
+  ('Official site', 'Club', 'https://realmadrid.example/news/rss', '{Real Madrid}', true, 5, 18, null, '2026-11-01T10:01:00Z'),
+  ('League site', 'League', 'https://premierleague.example/feed.xml', '{Premier League}', true, 5, 15, null, '2026-11-01T10:02:00Z'),
+  ('League site', 'League', 'https://laliga.example/feed.xml', '{La Liga}', true, 5, 11, null, '2026-11-01T10:03:00Z'),
+  ('Beat reporter', 'Newspaper', 'https://localpaper.example/football/rss', '{Liverpool}', true, 4, 58, null, '2026-11-01T10:04:00Z'),
+  ('National paper', 'Newspaper', 'https://nationalpaper.example/sport/rss', '{}', true, 4, 73, null, '2026-11-01T10:05:00Z'),
+  ('Transfer blog', 'Blog', 'https://transferblog.example/rss', '{}', true, 2, 112, null, '2026-11-01T10:06:00Z'),
+  ('Aggregator', 'Aggregator', 'https://aggregator.example/all.rss', '{}', false, 1, 0, null, '2026-11-01T10:07:00Z'),
+  ('Regional paper', 'Newspaper', 'https://regionalpaper.example/sport/rss', '{Liverpool}', true, 3, null, 'Covers Liverpool', null),
+  ('Madrid fan site', 'Blog', 'https://madridfans.example/feed', '{Real Madrid}', true, 3, null, 'Covers Real Madrid', null),
+  ('Stats blog', 'Blog', 'https://statsblog.example/rss', '{Premier League}', true, 3, null, 'Premier League analysis', null),
+  ('Wire service', 'Agency', 'https://wire.example/football.xml', '{}', true, 3, null, 'Fast breaking news', null);
+
+-- Mirrors src/features/settings/mocks/creators.json. Rows with found_via show up in search.
+insert into public.creators (name, initials, platform, handle, focus, about, stat, freshness, found_via, covers, suggested, followed_at) values
+  ('Liverpool beat writer', 'BW', 'bluesky', '@beatwriter.example', 'Liverpool news', null, null, null, null, '{Liverpool}', false, '2026-11-02T09:00:00Z'),
+  ('Tactics analyst', 'TA', 'youtube', 'Tactics Weekly', 'Match analysis', null, null, null, null, '{}', false, '2026-11-02T09:01:00Z'),
+  ('Madrid correspondent', 'MC', 'mastodon', '@madridcorr@mastodon.example', 'Real Madrid news', null, null, null, null, '{Real Madrid}', false, null),
+  ('Weekly football podcast', 'FP', 'podcast', 'The Touchline Pod', 'Premier League', null, null, null, null, '{Premier League}', false, '2026-11-02T09:02:00Z'),
+  ('Scouting newsletter', 'SN', 'newsletter', 'scouting.example', 'Young players', null, null, null, null, '{}', false, null),
+  ('Kop End Weekly', 'KE', 'podcast', null, null, 'Fan podcast: match reaction, transfer talk', '312 episodes', 'New episode 2 days ago', 'Podcast Index', '{Liverpool}', false, '2026-11-20T18:30:00Z'),
+  ('Merseyside Matchday', 'MM', 'youtube', null, null, 'Post-match analysis and press conferences', '210K subscribers', 'Uploads weekly', 'YouTube · cached daily', '{Liverpool}', true, null),
+  ('Bernabéu Bulletin', 'BB', 'podcast', null, null, 'English-language Real Madrid podcast', '96 episodes', 'New episode yesterday', 'Podcast Index', '{Real Madrid}', true, null),
+  ('Reds reporter', 'RR', 'bluesky', null, null, 'Covers Liverpool for a regional paper', '18K followers', 'Posts daily', 'Bluesky search', '{Liverpool}', true, null),
+  ('Madrid Tactics Lab', 'ML', 'youtube', null, null, 'Tactical breakdowns with match footage', '85K subscribers', 'Uploads twice a week', 'YouTube · cached daily', '{Real Madrid}', true, null),
+  ('Premier League Tactics Hour', 'TH', 'podcast', null, null, 'One match, one hour, every week', '180 episodes', 'New episode 4 days ago', 'Apple Podcasts', '{Premier League}', true, null),
+  ('Transfer Ledger', 'TL', 'newsletter', null, null, 'Weekly transfer round-up with sources', 'Weekly', 'Last issue Friday', 'RSS', '{Premier League}', true, null),
+  ('Red Pass', 'RP', 'podcast', null, null, 'Tactics and youth-team deep dives', '148 episodes', 'New episode 5 days ago', 'Apple Podcasts', '{Liverpool}', false, null),
+  ('La Liga correspondent', 'LC', 'mastodon', null, null, 'Spanish football news in English', '6K followers', 'Posts daily', 'Mastodon search', '{La Liga}', false, null),
+  ('La Liga Lowdown', 'LL', 'podcast', null, null, 'Weekly round-up of every match', '210 episodes', 'New episode 3 days ago', 'Podcast Index', '{La Liga}', false, null);
+
+-- Mirrors src/features/settings/mocks/appSettings.json. Seed data only: the app has no default provider.
+update public.app_settings
+set scores_provider = 'football_data', scores_key_last4 = '3f9a', scores_refresh_seconds = 15;

@@ -23,6 +23,21 @@ export const toFollowTarget = (row: FollowTargetRow): FollowTarget => {
   });
 };
 
+const setFollowedAt = async (id: string, followedAt: string | null): Promise<void> => {
+  if (env.useMocks) {
+    const row = mockRows.find((r) => r.id === id);
+    if (!row) throw new Error(`No follow target ${id}`);
+    row.followed_at = followedAt;
+    return;
+  }
+
+  const { error } = await supabase
+    .from('follow_targets')
+    .update({ followed_at: followedAt })
+    .eq('id', id);
+  if (error) throw error;
+};
+
 /** Reads and changes follows in Supabase, or in mocks when `VITE_USE_MOCKS=true`. */
 export const followingService = {
   /** Returns every club and league in the catalog, followed or not. */
@@ -36,18 +51,11 @@ export const followingService = {
 
   /** Follows a club or league. */
   async follow(id: string): Promise<void> {
-    const followedAt = new Date().toISOString();
-    if (env.useMocks) {
-      const row = mockRows.find((r) => r.id === id);
-      if (!row) throw new Error(`No follow target ${id}`);
-      row.followed_at = followedAt;
-      return;
-    }
+    await setFollowedAt(id, new Date().toISOString());
+  },
 
-    const { error } = await supabase
-      .from('follow_targets')
-      .update({ followed_at: followedAt })
-      .eq('id', id);
-    if (error) throw error;
+  /** Unfollows a club or league. */
+  async unfollow(id: string): Promise<void> {
+    await setFollowedAt(id, null);
   },
 };

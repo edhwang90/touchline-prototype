@@ -17,6 +17,15 @@ export const useFollow = () => {
   });
 };
 
+/** Unfollows a club or league by id, then refreshes follows. */
+export const useUnfollow = () => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: followingService.unfollow,
+    onSettled: () => queryClient.invalidateQueries({ queryKey: followingKeys.all }),
+  });
+};
+
 /** The Follow modal: open state, the search text, matching suggestions and the follow action. */
 export const useFollowModal = () => {
   const isOpen = useUiStore((state) => state.followModalOpen);

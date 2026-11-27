@@ -1,0 +1,127 @@
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useState } from 'react';
+import { parseHttpUrl } from '@/utils';
+import { PLATFORM } from '../schemas/creator.schema';
+import { creatorsService } from '../services/creatorsService';
+import type { CoverTag, Creator, CreatorPlatform } from '../types/settings.types';
+import { useCoverTags } from './useCoverTags';
+import { usePager } from './usePager';
+import { usePatchRow } from './usePatchRow';
+
+/** Query keys for journalists and creators. */
+export const creatorsKeys = {
+  all: ['settings', 'creators'] as const,
+};
+
+/** Suggested people and shows shown under "You follow". */
+export const CREATOR_SUGGESTIONS = 4;
+
+/** A followed creator, with everything their card shows. */
+export interface CreatorCard extends Creator {
+  subtitle: string;
+  via: string;
+  tags: CoverTag[];
+}
+
+/**
+ * The line under a creator's name: their handle, plus their focus when no club or league tag
+ * says it already. Creators found by search have no handle, so it's their reach instead.
+ */
+export const creatorSubtitle = (creator: Creator): string => {
+  if (!creator.handle) return creator.stat ?? '';
+  if (creator.covers.length || !creator.focus) return creator.handle;
+  return `${creator.handle} · ${creator.focus}`;
+};
+
+/** How they came to be followed: from search, or the feed Touchline reads. */
+export const creatorVia = (creator: Creator): string =>
+  creator.foundVia ? 'added from search' : PLATFORM[creator.platform].feedVia;
+
+/** Splits creators into those followed, in follow order, and the first few suggestions. */
+export const buildCreators = (creators: Creator[]) => ({
+  followed: creators
+    .filter((c) => c.followedAt !== null)
+    .sort((a, b) => (a.followedAt ?? '').localeCompare(b.followedAt ?? '')),
+  suggestions: creators
+    .filter((c) => c.suggested && c.followedAt === null)
+    .slice(0, CREATOR_SUGGESTIONS),
+});
+
+// Hosts whose platform a pasted link gives away. Any other link is read as a podcast feed.
+const LINK_PLATFORMS: Record<string, CreatorPlatform> = {
+  'youtube.com': 'youtube',
+  'youtu.be': 'youtube',
+  'bsky.app': 'bluesky',
+  'mastodon.social': 'mastodon',
+};
+
+/** Follows or unfollows a creator, on screen straight away. */
+export const useSetCreatorFollowed = () => {
+  const patch = usePatchRow<Creator, Pick<Creator, 'followedAt'>>(
+    creatorsKeys.all,
+    (id, { followedAt }) => creatorsService.setFollowedAt(id, followedAt),
+  );
+  return (id: string, followed: boolean) =>
+    patch.mutate({ id, patch: { followedAt: followed ? new Date().toISOString() : null } });
+};
+
+/** Journalists & creators: who you follow five at a time, suggestions, and "Have a link?". */
+export const useCreators = () => {
+  const query = useQuery({ queryKey: creatorsKeys.all, queryFn: creatorsService.getCreators });
+  const queryClient = useQueryClient();
+  const setFollowed = useSetCreatorFollowed();
+  const addByLink = useMutation({
+    mutationFn: creatorsService.addByLink,
+    onSettled: () => queryClient.invalidateQueries({ queryKey: creatorsKeys.all }),
+  });
+  const coverTags = useCoverTags();
+  const [link, setLink] = useState('');
+  const [linkError, setLinkError] = useState<string | null>(null);
+
+  const { followed, suggestions } = buildCreators(query.data ?? []);
+  const pager = usePager('creators', followed);
+
+  const submitLink = () => {
+    const parsed = parseHttpUrl(link);
+    if (!parsed) {
+      setLinkError('Enter a link that starts with http:// or https://.');
+      return;
+    }
+    addByLink.mutate(
+      {
+        name: parsed.host,
+        initials: parsed.host.slice(0, 2).toUpperCase(),
+        platform: LINK_PLATFORMS[parsed.host] ?? 'podcast',
+        handle: parsed.url,
+      },
+      { onSuccess: () => setLink(''), onError: (error) => setLinkError(error.message) },
+    );
+  };
+
+  return {
+    status: query.isPending ? 'loading' : query.isError ? 'error' : 'ready',
+    retry: () => void query.refetch(),
+    followedCount: followed.length,
+    pagination: pager.pagination,
+    setPage: pager.setPage,
+    followed: pager.rows.map((c): CreatorCard => ({
+      ...c,
+      subtitle: creatorSubtitle(c),
+      via: creatorVia(c),
+      tags: coverTags(c.covers),
+    })),
+    suggestions,
+    follow: (id: string) => setFollowed(id, true),
+    unfollow: (id: string) => setFollowed(id, false),
+    link,
+    setLink: (value: string) => {
+      setLink(value);
+      setLinkError(null);
+    },
+    linkError,
+    submitLink,
+  } as const;
+};
+
+/** Everything the Journalists & creators section needs, as returned by `useCreators`. */
+export type CreatorsState = ReturnType<typeof useCreators>;

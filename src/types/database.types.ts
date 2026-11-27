@@ -209,6 +209,114 @@ export type Database = {
           },
         ];
       };
+      news_sources: {
+        Row: {
+          id: string;
+          name: string;
+          kind: string | null;
+          url: string;
+          covers: string[];
+          enabled: boolean;
+          rating: number;
+          stories_this_month: number | null;
+          suggestion_reason: string | null;
+          added_at: string | null;
+        };
+        Insert: {
+          id?: string;
+          name: string;
+          kind?: string | null;
+          url: string;
+          covers?: string[];
+          enabled?: boolean;
+          rating?: number;
+          stories_this_month?: number | null;
+          suggestion_reason?: string | null;
+          added_at?: string | null;
+        };
+        Update: {
+          id?: string;
+          name?: string;
+          kind?: string | null;
+          url?: string;
+          covers?: string[];
+          enabled?: boolean;
+          rating?: number;
+          stories_this_month?: number | null;
+          suggestion_reason?: string | null;
+          added_at?: string | null;
+        };
+        Relationships: [];
+      };
+      creators: {
+        Row: {
+          id: string;
+          name: string;
+          initials: string;
+          platform: Database['public']['Enums']['creator_platform'];
+          handle: string | null;
+          focus: string | null;
+          about: string | null;
+          stat: string | null;
+          freshness: string | null;
+          found_via: string | null;
+          covers: string[];
+          suggested: boolean;
+          followed_at: string | null;
+        };
+        Insert: {
+          id?: string;
+          name: string;
+          initials: string;
+          platform: Database['public']['Enums']['creator_platform'];
+          handle?: string | null;
+          focus?: string | null;
+          about?: string | null;
+          stat?: string | null;
+          freshness?: string | null;
+          found_via?: string | null;
+          covers?: string[];
+          suggested?: boolean;
+          followed_at?: string | null;
+        };
+        Update: {
+          id?: string;
+          name?: string;
+          initials?: string;
+          platform?: Database['public']['Enums']['creator_platform'];
+          handle?: string | null;
+          focus?: string | null;
+          about?: string | null;
+          stat?: string | null;
+          freshness?: string | null;
+          found_via?: string | null;
+          covers?: string[];
+          suggested?: boolean;
+          followed_at?: string | null;
+        };
+        Relationships: [];
+      };
+      app_settings: {
+        Row: {
+          id: boolean;
+          scores_provider: Database['public']['Enums']['scores_provider'] | null;
+          scores_key_last4: string | null;
+          scores_refresh_seconds: number;
+        };
+        Insert: {
+          id?: boolean;
+          scores_provider?: Database['public']['Enums']['scores_provider'] | null;
+          scores_key_last4?: string | null;
+          scores_refresh_seconds?: number;
+        };
+        Update: {
+          id?: boolean;
+          scores_provider?: Database['public']['Enums']['scores_provider'] | null;
+          scores_key_last4?: string | null;
+          scores_refresh_seconds?: number;
+        };
+        Relationships: [];
+      };
     };
     Views: { [_ in never]: never };
     Functions: { [_ in never]: never };
@@ -228,6 +336,8 @@ export type Database = {
         | 'denies'
         | 'confirms'
         | 'fee_agreed';
+      creator_platform: 'bluesky' | 'mastodon' | 'youtube' | 'podcast' | 'newsletter' | 'x';
+      scores_provider: 'football_data' | 'api_football' | 'sportmonks' | 'thesportsdb';
     };
     CompositeTypes: { [_ in never]: never };
   };
