@@ -34,4 +34,21 @@ describe('Modal', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Close' }));
     expect(onClose).toHaveBeenCalled();
   });
+
+  it('focuses an autoFocus field only once the dialog is open, so the focus sticks', () => {
+    const openWhenFocused: boolean[] = [];
+    render(
+      <Modal open onClose={vi.fn()} title="Title">
+        <input
+          aria-label="Field"
+          autoFocus
+          onFocus={(event) =>
+            openWhenFocused.push(Boolean(event.currentTarget.closest('dialog')?.open))
+          }
+        />
+      </Modal>,
+    );
+    expect(screen.getByRole('textbox', { name: 'Field' })).toHaveFocus();
+    expect(openWhenFocused).toEqual([true]);
+  });
 });

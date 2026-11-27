@@ -1,5 +1,5 @@
 import { X } from 'lucide-react';
-import { useEffect, useId, useRef, type ReactNode } from 'react';
+import { useId, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import './Modal.scss';
 
 /** Props for Modal. */
@@ -19,12 +19,16 @@ export interface ModalProps {
 export const Modal = ({ open, onClose, title, description, children }: ModalProps) => {
   const ref = useRef<HTMLDialogElement>(null);
   const titleId = useId();
+  // Children mount only once the dialog is open: a closed dialog can't take focus, so their
+  // autoFocus would miss and showModal() would leave focus on the close button.
+  const [isShown, setIsShown] = useState(false);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     const dialog = ref.current;
     if (!dialog) return;
     if (open && !dialog.open) dialog.showModal();
     if (!open && dialog.open) dialog.close();
+    setIsShown(open);
   }, [open]);
 
   return (
@@ -48,7 +52,7 @@ export const Modal = ({ open, onClose, title, description, children }: ModalProp
             <X size={14} aria-hidden="true" />
           </button>
         </div>
-        {open && children}
+        {isShown && children}
       </div>
     </dialog>
   );
