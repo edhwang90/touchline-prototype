@@ -8,6 +8,8 @@
 
 // Scrolls on its own: MainLayout fixes the page to the viewport.
 .settings-page-main {
+  // Contains the visually hidden radios and labels, which otherwise make the window scroll too.
+  position: relative;
   flex: 1;
   min-width: 0;
   overflow-y: auto;
