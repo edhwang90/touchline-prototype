@@ -24,6 +24,21 @@ export const Default: Story = {};
 
 export const SecondSelected: Story = { args: { value: 'all' } };
 
+export const Pill: Story = {
+  args: {
+    label: 'Platform',
+    variant: 'pill',
+    value: 'all',
+    tabs: [
+      { value: 'all', label: 'All', count: 10 },
+      { value: 'podcast', label: 'Podcasts', count: 5 },
+      { value: 'youtube', label: 'YouTube', count: 2 },
+    ],
+  },
+};
+
+export const PillDark: Story = { args: Pill.args, globals: { theme: 'dark' } };
+
 export const WithoutCounts: Story = {
   args: {
     tabs: [

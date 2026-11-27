@@ -1,0 +1,17 @@
+.chip {
+  padding: 0.3125rem 0.625rem;
+  border: 1px dashed var(--color-border-strong);
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: var(--color-text-secondary);
+  font-size: var(--text-sm);
+  cursor: pointer;
+
+  &:hover {
+    border-color: var(--color-accent);
+  }
+}
+
+.chip-detail {
+  color: var(--color-text-muted);
+}

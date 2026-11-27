@@ -18,6 +18,8 @@ export interface TabsProps<T extends string> {
   onChange: (value: T) => void;
   /** The selected tab's panel. */
   children: ReactNode;
+  /** "segmented" (default) fills a shaded bar. "pill" is a row of separate tabs that wraps. */
+  variant?: 'segmented' | 'pill';
 }
 
 /** A segmented tab list and its panel. Arrow keys, Home and End move between tabs. */
@@ -27,6 +29,7 @@ export const Tabs = <T extends string>({
   value,
   onChange,
   children,
+  variant = 'segmented',
 }: TabsProps<T>) => {
   const id = useId();
   const listRef = useRef<HTMLDivElement>(null);
@@ -53,7 +56,13 @@ export const Tabs = <T extends string>({
 
   return (
     <>
-      <div ref={listRef} role="tablist" aria-label={label} className="tabs" onKeyDown={onKeyDown}>
+      <div
+        ref={listRef}
+        role="tablist"
+        aria-label={label}
+        className={variant === 'pill' ? 'tabs tabs-pill' : 'tabs'}
+        onKeyDown={onKeyDown}
+      >
         {tabs.map((tab) => {
           const selected = tab.value === value;
           return (
