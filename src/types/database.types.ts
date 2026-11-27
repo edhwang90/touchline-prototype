@@ -84,7 +84,6 @@ export type Database = {
       follow_targets: {
         Row: {
           code: string
-          crest_tone: Database["public"]["Enums"]["crest_tone"]
           detail: string
           id: string
           kind: Database["public"]["Enums"]["follow_kind"]
@@ -92,7 +91,6 @@ export type Database = {
         }
         Insert: {
           code: string
-          crest_tone?: Database["public"]["Enums"]["crest_tone"]
           detail: string
           id?: string
           kind: Database["public"]["Enums"]["follow_kind"]
@@ -100,7 +98,6 @@ export type Database = {
         }
         Update: {
           code?: string
-          crest_tone?: Database["public"]["Enums"]["crest_tone"]
           detail?: string
           id?: string
           kind?: Database["public"]["Enums"]["follow_kind"]
@@ -522,7 +519,6 @@ export type Database = {
         | "podcast"
         | "newsletter"
         | "x"
-      crest_tone: "neutral" | "red" | "indigo"
       deal_stage: "rumour" | "interest" | "talks" | "fee_agreed" | "signed"
       follow_kind: "club" | "league"
       match_status: "scheduled" | "live" | "half_time" | "finished"
@@ -678,7 +674,6 @@ export const Constants = {
         "newsletter",
         "x",
       ],
-      crest_tone: ["neutral", "red", "indigo"],
       deal_stage: ["rumour", "interest", "talks", "fee_agreed", "signed"],
       follow_kind: ["club", "league"],
       match_status: ["scheduled", "live", "half_time", "finished"],
