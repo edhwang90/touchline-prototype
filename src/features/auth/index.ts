@@ -1,13 +1,8 @@
 // The admin's magic-link sign-in, guests in this browser, the session, the user's role, and
 // deleting accounts and guest data (see Decisions in CLAUDE.md).
 export { useAuth } from './hooks/useAuth';
-export {
-  CONFIRM_WORD,
-  guestCountLabel,
-  useClearUsers,
-  useDeleteAccount,
-} from './hooks/useDeleteAccounts';
-export type { ClearUsersState, TypedConfirmState } from './hooks/useDeleteAccounts';
+export { CONFIRM_WORD, useDeleteAccount } from './hooks/useDeleteAccounts';
+export type { TypedConfirmState } from './hooks/useDeleteAccounts';
 export { profileKeys, useRole } from './hooks/useRole';
 export { useSignIn } from './hooks/useSignIn';
 export { useSignOut } from './hooks/useSignOut';

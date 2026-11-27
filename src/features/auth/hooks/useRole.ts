@@ -5,7 +5,6 @@ import type { UserRole } from '../types/auth.types';
 /** Query keys for profiles. */
 export const profileKeys = {
   mine: ['profile', 'mine'] as const,
-  guestCount: ['profile', 'guest-count'] as const,
 };
 
 /**

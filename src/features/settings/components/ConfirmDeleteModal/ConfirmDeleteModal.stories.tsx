@@ -21,10 +21,10 @@ const meta = {
   component: ConfirmDeleteModal,
   args: {
     state: makeState(),
-    title: 'Clear all users and their data',
+    title: 'Delete my data',
     description:
-      'Deletes every guest account and everything they follow, pin and rate. Your account, the catalog, stories, rumours and matches stay. This can’t be undone.',
-    confirmLabel: 'Clear all users',
+      'Deletes everything you follow, pin and rate from this browser. This can’t be undone.',
+    confirmLabel: 'Delete my data',
   },
 } satisfies Meta<typeof ConfirmDeleteModal>;
 

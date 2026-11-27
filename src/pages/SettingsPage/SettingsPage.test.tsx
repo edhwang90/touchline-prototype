@@ -45,13 +45,12 @@ describe('SettingsPage', () => {
     expect(localStorage.getItem('touchline.guest.sources')).toBeNull();
   });
 
-  it('shows the admin Server & data, Users, Add feed and "Have a link?", and Sign out but not Delete my account', async () => {
+  it('shows the admin Server & data, Add feed and "Have a link?", and Sign out but not Delete my account', async () => {
     renderPage();
     expect(
       screen.getByText('Changes save to your Touchline server as you make them.'),
     ).toBeInTheDocument();
     expect(await screen.findByRole('heading', { name: 'Server & data' })).toBeInTheDocument();
-    expect(screen.getByRole('heading', { name: 'Users' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Sign out' })).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Delete my account' })).not.toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Server & data' })).toBeInTheDocument();
@@ -59,7 +58,7 @@ describe('SettingsPage', () => {
     expect(screen.getByText('Have a link?')).toBeInTheDocument();
   });
 
-  it('shows a guest no Server & data, Users, Add feed or "Have a link?"', async () => {
+  it('shows a guest no Server & data, Add feed or "Have a link?"', async () => {
     vi.spyOn(profileService, 'getMyProfile').mockResolvedValue({ userId: 'g1', role: 'guest' });
     renderPage();
     // Delete my account is guest-only, so once it shows the role has loaded.
@@ -67,7 +66,6 @@ describe('SettingsPage', () => {
     expect(screen.getByRole('button', { name: 'Sign out' })).toBeInTheDocument();
     expect(await screen.findByRole('list', { name: 'News sources' })).toBeInTheDocument();
     await screen.findByRole('searchbox');
-    expect(screen.queryByRole('heading', { name: 'Users' })).not.toBeInTheDocument();
     expect(screen.queryByRole('heading', { name: 'Server & data' })).not.toBeInTheDocument();
     expect(screen.queryByRole('link', { name: 'Server & data' })).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Add feed' })).not.toBeInTheDocument();
@@ -83,28 +81,6 @@ describe('SettingsPage', () => {
     renderPage();
     await userEvent.click(await screen.findByRole('button', { name: 'Sign out' }));
     await waitFor(() => expect(signOut).toHaveBeenCalledOnce());
-  });
-
-  it('clears every guest account only after DELETE is typed', async () => {
-    renderPage();
-    expect(await screen.findByText('2 guest accounts')).toBeInTheDocument();
-    await userEvent.click(screen.getByRole('button', { name: 'Clear all users and their data' }));
-    const dialog = screen.getByRole('dialog', { name: 'Clear all users and their data' });
-    const field = within(dialog).getByRole('textbox', { name: 'Type DELETE to confirm' });
-    const confirm = within(dialog).getByRole('button', { name: 'Clear all users' });
-
-    await userEvent.type(field, 'delete');
-    expect(confirm).toBeDisabled();
-    await userEvent.clear(field);
-    await userEvent.type(field, 'DELETE');
-    await userEvent.click(confirm);
-
-    expect(await screen.findByText('No guest accounts yet')).toBeInTheDocument();
-    expect(screen.getByText('Cleared 2 guest accounts.')).toBeInTheDocument();
-    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Clear all users and their data' })).toBeDisabled();
-    // The admin's own data stays.
-    expect(screen.getByRole('list', { name: 'Clubs' })).toHaveTextContent('Liverpool');
   });
 
   it('deletes a guest’s account only after DELETE is typed, and Cancel backs out', async () => {

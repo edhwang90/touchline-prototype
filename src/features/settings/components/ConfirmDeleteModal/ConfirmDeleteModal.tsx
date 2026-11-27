@@ -5,12 +5,12 @@ import './ConfirmDeleteModal.scss';
 
 /** Props for ConfirmDeleteModal. */
 export interface ConfirmDeleteModalProps {
-  /** Usually from `useClearUsers()` or `useDeleteAccount()`. */
+  /** Usually from `useDeleteAccount()`. */
   state: TypedConfirmState;
   title: string;
   /** What goes, what stays, and that it can't be undone. */
   description: string;
-  /** The button that deletes, e.g. "Clear all users". */
+  /** The button that deletes, e.g. "Delete my data". */
   confirmLabel: string;
 }
 

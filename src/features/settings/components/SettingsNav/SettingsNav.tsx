@@ -10,7 +10,6 @@ export const SETTINGS_SECTIONS = [
   { id: 'people', label: 'Journalists & creators', role: null },
   { id: 'appearance', label: 'Appearance', role: null },
   { id: 'server', label: 'Server & data', role: 'admin' },
-  { id: 'users', label: 'Users', role: 'admin' },
   { id: 'account', label: 'Account', role: null },
 ] as const satisfies readonly { id: string; label: string; role: UserRole | null }[];
 

@@ -1,4 +1,3 @@
-import { z } from 'zod';
 import { env } from '@/config/env';
 import { api, toApiError } from '@/lib/axios';
 import { supabase } from '@/lib/supabase';
@@ -11,13 +10,11 @@ import { guestSession, isGuest } from './guestSession';
 
 type ProfileRow = Database['public']['Tables']['profiles']['Row'];
 
-// Copied so accounts cleared on mocks stay cleared for the session.
+// Copied so an account deleted on mocks stays deleted for the session.
 let mockProfiles: ProfileRow[] = (profileRows as ProfileRow[]).map((row) => ({ ...row }));
 
 /** What delete-account answers the admin with (409). The mocks answer the same. */
 export const ADMIN_CANT_DELETE = 'The admin account can’t be deleted here.';
-
-const clearedSchema = z.object({ cleared: z.number().int().nonnegative() });
 
 /** Maps a `profiles` row (snake_case) to a parsed app `Profile` (camelCase). */
 export const toProfile = (row: ProfileRow): Profile => {
@@ -49,37 +46,6 @@ export const profileService = {
       .single();
     if (error) throw error;
     return toProfile(data);
-  },
-
-  /** How many guest accounts there are. Only meaningful for the admin. */
-  async countGuests(): Promise<number> {
-    if (env.useMocks) return mockProfiles.filter((p) => p.role === 'guest').length;
-
-    const { count, error } = await supabase
-      .from('profiles')
-      .select('*', { count: 'exact', head: true })
-      .eq('role', 'guest');
-    if (error) throw error;
-    return count ?? 0;
-  },
-
-  /**
-   * Deletes every guest account and all their data through the admin-clear-users Edge Function,
-   * which checks the caller is the admin. Returns how many accounts went.
-   */
-  async clearGuests(): Promise<number> {
-    if (env.useMocks) {
-      const before = mockProfiles.length;
-      mockProfiles = mockProfiles.filter((p) => p.role === 'admin');
-      return before - mockProfiles.length;
-    }
-
-    try {
-      const { data } = await api.post<unknown>('admin-clear-users');
-      return clearedSchema.parse(data).cleared;
-    } catch (error) {
-      throw toApiError(error);
-    }
   },
 
   /**

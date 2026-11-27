@@ -3,7 +3,7 @@ import type { Discovery, ProviderDraft } from '@/features/settings';
 
 /** A typed-DELETE confirmation: which one is open, and what has been typed in it. */
 export interface DeleteConfirm {
-  action: 'clear-users' | 'delete-account';
+  action: 'delete-account';
   typed: string;
 }
 

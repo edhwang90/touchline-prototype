@@ -1,5 +1,5 @@
 import { FollowModal } from '@/components/shared';
-import { useAuth, useClearUsers, useDeleteAccount, useRole, useSignOut } from '@/features/auth';
+import { useAuth, useDeleteAccount, useRole, useSignOut } from '@/features/auth';
 import { useFollowModal } from '@/features/following';
 import {
   AccountSettings,
@@ -9,7 +9,6 @@ import {
   NewsSourcesSettings,
   ServerSettings,
   SettingsNav,
-  UsersSettings,
   useAppearance,
   useCreatorSearch,
   useCreators,
@@ -20,8 +19,8 @@ import {
 import './SettingsPage.scss';
 
 /**
- * Settings: Following, News sources, Journalists & creators and Appearance, then Server & data and
- * Users for the admin, then Account for everyone (Delete my account is guest-only).
+ * Settings: Following, News sources, Journalists & creators and Appearance, then Server & data for
+ * the admin, then Account for everyone (deleting data or an account is guest-only).
  */
 export const SettingsPage = () => {
   const isGuest = useAuth().status === 'guest';
@@ -33,7 +32,6 @@ export const SettingsPage = () => {
   const search = useCreatorSearch();
   const appearance = useAppearance();
   const scores = useScoresProvider();
-  const users = useClearUsers();
   const account = useDeleteAccount();
   const signOut = useSignOut();
 
@@ -54,12 +52,7 @@ export const SettingsPage = () => {
           <NewsSourcesSettings sources={sources} />
           <CreatorsSettings creators={creators} search={search} />
           <AppearanceSettings appearance={appearance} />
-          {role === 'admin' && (
-            <>
-              <ServerSettings scores={scores} />
-              <UsersSettings users={users} />
-            </>
-          )}
+          {role === 'admin' && <ServerSettings scores={scores} />}
           <AccountSettings
             signOut={signOut}
             account={account}

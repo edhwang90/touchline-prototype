@@ -12,22 +12,14 @@ describe('SettingsNav', () => {
       within(nav)
         .getAllByRole('link')
         .map((link) => link.getAttribute('href')),
-    ).toEqual([
-      '#following',
-      '#sources',
-      '#people',
-      '#appearance',
-      '#server',
-      '#users',
-      '#account',
-    ]);
+    ).toEqual(['#following', '#sources', '#people', '#appearance', '#server', '#account']);
     expect(within(nav).getByRole('link', { name: 'Following' })).toHaveAttribute(
       'aria-current',
       'location',
     );
   });
 
-  it('leaves Server & data and Users out for a guest, and until the role is known', () => {
+  it('leaves Server & data out for a guest, and until the role is known', () => {
     const hrefs = () =>
       within(screen.getByRole('navigation', { name: 'Settings' }))
         .getAllByRole('link')
