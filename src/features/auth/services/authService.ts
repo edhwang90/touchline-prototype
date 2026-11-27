@@ -2,6 +2,9 @@ import { env } from '@/config/env';
 import { supabase } from '@/lib/supabase';
 import type { AuthSnapshot } from '../types/auth.types';
 
+/** The user who is always signed in on mocks. Per-user mock rows belong to them. */
+export const MOCK_USER_ID = 'mock-user';
+
 /** Session handling. With mocks on, the user is always signed in. */
 export const authService = {
   /**
@@ -10,7 +13,7 @@ export const authService = {
    */
   subscribe(listener: (snapshot: AuthSnapshot) => void): () => void {
     if (env.useMocks) {
-      listener({ status: 'signed-in', userId: 'mock-user' });
+      listener({ status: 'signed-in', userId: MOCK_USER_ID });
       return () => undefined;
     }
     const { data } = supabase.auth.onAuthStateChange((_event, session) => {

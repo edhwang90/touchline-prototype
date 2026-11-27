@@ -24,7 +24,9 @@ export const useLiveMatches = () => {
         const old = previous.find((m) => m.id === match.id);
         queryClient.setQueryData<Match[]>(
           matchesKeys.all,
-          old ? previous.map((m) => (m.id === match.id ? match : m)) : [...previous, match],
+          old
+            ? previous.map((m) => (m.id === match.id ? { ...match, pinned: m.pinned } : m))
+            : [...previous, match],
         );
         if (old && (old.home.score !== match.home.score || old.away.score !== match.away.score)) {
           setScoreChange({

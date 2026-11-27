@@ -70,3 +70,5 @@ export type {
   ScoresSettings,
 } from './types/settings.types';
 export { creatorFixtures, newsSourceFixtures, scoresSettingsFixture } from './mocks/fixtures';
+// The feed and rumours read the user's sources through this on mocks (see their services).
+export { newsSourcesService } from './services/newsSourcesService';

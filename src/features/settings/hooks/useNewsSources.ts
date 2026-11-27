@@ -64,21 +64,26 @@ export const useNewsSources = () => {
   const pager = usePager('sources', listed);
 
   const change = (source: NewsSource, changes: Partial<NewsSourcePatch>) =>
-    patch.mutate({
-      id: source.id,
-      patch: {
-        enabled: source.enabled,
-        rating: source.rating,
-        addedAt: source.addedAt,
-        ...changes,
+    patch.mutate(
+      {
+        id: source.id,
+        patch: {
+          enabled: source.enabled,
+          rating: source.rating,
+          addedAt: source.addedAt,
+          ...changes,
+        },
       },
-    });
+      // The feed and rumours filter and rate by this list: refetch them when next shown.
+      { onSettled: () => void queryClient.invalidateQueries({ refetchType: 'none' }) },
+    );
 
   // A new source goes to the end of the list, so show the last page.
   const showNewest = () => pager.setPage(Math.floor(listed.length / PER_PAGE));
 
+  // An unlisted source carries the catalog's default rating, so it's added at that.
   const add = (source: NewsSource) => {
-    change(source, { addedAt: new Date().toISOString(), enabled: true, rating: 3 });
+    change(source, { addedAt: new Date().toISOString(), enabled: true });
     showNewest();
   };
 

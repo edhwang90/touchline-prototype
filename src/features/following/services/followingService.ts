@@ -1,17 +1,22 @@
 import { env } from '@/config/env';
+import { MOCK_USER_ID } from '@/features/auth';
 import { supabase } from '@/lib/supabase';
 import type { Database } from '@/types/database.types';
 import targetRows from '../mocks/followTargets.json';
+import followRows from '../mocks/userFollows.json';
 import { followTargetSchema } from '../schemas/followTarget.schema';
 import type { FollowTarget } from '../types/following.types';
 
-type FollowTargetRow = Database['public']['Tables']['follow_targets']['Row'];
+type Tables = Database['public']['Tables'];
+type FollowTargetRow = Tables['follow_targets']['Row'];
+type FollowRow = Tables['user_follows']['Row'];
 
+const mockTargets = targetRows as FollowTargetRow[];
 // Copied so follows made on mocks last for the session without touching the JSON module.
-const mockRows = (targetRows as FollowTargetRow[]).map((row) => ({ ...row }));
+let mockFollows: FollowRow[] = (followRows as FollowRow[]).map((row) => ({ ...row }));
 
-/** Maps a `follow_targets` row (snake_case) to a parsed app `FollowTarget` (camelCase). */
-export const toFollowTarget = (row: FollowTargetRow): FollowTarget => {
+/** Maps a catalog row (snake_case) and when the user followed it to a parsed app `FollowTarget`. */
+export const toFollowTarget = (row: FollowTargetRow, followedAt: string | null): FollowTarget => {
   return followTargetSchema.parse({
     id: row.id,
     name: row.name,
@@ -19,43 +24,58 @@ export const toFollowTarget = (row: FollowTargetRow): FollowTarget => {
     kind: row.kind,
     detail: row.detail,
     crestTone: row.crest_tone,
-    followedAt: row.followed_at,
+    followedAt,
   });
 };
 
-const setFollowedAt = async (id: string, followedAt: string | null): Promise<void> => {
-  if (env.useMocks) {
-    const row = mockRows.find((r) => r.id === id);
-    if (!row) throw new Error(`No follow target ${id}`);
-    row.followed_at = followedAt;
-    return;
-  }
+const mockFollowedAt = (targetId: string): string | null =>
+  mockFollows.find((f) => f.user_id === MOCK_USER_ID && f.target_id === targetId)?.followed_at ??
+  null;
 
-  const { error } = await supabase
-    .from('follow_targets')
-    .update({ followed_at: followedAt })
-    .eq('id', id);
-  if (error) throw error;
-};
-
-/** Reads and changes follows in Supabase, or in mocks when `VITE_USE_MOCKS=true`. */
+/**
+ * Reads the catalog with the signed-in user's follows, and changes their follows, in Supabase or in
+ * mocks when `VITE_USE_MOCKS=true`. RLS limits user_follows to the signed-in user's rows.
+ */
 export const followingService = {
   /** Returns every club and league in the catalog, followed or not. */
   async getTargets(): Promise<FollowTarget[]> {
-    if (env.useMocks) return mockRows.map(toFollowTarget);
+    if (env.useMocks) return mockTargets.map((row) => toFollowTarget(row, mockFollowedAt(row.id)));
 
-    const { data, error } = await supabase.from('follow_targets').select('*').order('name');
+    const { data, error } = await supabase
+      .from('follow_targets')
+      .select('*, user_follows(followed_at)')
+      .order('name');
     if (error) throw error;
-    return data.map(toFollowTarget);
+    return data.map((row) => toFollowTarget(row, row.user_follows[0]?.followed_at ?? null));
   },
 
-  /** Follows a club or league. */
+  /** Follows a club or league. Following it again keeps the first follow. */
   async follow(id: string): Promise<void> {
-    await setFollowedAt(id, new Date().toISOString());
+    if (env.useMocks) {
+      if (!mockFollowedAt(id)) {
+        mockFollows.push({
+          user_id: MOCK_USER_ID,
+          target_id: id,
+          followed_at: new Date().toISOString(),
+        });
+      }
+      return;
+    }
+
+    const { error } = await supabase
+      .from('user_follows')
+      .upsert({ target_id: id }, { onConflict: 'user_id,target_id', ignoreDuplicates: true });
+    if (error) throw error;
   },
 
   /** Unfollows a club or league. */
   async unfollow(id: string): Promise<void> {
-    await setFollowedAt(id, null);
+    if (env.useMocks) {
+      mockFollows = mockFollows.filter((f) => !(f.user_id === MOCK_USER_ID && f.target_id === id));
+      return;
+    }
+
+    const { error } = await supabase.from('user_follows').delete().eq('target_id', id);
+    if (error) throw error;
   },
 };

@@ -1,0 +1,6 @@
+[
+  { "user_id": "mock-user", "creator_id": "cr-beat", "followed_at": "2026-11-02T09:00:00Z" },
+  { "user_id": "mock-user", "creator_id": "cr-tactics", "followed_at": "2026-11-02T09:01:00Z" },
+  { "user_id": "mock-user", "creator_id": "cr-podcast", "followed_at": "2026-11-02T09:02:00Z" },
+  { "user_id": "mock-user", "creator_id": "cr-kop", "followed_at": "2026-11-20T18:30:00Z" }
+]

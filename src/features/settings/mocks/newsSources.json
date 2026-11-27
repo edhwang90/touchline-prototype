@@ -5,11 +5,11 @@
     "kind": "Club",
     "url": "https://liverpool.example/news/rss",
     "covers": ["Liverpool"],
-    "enabled": true,
-    "rating": 5,
-    "stories_this_month": 23,
+    "default_rating": 5,
+    "is_default": true,
     "suggestion_reason": null,
-    "added_at": "2026-11-01T10:00:00Z"
+    "stories_this_month": 23,
+    "created_at": "2026-11-01T09:00:00Z"
   },
   {
     "id": "ns-official-rm",
@@ -17,11 +17,11 @@
     "kind": "Club",
     "url": "https://realmadrid.example/news/rss",
     "covers": ["Real Madrid"],
-    "enabled": true,
-    "rating": 5,
-    "stories_this_month": 18,
+    "default_rating": 5,
+    "is_default": true,
     "suggestion_reason": null,
-    "added_at": "2026-11-01T10:01:00Z"
+    "stories_this_month": 18,
+    "created_at": "2026-11-01T09:00:00Z"
   },
   {
     "id": "ns-league",
@@ -29,11 +29,11 @@
     "kind": "League",
     "url": "https://premierleague.example/feed.xml",
     "covers": ["Premier League"],
-    "enabled": true,
-    "rating": 5,
-    "stories_this_month": 15,
+    "default_rating": 5,
+    "is_default": true,
     "suggestion_reason": null,
-    "added_at": "2026-11-01T10:02:00Z"
+    "stories_this_month": 15,
+    "created_at": "2026-11-01T09:00:00Z"
   },
   {
     "id": "ns-league-ll",
@@ -41,11 +41,11 @@
     "kind": "League",
     "url": "https://laliga.example/feed.xml",
     "covers": ["La Liga"],
-    "enabled": true,
-    "rating": 5,
-    "stories_this_month": 11,
+    "default_rating": 5,
+    "is_default": true,
     "suggestion_reason": null,
-    "added_at": "2026-11-01T10:03:00Z"
+    "stories_this_month": 11,
+    "created_at": "2026-11-01T09:00:00Z"
   },
   {
     "id": "ns-beat",
@@ -53,11 +53,11 @@
     "kind": "Newspaper",
     "url": "https://localpaper.example/football/rss",
     "covers": ["Liverpool"],
-    "enabled": true,
-    "rating": 4,
-    "stories_this_month": 58,
+    "default_rating": 4,
+    "is_default": true,
     "suggestion_reason": null,
-    "added_at": "2026-11-01T10:04:00Z"
+    "stories_this_month": 58,
+    "created_at": "2026-11-01T09:00:00Z"
   },
   {
     "id": "ns-paper",
@@ -65,11 +65,11 @@
     "kind": "Newspaper",
     "url": "https://nationalpaper.example/sport/rss",
     "covers": [],
-    "enabled": true,
-    "rating": 4,
-    "stories_this_month": 73,
+    "default_rating": 4,
+    "is_default": true,
     "suggestion_reason": null,
-    "added_at": "2026-11-01T10:05:00Z"
+    "stories_this_month": 73,
+    "created_at": "2026-11-01T09:00:00Z"
   },
   {
     "id": "ns-blog",
@@ -77,11 +77,11 @@
     "kind": "Blog",
     "url": "https://transferblog.example/rss",
     "covers": [],
-    "enabled": true,
-    "rating": 2,
-    "stories_this_month": 112,
+    "default_rating": 2,
+    "is_default": true,
     "suggestion_reason": null,
-    "added_at": "2026-11-01T10:06:00Z"
+    "stories_this_month": 112,
+    "created_at": "2026-11-01T09:00:00Z"
   },
   {
     "id": "ns-agg",
@@ -89,11 +89,11 @@
     "kind": "Aggregator",
     "url": "https://aggregator.example/all.rss",
     "covers": [],
-    "enabled": false,
-    "rating": 1,
-    "stories_this_month": 0,
+    "default_rating": 1,
+    "is_default": false,
     "suggestion_reason": null,
-    "added_at": "2026-11-01T10:07:00Z"
+    "stories_this_month": 0,
+    "created_at": "2026-11-01T09:00:00Z"
   },
   {
     "id": "ns-regional",
@@ -101,11 +101,11 @@
     "kind": "Newspaper",
     "url": "https://regionalpaper.example/sport/rss",
     "covers": ["Liverpool"],
-    "enabled": true,
-    "rating": 3,
-    "stories_this_month": null,
+    "default_rating": 3,
+    "is_default": false,
     "suggestion_reason": "Covers Liverpool",
-    "added_at": null
+    "stories_this_month": null,
+    "created_at": "2026-11-01T09:00:00Z"
   },
   {
     "id": "ns-fansite",
@@ -113,11 +113,11 @@
     "kind": "Blog",
     "url": "https://madridfans.example/feed",
     "covers": ["Real Madrid"],
-    "enabled": true,
-    "rating": 3,
-    "stories_this_month": null,
+    "default_rating": 3,
+    "is_default": false,
     "suggestion_reason": "Covers Real Madrid",
-    "added_at": null
+    "stories_this_month": null,
+    "created_at": "2026-11-01T09:00:00Z"
   },
   {
     "id": "ns-stats",
@@ -125,11 +125,11 @@
     "kind": "Blog",
     "url": "https://statsblog.example/rss",
     "covers": ["Premier League"],
-    "enabled": true,
-    "rating": 3,
-    "stories_this_month": null,
+    "default_rating": 3,
+    "is_default": false,
     "suggestion_reason": "Premier League analysis",
-    "added_at": null
+    "stories_this_month": null,
+    "created_at": "2026-11-01T09:00:00Z"
   },
   {
     "id": "ns-wire",
@@ -137,10 +137,10 @@
     "kind": "Agency",
     "url": "https://wire.example/football.xml",
     "covers": [],
-    "enabled": true,
-    "rating": 3,
-    "stories_this_month": null,
+    "default_rating": 3,
+    "is_default": false,
     "suggestion_reason": "Fast breaking news",
-    "added_at": null
+    "stories_this_month": null,
+    "created_at": "2026-11-01T09:00:00Z"
   }
 ]

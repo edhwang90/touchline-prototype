@@ -1,0 +1,10 @@
+[
+  { "user_id": "mock-user", "source_id": "ns-official", "enabled": true, "rating": 5, "added_at": "2026-11-01T10:00:00Z" },
+  { "user_id": "mock-user", "source_id": "ns-official-rm", "enabled": true, "rating": 5, "added_at": "2026-11-01T10:01:00Z" },
+  { "user_id": "mock-user", "source_id": "ns-league", "enabled": true, "rating": 5, "added_at": "2026-11-01T10:02:00Z" },
+  { "user_id": "mock-user", "source_id": "ns-league-ll", "enabled": true, "rating": 5, "added_at": "2026-11-01T10:03:00Z" },
+  { "user_id": "mock-user", "source_id": "ns-beat", "enabled": true, "rating": 4, "added_at": "2026-11-01T10:04:00Z" },
+  { "user_id": "mock-user", "source_id": "ns-paper", "enabled": true, "rating": 4, "added_at": "2026-11-01T10:05:00Z" },
+  { "user_id": "mock-user", "source_id": "ns-blog", "enabled": true, "rating": 2, "added_at": "2026-11-01T10:06:00Z" },
+  { "user_id": "mock-user", "source_id": "ns-agg", "enabled": false, "rating": 1, "added_at": "2026-11-01T10:07:00Z" }
+]

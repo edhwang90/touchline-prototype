@@ -1,12 +1,50 @@
 import { act, renderHook, waitFor } from '@testing-library/react';
 import { beforeEach, describe, expect, it } from 'vitest';
+import { newsSourcesService } from '@/features/settings';
 import { useFeedFiltersStore } from '@/store';
 import { createQueryWrapper } from '@/test/renderWithProviders';
 import { useFeed } from './useFeed';
 
+const loadRumours = async () => {
+  useFeedFiltersStore.setState({ type: 'rumour' });
+  const { result } = renderHook(() => useFeed(), { wrapper: createQueryWrapper() });
+  await waitFor(() => expect(result.current.status).toBe('ready'));
+  return result.current.stories.map((s) => `${s.source.name} ${s.source.rating}`);
+};
+
 describe('useFeed', () => {
   beforeEach(() => {
     useFeedFiltersStore.setState({ type: 'all', scope: null });
+  });
+
+  it('hides stories from a source the user turned off, and rates the rest their way', async () => {
+    const sources = await newsSourcesService.getSources();
+    const blog = sources.find((s) => s.id === 'ns-blog');
+    const paper = sources.find((s) => s.id === 'ns-paper');
+    if (!blog || !paper) throw new Error('Missing mock sources');
+    expect((await loadRumours()).toSorted()).toEqual([
+      'National paper 4',
+      'National paper 4',
+      'National paper 4',
+      'Transfer blog 2',
+      'Transfer blog 2',
+      'Transfer blog 2',
+    ]);
+
+    await newsSourcesService.update('ns-blog', { ...blog, enabled: false });
+    await newsSourcesService.update('ns-paper', { ...paper, rating: 1 });
+    expect(await loadRumours()).toEqual([
+      'National paper 1',
+      'National paper 1',
+      'National paper 1',
+    ]);
+
+    // Removed from the list is hidden too.
+    await newsSourcesService.update('ns-paper', { ...paper, addedAt: null });
+    expect(await loadRumours()).toEqual([]);
+
+    await newsSourcesService.update('ns-blog', blog);
+    await newsSourcesService.update('ns-paper', paper);
   });
 
   it('only returns stories about the club or league picked in the rail', async () => {

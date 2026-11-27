@@ -4,14 +4,20 @@ import { buildLivePanel } from '../hooks/useLivePanel';
 import { toMatch } from '../services/matchesService';
 import type { LivePanelData, Match, PanelMatch } from '../types/liveScores.types';
 import matchRows from './matches.json';
+import pinRows from './userPins.json';
 
-type MatchRow = Database['public']['Tables']['matches']['Row'];
+type Tables = Database['public']['Tables'];
 
 /** "Now" for fixtures: Saturday 28 November, during the live matches. */
 export const FIXTURE_NOW = new Date('2026-11-28T17:30:00Z');
 
-/** The mock matches as parsed `Match` objects. */
-export const matchFixtures: Match[] = (matchRows as MatchRow[]).map(toMatch);
+/** The mock matches, with the mock user's pins, as parsed `Match` objects. */
+export const matchFixtures: Match[] = (matchRows as Tables['matches']['Row'][]).map((row) =>
+  toMatch(
+    row,
+    (pinRows as Tables['user_pins']['Row'][]).some((p) => p.match_id === row.id),
+  ),
+);
 
 /** The live panel as it looks on the mocks. */
 export const livePanelFixture: LivePanelData = buildLivePanel(

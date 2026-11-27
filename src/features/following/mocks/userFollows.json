@@ -1,0 +1,7 @@
+[
+  { "user_id": "mock-user", "target_id": "ft-liverpool", "followed_at": "2026-11-01T10:00:00Z" },
+  { "user_id": "mock-user", "target_id": "ft-real-madrid", "followed_at": "2026-11-01T10:01:00Z" },
+  { "user_id": "mock-user", "target_id": "ft-premier-league", "followed_at": "2026-11-01T10:02:00Z" },
+  { "user_id": "mock-user", "target_id": "ft-la-liga", "followed_at": "2026-11-01T10:03:00Z" },
+  { "user_id": "mock-user", "target_id": "ft-champions-league", "followed_at": "2026-11-01T10:04:00Z" }
+]

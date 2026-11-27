@@ -1,17 +1,24 @@
 import { env } from '@/config/env';
+import { MOCK_USER_ID } from '@/features/auth';
 import { supabase } from '@/lib/supabase';
 import type { Database } from '@/types/database.types';
 import matchRows from '../mocks/matches.json';
+import pinRows from '../mocks/userPins.json';
 import { matchSchema } from '../schemas/match.schema';
 import type { Match } from '../types/liveScores.types';
 
 type MatchRow = Database['public']['Tables']['matches']['Row'];
+type PinRow = Database['public']['Tables']['user_pins']['Row'];
 
 /** Days either side of today that Home loads matches for (Results and Next up). */
 const WINDOW_DAYS = 14;
 
-// Copied so pins made on mocks last for the session without touching the JSON module.
+// Copied so the mock goal and pins made on mocks last for the session without touching the JSON.
 const mockRows = (matchRows as MatchRow[]).map((row) => ({ ...row }));
+let mockPins: PinRow[] = (pinRows as PinRow[]).map((row) => ({ ...row }));
+
+const isMockPinned = (matchId: string) =>
+  mockPins.some((p) => p.user_id === MOCK_USER_ID && p.match_id === matchId);
 
 /** How long after load the mocks play their goal. */
 export const MOCK_GOAL_DELAY_MS = 6000;
@@ -27,8 +34,8 @@ const MOCK_GOAL = {
   },
 } satisfies { id: string; changes: Partial<MatchRow> };
 
-/** Maps a `matches` row (snake_case) to a parsed app `Match` (camelCase). */
-export const toMatch = (row: MatchRow): Match => {
+/** Maps a `matches` row (snake_case), and whether the user pinned it, to a parsed app `Match`. */
+export const toMatch = (row: MatchRow, pinned: boolean): Match => {
   return matchSchema.parse({
     id: row.id,
     competition: row.competition,
@@ -41,42 +48,53 @@ export const toMatch = (row: MatchRow): Match => {
     away: { name: row.away_team, code: row.away_code, score: row.away_score },
     goalMinutes: row.goal_minutes,
     lastEvent: row.last_event,
-    pinned: row.pinned_at !== null,
+    pinned,
   });
 };
 
-/** Reads matches and pins from Supabase, or from mocks when `VITE_USE_MOCKS=true`. */
+/**
+ * Reads matches with the signed-in user's pins, and changes their pins, in Supabase or in mocks
+ * when `VITE_USE_MOCKS=true`. RLS limits user_pins to the signed-in user's rows.
+ */
 export const matchesService = {
   /** Returns matches from two weeks back to two weeks ahead, by kick-off. */
   async getMatches(): Promise<Match[]> {
-    if (env.useMocks) return mockRows.map(toMatch);
+    if (env.useMocks) return mockRows.map((row) => toMatch(row, isMockPinned(row.id)));
 
     const day = 24 * 60 * 60 * 1000;
     const { data, error } = await supabase
       .from('matches')
-      .select('*')
+      .select('*, user_pins(pinned_at)')
       .gte('kickoff_at', new Date(Date.now() - WINDOW_DAYS * day).toISOString())
       .lte('kickoff_at', new Date(Date.now() + WINDOW_DAYS * day).toISOString())
       .order('kickoff_at');
     if (error) throw error;
-    return data.map(toMatch);
+    return data.map((row) => toMatch(row, row.user_pins.length > 0));
   },
 
-  /** Pins or unpins a match. */
+  /** Pins or unpins a match. Pinning it again keeps the first pin. */
   async setPinned(id: string, pinned: boolean): Promise<void> {
-    const pinnedAt = pinned ? new Date().toISOString() : null;
     if (env.useMocks) {
-      const row = mockRows.find((r) => r.id === id);
-      if (!row) throw new Error(`No match ${id}`);
-      row.pinned_at = pinnedAt;
+      if (!pinned) {
+        mockPins = mockPins.filter((p) => !(p.user_id === MOCK_USER_ID && p.match_id === id));
+      } else if (!isMockPinned(id)) {
+        mockPins.push({ user_id: MOCK_USER_ID, match_id: id, pinned_at: new Date().toISOString() });
+      }
       return;
     }
 
-    const { error } = await supabase.from('matches').update({ pinned_at: pinnedAt }).eq('id', id);
+    const { error } = pinned
+      ? await supabase
+          .from('user_pins')
+          .upsert({ match_id: id }, { onConflict: 'user_id,match_id', ignoreDuplicates: true })
+      : await supabase.from('user_pins').delete().eq('match_id', id);
     if (error) throw error;
   },
 
-  /** Calls `onChange` with each inserted or updated match. Returns a function that unsubscribes. */
+  /**
+   * Calls `onChange` with each inserted or updated match. Returns a function that unsubscribes.
+   * Realtime rows carry no pins, so `pinned` is false: useLiveMatches keeps the cached pin.
+   */
   subscribe(onChange: (match: Match) => void): () => void {
     if (env.useMocks) {
       // Mocks play one goal shortly after load, so the live update can be seen without Supabase.
@@ -84,7 +102,7 @@ export const matchesService = {
         const row = mockRows.find((r) => r.id === MOCK_GOAL.id);
         if (!row || row.home_score === MOCK_GOAL.changes.home_score) return;
         Object.assign(row, MOCK_GOAL.changes);
-        onChange(toMatch(row));
+        onChange(toMatch(row, false));
       }, MOCK_GOAL_DELAY_MS);
       return () => clearTimeout(timer);
     }
@@ -95,7 +113,7 @@ export const matchesService = {
         'postgres_changes',
         { event: '*', schema: 'public', table: 'matches' },
         (payload) => {
-          if (payload.eventType !== 'DELETE') onChange(toMatch(payload.new));
+          if (payload.eventType !== 'DELETE') onChange(toMatch(payload.new, false));
         },
       )
       .subscribe();

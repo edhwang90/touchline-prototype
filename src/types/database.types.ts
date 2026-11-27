@@ -6,6 +6,95 @@ export type Json = string | number | boolean | null | { [key: string]: Json | un
 export type Database = {
   public: {
     Tables: {
+      profiles: {
+        Row: {
+          user_id: string;
+          role: Database['public']['Enums']['user_role'];
+          created_at: string;
+        };
+        Insert: {
+          user_id: string;
+          role?: Database['public']['Enums']['user_role'];
+          created_at?: string;
+        };
+        Update: {
+          user_id?: string;
+          role?: Database['public']['Enums']['user_role'];
+          created_at?: string;
+        };
+        Relationships: [];
+      };
+      news_sources: {
+        Row: {
+          id: string;
+          name: string;
+          kind: string | null;
+          url: string;
+          covers: string[];
+          default_rating: number;
+          is_default: boolean;
+          suggestion_reason: string | null;
+          stories_this_month: number | null;
+          created_at: string;
+        };
+        Insert: {
+          id?: string;
+          name: string;
+          kind?: string | null;
+          url: string;
+          covers?: string[];
+          default_rating?: number;
+          is_default?: boolean;
+          suggestion_reason?: string | null;
+          stories_this_month?: number | null;
+          created_at?: string;
+        };
+        Update: {
+          id?: string;
+          name?: string;
+          kind?: string | null;
+          url?: string;
+          covers?: string[];
+          default_rating?: number;
+          is_default?: boolean;
+          suggestion_reason?: string | null;
+          stories_this_month?: number | null;
+          created_at?: string;
+        };
+        Relationships: [];
+      };
+      user_sources: {
+        Row: {
+          user_id: string;
+          source_id: string;
+          enabled: boolean;
+          rating: number;
+          added_at: string;
+        };
+        Insert: {
+          user_id?: string;
+          source_id: string;
+          enabled?: boolean;
+          rating: number;
+          added_at?: string;
+        };
+        Update: {
+          user_id?: string;
+          source_id?: string;
+          enabled?: boolean;
+          rating?: number;
+          added_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'user_sources_source_id_fkey';
+            columns: ['source_id'];
+            isOneToOne: false;
+            referencedRelation: 'news_sources';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
       stories: {
         Row: {
           id: string;
@@ -15,8 +104,7 @@ export type Database = {
           url: string | null;
           club: string;
           competition: string;
-          source_name: string;
-          source_rating: number;
+          source_id: string;
           created_at: string;
         };
         Insert: {
@@ -27,8 +115,7 @@ export type Database = {
           url?: string | null;
           club: string;
           competition: string;
-          source_name: string;
-          source_rating: number;
+          source_id: string;
           created_at?: string;
         };
         Update: {
@@ -39,11 +126,18 @@ export type Database = {
           url?: string | null;
           club?: string;
           competition?: string;
-          source_name?: string;
-          source_rating?: number;
+          source_id?: string;
           created_at?: string;
         };
-        Relationships: [];
+        Relationships: [
+          {
+            foreignKeyName: 'stories_source_id_fkey';
+            columns: ['source_id'];
+            isOneToOne: false;
+            referencedRelation: 'news_sources';
+            referencedColumns: ['id'];
+          },
+        ];
       };
       follow_targets: {
         Row: {
@@ -53,7 +147,6 @@ export type Database = {
           kind: Database['public']['Enums']['follow_kind'];
           detail: string;
           crest_tone: Database['public']['Enums']['crest_tone'];
-          followed_at: string | null;
         };
         Insert: {
           id?: string;
@@ -62,7 +155,6 @@ export type Database = {
           kind: Database['public']['Enums']['follow_kind'];
           detail: string;
           crest_tone?: Database['public']['Enums']['crest_tone'];
-          followed_at?: string | null;
         };
         Update: {
           id?: string;
@@ -71,9 +163,34 @@ export type Database = {
           kind?: Database['public']['Enums']['follow_kind'];
           detail?: string;
           crest_tone?: Database['public']['Enums']['crest_tone'];
-          followed_at?: string | null;
         };
         Relationships: [];
+      };
+      user_follows: {
+        Row: {
+          user_id: string;
+          target_id: string;
+          followed_at: string;
+        };
+        Insert: {
+          user_id?: string;
+          target_id: string;
+          followed_at?: string;
+        };
+        Update: {
+          user_id?: string;
+          target_id?: string;
+          followed_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'user_follows_target_id_fkey';
+            columns: ['target_id'];
+            isOneToOne: false;
+            referencedRelation: 'follow_targets';
+            referencedColumns: ['id'];
+          },
+        ];
       };
       matches: {
         Row: {
@@ -92,7 +209,6 @@ export type Database = {
           away_score: number | null;
           goal_minutes: number[];
           last_event: string | null;
-          pinned_at: string | null;
           updated_at: string;
         };
         Insert: {
@@ -111,7 +227,6 @@ export type Database = {
           away_score?: number | null;
           goal_minutes?: number[];
           last_event?: string | null;
-          pinned_at?: string | null;
           updated_at?: string;
         };
         Update: {
@@ -130,10 +245,35 @@ export type Database = {
           away_score?: number | null;
           goal_minutes?: number[];
           last_event?: string | null;
-          pinned_at?: string | null;
           updated_at?: string;
         };
         Relationships: [];
+      };
+      user_pins: {
+        Row: {
+          user_id: string;
+          match_id: string;
+          pinned_at: string;
+        };
+        Insert: {
+          user_id?: string;
+          match_id: string;
+          pinned_at?: string;
+        };
+        Update: {
+          user_id?: string;
+          match_id?: string;
+          pinned_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'user_pins_match_id_fkey';
+            columns: ['match_id'];
+            isOneToOne: false;
+            referencedRelation: 'matches';
+            referencedColumns: ['id'];
+          },
+        ];
       };
       rumour_threads: {
         Row: {
@@ -170,8 +310,7 @@ export type Database = {
           id: string;
           thread_id: string;
           published_at: string;
-          source_name: string;
-          source_rating: number;
+          source_id: string;
           stance: Database['public']['Enums']['report_stance'];
           stage: Database['public']['Enums']['deal_stage'] | null;
           claim: string;
@@ -181,8 +320,7 @@ export type Database = {
           id?: string;
           thread_id: string;
           published_at: string;
-          source_name: string;
-          source_rating: number;
+          source_id: string;
           stance: Database['public']['Enums']['report_stance'];
           stage?: Database['public']['Enums']['deal_stage'] | null;
           claim: string;
@@ -192,8 +330,7 @@ export type Database = {
           id?: string;
           thread_id?: string;
           published_at?: string;
-          source_name?: string;
-          source_rating?: number;
+          source_id?: string;
           stance?: Database['public']['Enums']['report_stance'];
           stage?: Database['public']['Enums']['deal_stage'] | null;
           claim?: string;
@@ -207,46 +344,14 @@ export type Database = {
             referencedRelation: 'rumour_threads';
             referencedColumns: ['id'];
           },
+          {
+            foreignKeyName: 'rumour_reports_source_id_fkey';
+            columns: ['source_id'];
+            isOneToOne: false;
+            referencedRelation: 'news_sources';
+            referencedColumns: ['id'];
+          },
         ];
-      };
-      news_sources: {
-        Row: {
-          id: string;
-          name: string;
-          kind: string | null;
-          url: string;
-          covers: string[];
-          enabled: boolean;
-          rating: number;
-          stories_this_month: number | null;
-          suggestion_reason: string | null;
-          added_at: string | null;
-        };
-        Insert: {
-          id?: string;
-          name: string;
-          kind?: string | null;
-          url: string;
-          covers?: string[];
-          enabled?: boolean;
-          rating?: number;
-          stories_this_month?: number | null;
-          suggestion_reason?: string | null;
-          added_at?: string | null;
-        };
-        Update: {
-          id?: string;
-          name?: string;
-          kind?: string | null;
-          url?: string;
-          covers?: string[];
-          enabled?: boolean;
-          rating?: number;
-          stories_this_month?: number | null;
-          suggestion_reason?: string | null;
-          added_at?: string | null;
-        };
-        Relationships: [];
       };
       creators: {
         Row: {
@@ -262,7 +367,6 @@ export type Database = {
           found_via: string | null;
           covers: string[];
           suggested: boolean;
-          followed_at: string | null;
         };
         Insert: {
           id?: string;
@@ -277,7 +381,6 @@ export type Database = {
           found_via?: string | null;
           covers?: string[];
           suggested?: boolean;
-          followed_at?: string | null;
         };
         Update: {
           id?: string;
@@ -292,9 +395,34 @@ export type Database = {
           found_via?: string | null;
           covers?: string[];
           suggested?: boolean;
-          followed_at?: string | null;
         };
         Relationships: [];
+      };
+      user_creators: {
+        Row: {
+          user_id: string;
+          creator_id: string;
+          followed_at: string;
+        };
+        Insert: {
+          user_id?: string;
+          creator_id: string;
+          followed_at?: string;
+        };
+        Update: {
+          user_id?: string;
+          creator_id?: string;
+          followed_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'user_creators_creator_id_fkey';
+            columns: ['creator_id'];
+            isOneToOne: false;
+            referencedRelation: 'creators';
+            referencedColumns: ['id'];
+          },
+        ];
       };
       app_settings: {
         Row: {
@@ -315,9 +443,52 @@ export type Database = {
         Relationships: [];
       };
     };
-    Views: { [_ in never]: never };
-    Functions: { [_ in never]: never };
+    Views: {
+      my_stories: {
+        Row: {
+          id: string;
+          published_at: string;
+          type: Database['public']['Enums']['story_type'];
+          headline: string;
+          url: string | null;
+          club: string;
+          competition: string;
+          source_id: string;
+          created_at: string;
+          source_name: string;
+          source_rating: number;
+        };
+        Relationships: [];
+      };
+      my_rumour_reports: {
+        Row: {
+          id: string;
+          thread_id: string;
+          published_at: string;
+          source_id: string;
+          stance: Database['public']['Enums']['report_stance'];
+          stage: Database['public']['Enums']['deal_stage'] | null;
+          claim: string;
+          created_at: string;
+          source_name: string;
+          source_rating: number;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'rumour_reports_thread_id_fkey';
+            columns: ['thread_id'];
+            isOneToOne: false;
+            referencedRelation: 'rumour_threads';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+    };
+    Functions: {
+      is_admin: { Args: Record<PropertyKey, never>; Returns: boolean };
+    };
     Enums: {
+      user_role: 'admin' | 'guest';
       story_type: 'news' | 'transfer' | 'rumour';
       follow_kind: 'club' | 'league';
       crest_tone: 'neutral' | 'red' | 'indigo';

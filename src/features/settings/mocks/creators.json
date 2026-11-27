@@ -11,8 +11,7 @@
     "freshness": null,
     "found_via": null,
     "covers": ["Liverpool"],
-    "suggested": false,
-    "followed_at": "2026-11-02T09:00:00Z"
+    "suggested": false
   },
   {
     "id": "cr-tactics",
@@ -26,8 +25,7 @@
     "freshness": null,
     "found_via": null,
     "covers": [],
-    "suggested": false,
-    "followed_at": "2026-11-02T09:01:00Z"
+    "suggested": false
   },
   {
     "id": "cr-madrid",
@@ -41,8 +39,7 @@
     "freshness": null,
     "found_via": null,
     "covers": ["Real Madrid"],
-    "suggested": false,
-    "followed_at": null
+    "suggested": false
   },
   {
     "id": "cr-podcast",
@@ -56,8 +53,7 @@
     "freshness": null,
     "found_via": null,
     "covers": ["Premier League"],
-    "suggested": false,
-    "followed_at": "2026-11-02T09:02:00Z"
+    "suggested": false
   },
   {
     "id": "cr-newsletter",
@@ -71,8 +67,7 @@
     "freshness": null,
     "found_via": null,
     "covers": [],
-    "suggested": false,
-    "followed_at": null
+    "suggested": false
   },
   {
     "id": "cr-kop",
@@ -86,8 +81,7 @@
     "freshness": "New episode 2 days ago",
     "found_via": "Podcast Index",
     "covers": ["Liverpool"],
-    "suggested": false,
-    "followed_at": "2026-11-20T18:30:00Z"
+    "suggested": false
   },
   {
     "id": "cr-mersey",
@@ -101,8 +95,7 @@
     "freshness": "Uploads weekly",
     "found_via": "YouTube · cached daily",
     "covers": ["Liverpool"],
-    "suggested": true,
-    "followed_at": null
+    "suggested": true
   },
   {
     "id": "cr-bulletin",
@@ -116,8 +109,7 @@
     "freshness": "New episode yesterday",
     "found_via": "Podcast Index",
     "covers": ["Real Madrid"],
-    "suggested": true,
-    "followed_at": null
+    "suggested": true
   },
   {
     "id": "cr-redsrep",
@@ -131,8 +123,7 @@
     "freshness": "Posts daily",
     "found_via": "Bluesky search",
     "covers": ["Liverpool"],
-    "suggested": true,
-    "followed_at": null
+    "suggested": true
   },
   {
     "id": "cr-madridlab",
@@ -146,8 +137,7 @@
     "freshness": "Uploads twice a week",
     "found_via": "YouTube · cached daily",
     "covers": ["Real Madrid"],
-    "suggested": true,
-    "followed_at": null
+    "suggested": true
   },
   {
     "id": "cr-tacticshour",
@@ -161,8 +151,7 @@
     "freshness": "New episode 4 days ago",
     "found_via": "Apple Podcasts",
     "covers": ["Premier League"],
-    "suggested": true,
-    "followed_at": null
+    "suggested": true
   },
   {
     "id": "cr-ledger",
@@ -176,8 +165,7 @@
     "freshness": "Last issue Friday",
     "found_via": "RSS",
     "covers": ["Premier League"],
-    "suggested": true,
-    "followed_at": null
+    "suggested": true
   },
   {
     "id": "cr-redpass",
@@ -191,8 +179,7 @@
     "freshness": "New episode 5 days ago",
     "found_via": "Apple Podcasts",
     "covers": ["Liverpool"],
-    "suggested": false,
-    "followed_at": null
+    "suggested": false
   },
   {
     "id": "cr-lalocal",
@@ -206,8 +193,7 @@
     "freshness": "Posts daily",
     "found_via": "Mastodon search",
     "covers": ["La Liga"],
-    "suggested": false,
-    "followed_at": null
+    "suggested": false
   },
   {
     "id": "cr-lowdown",
@@ -221,7 +207,6 @@
     "freshness": "New episode 3 days ago",
     "found_via": "Podcast Index",
     "covers": ["La Liga"],
-    "suggested": false,
-    "followed_at": null
+    "suggested": false
   }
 ]
