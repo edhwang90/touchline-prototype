@@ -7,6 +7,7 @@ import profileRows from '../mocks/profiles.json';
 import { profileSchema } from '../schemas/profile.schema';
 import type { Profile } from '../types/auth.types';
 import { MOCK_USER_ID } from './authService';
+import { guestSession, isGuest } from './guestSession';
 
 type ProfileRow = Database['public']['Tables']['profiles']['Row'];
 
@@ -25,11 +26,12 @@ export const toProfile = (row: ProfileRow): Profile => {
 
 /**
  * Reads profiles and deletes accounts in Supabase, or in mocks when `VITE_USE_MOCKS=true`, where
- * the signed-in user is the admin. RLS shows a guest only their own profile, and the admin all.
+ * the signed-in user is the admin. A guest has no profile row: their role is always guest.
  */
 export const profileService = {
-  /** The signed-in user's profile, with their role. */
+  /** The user's profile, with their role. A guest's needs no network call. */
   async getMyProfile(): Promise<Profile> {
+    if (isGuest()) return { userId: 'guest', role: 'guest' };
     const userId = env.useMocks
       ? MOCK_USER_ID
       : (await supabase.auth.getSession()).data.session?.user.id;
@@ -81,10 +83,12 @@ export const profileService = {
   },
 
   /**
-   * Deletes the signed-in guest's account and all their data through the delete-account Edge
+   * For a guest, erases everything they saved in this browser and ends the guest session.
+   * Otherwise deletes the signed-in account and all its data through the delete-account Edge
    * Function, then ends the session on this device. The admin's account is refused.
    */
   async deleteMyAccount(): Promise<void> {
+    if (isGuest()) return guestSession.erase();
     if (env.useMocks) {
       if (mockProfiles.some((p) => p.user_id === MOCK_USER_ID && p.role === 'admin')) {
         throw new Error(ADMIN_CANT_DELETE);

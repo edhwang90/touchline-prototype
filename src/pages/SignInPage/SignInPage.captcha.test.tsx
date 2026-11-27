@@ -45,10 +45,10 @@ describe('SignInPage with Turnstile', () => {
     delete window.turnstile;
   });
 
-  it('waits for the check, then signs up or in with its token and asks for a new one', async () => {
+  it('waits for the check, then signs in with its token and asks for a new one', async () => {
     signInWithOtp.mockResolvedValue({ data: { user: null, session: null }, error: null });
     renderWithProviders(<SignInPage />, { route: '/sign-in' });
-    await userEvent.type(screen.getByLabelText('Email'), 'new@example.com');
+    await userEvent.type(screen.getByLabelText('Email'), 'admin@example.com');
     const submit = screen.getByRole('button', { name: 'Email me a link' });
     expect(submit).toBeDisabled();
 
@@ -58,10 +58,11 @@ describe('SignInPage with Turnstile', () => {
     expect(submit).toBeEnabled();
     await userEvent.click(submit);
 
+    // Only the admin signs in by email, so no new account is made.
     expect(signInWithOtp).toHaveBeenCalledWith({
-      email: 'new@example.com',
+      email: 'admin@example.com',
       options: {
-        shouldCreateUser: true,
+        shouldCreateUser: false,
         emailRedirectTo: window.location.origin,
         captchaToken: 'turnstile-token',
       },
@@ -78,5 +79,20 @@ describe('SignInPage with Turnstile', () => {
     expect(submit).toBeEnabled();
     act(() => options?.['expired-callback']());
     expect(submit).toBeDisabled();
+  });
+
+  it('says only the admin signs in with email when the address has no account', async () => {
+    signInWithOtp.mockResolvedValue({
+      data: { user: null, session: null },
+      error: { code: 'otp_disabled', message: 'Signups not allowed for otp' },
+    });
+    renderWithProviders(<SignInPage />, { route: '/sign-in' });
+    await userEvent.type(screen.getByLabelText('Email'), 'stranger@example.com');
+    act(() => options?.callback('turnstile-token'));
+    await userEvent.click(screen.getByRole('button', { name: 'Email me a link' }));
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'Couldn’t send the link: Only the admin signs in with email.',
+    );
   });
 });

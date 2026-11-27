@@ -4,6 +4,8 @@ import { afterEach, vi } from 'vitest';
 
 afterEach(() => {
   cleanup();
+  // A guest's session and tables live in localStorage, so each test starts with none.
+  localStorage.clear();
 });
 
 // jsdom has <dialog> but not showModal/close. Toggle `open` and fire "close" like a browser does.
