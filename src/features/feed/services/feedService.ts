@@ -56,10 +56,13 @@ const getMockPage = async (
   offset: number,
 ): Promise<FeedPage> => {
   const sources = await newsSourcesService.getSources();
-  const matching = toMyStories(storyRows as StoryTableRow[], sources)
+  // Newest first. Sorted as table rows, whose dates can't be null, before becoming view rows.
+  const newestFirst = (storyRows as StoryTableRow[]).toSorted((a, b) =>
+    b.published_at.localeCompare(a.published_at),
+  );
+  const matching = toMyStories(newestFirst, sources)
     .filter((row) => filter === 'all' || row.type === filter)
-    .filter((row) => !scope || row.club === scope || row.competition === scope)
-    .sort((a, b) => b.published_at.localeCompare(a.published_at));
+    .filter((row) => !scope || row.club === scope || row.competition === scope);
   return toPage(matching.slice(offset, offset + pageSize(offset)), matching.length, offset);
 };
 

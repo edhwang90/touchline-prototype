@@ -25,24 +25,29 @@ const MOCK_TODAY = Date.UTC(2026, 10, 28);
 
 /** Maps a thread row and its reports (snake_case) to a parsed app `RumourThread`, newest report first. */
 export const toRumourThread = (row: ThreadRow): RumourThread => {
-  return rumourThreadSchema.parse({
+  // Parse before sorting: view columns are typed nullable, and the schema rejects nulls.
+  const thread = rumourThreadSchema.parse({
     id: row.id,
     club: row.club,
     direction: row.direction,
     window: row.transfer_window,
     title: row.title,
     summary: row.summary,
-    reports: row.my_rumour_reports
-      .toSorted((a, b) => Date.parse(b.published_at) - Date.parse(a.published_at))
-      .map((report) => ({
-        id: report.id,
-        publishedAt: report.published_at,
-        source: { name: report.source_name, rating: report.source_rating },
-        stance: report.stance,
-        movedTo: report.stage,
-        claim: report.claim,
-      })),
+    reports: row.my_rumour_reports.map((report) => ({
+      id: report.id,
+      publishedAt: report.published_at,
+      source: { name: report.source_name, rating: report.source_rating },
+      stance: report.stance,
+      movedTo: report.stage,
+      claim: report.claim,
+    })),
   });
+  return {
+    ...thread,
+    reports: thread.reports.toSorted(
+      (a, b) => Date.parse(b.publishedAt) - Date.parse(a.publishedAt),
+    ),
+  };
 };
 
 /**

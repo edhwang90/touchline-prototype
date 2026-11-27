@@ -1,512 +1,706 @@
-// Placeholder until the first `pnpm db:types`, which overwrites this file with the real schema.
-// After that, never edit it by hand.
-
-export type Json = string | number | boolean | null | { [key: string]: Json | undefined } | Json[];
+export type Json =
+  | string
+  | number
+  | boolean
+  | null
+  | { [key: string]: Json | undefined }
+  | Json[]
 
 export type Database = {
+  // Allows to automatically instantiate createClient with right options
+  // instead of createClient<Database, { PostgrestVersion: 'XX' }>(URL, KEY)
+  __InternalSupabase: {
+    PostgrestVersion: "17.1"
+  }
   public: {
     Tables: {
-      profiles: {
-        Row: {
-          user_id: string;
-          role: Database['public']['Enums']['user_role'];
-          created_at: string;
-        };
-        Insert: {
-          user_id: string;
-          role?: Database['public']['Enums']['user_role'];
-          created_at?: string;
-        };
-        Update: {
-          user_id?: string;
-          role?: Database['public']['Enums']['user_role'];
-          created_at?: string;
-        };
-        Relationships: [];
-      };
-      news_sources: {
-        Row: {
-          id: string;
-          name: string;
-          kind: string | null;
-          url: string;
-          covers: string[];
-          default_rating: number;
-          is_default: boolean;
-          suggestion_reason: string | null;
-          stories_this_month: number | null;
-          created_at: string;
-        };
-        Insert: {
-          id?: string;
-          name: string;
-          kind?: string | null;
-          url: string;
-          covers?: string[];
-          default_rating?: number;
-          is_default?: boolean;
-          suggestion_reason?: string | null;
-          stories_this_month?: number | null;
-          created_at?: string;
-        };
-        Update: {
-          id?: string;
-          name?: string;
-          kind?: string | null;
-          url?: string;
-          covers?: string[];
-          default_rating?: number;
-          is_default?: boolean;
-          suggestion_reason?: string | null;
-          stories_this_month?: number | null;
-          created_at?: string;
-        };
-        Relationships: [];
-      };
-      user_sources: {
-        Row: {
-          user_id: string;
-          source_id: string;
-          enabled: boolean;
-          rating: number;
-          added_at: string;
-        };
-        Insert: {
-          user_id?: string;
-          source_id: string;
-          enabled?: boolean;
-          rating: number;
-          added_at?: string;
-        };
-        Update: {
-          user_id?: string;
-          source_id?: string;
-          enabled?: boolean;
-          rating?: number;
-          added_at?: string;
-        };
-        Relationships: [
-          {
-            foreignKeyName: 'user_sources_source_id_fkey';
-            columns: ['source_id'];
-            isOneToOne: false;
-            referencedRelation: 'news_sources';
-            referencedColumns: ['id'];
-          },
-        ];
-      };
-      stories: {
-        Row: {
-          id: string;
-          published_at: string;
-          type: Database['public']['Enums']['story_type'];
-          headline: string;
-          url: string | null;
-          club: string;
-          competition: string;
-          source_id: string;
-          created_at: string;
-        };
-        Insert: {
-          id?: string;
-          published_at: string;
-          type: Database['public']['Enums']['story_type'];
-          headline: string;
-          url?: string | null;
-          club: string;
-          competition: string;
-          source_id: string;
-          created_at?: string;
-        };
-        Update: {
-          id?: string;
-          published_at?: string;
-          type?: Database['public']['Enums']['story_type'];
-          headline?: string;
-          url?: string | null;
-          club?: string;
-          competition?: string;
-          source_id?: string;
-          created_at?: string;
-        };
-        Relationships: [
-          {
-            foreignKeyName: 'stories_source_id_fkey';
-            columns: ['source_id'];
-            isOneToOne: false;
-            referencedRelation: 'news_sources';
-            referencedColumns: ['id'];
-          },
-        ];
-      };
-      follow_targets: {
-        Row: {
-          id: string;
-          name: string;
-          code: string;
-          kind: Database['public']['Enums']['follow_kind'];
-          detail: string;
-          crest_tone: Database['public']['Enums']['crest_tone'];
-        };
-        Insert: {
-          id?: string;
-          name: string;
-          code: string;
-          kind: Database['public']['Enums']['follow_kind'];
-          detail: string;
-          crest_tone?: Database['public']['Enums']['crest_tone'];
-        };
-        Update: {
-          id?: string;
-          name?: string;
-          code?: string;
-          kind?: Database['public']['Enums']['follow_kind'];
-          detail?: string;
-          crest_tone?: Database['public']['Enums']['crest_tone'];
-        };
-        Relationships: [];
-      };
-      user_follows: {
-        Row: {
-          user_id: string;
-          target_id: string;
-          followed_at: string;
-        };
-        Insert: {
-          user_id?: string;
-          target_id: string;
-          followed_at?: string;
-        };
-        Update: {
-          user_id?: string;
-          target_id?: string;
-          followed_at?: string;
-        };
-        Relationships: [
-          {
-            foreignKeyName: 'user_follows_target_id_fkey';
-            columns: ['target_id'];
-            isOneToOne: false;
-            referencedRelation: 'follow_targets';
-            referencedColumns: ['id'];
-          },
-        ];
-      };
-      matches: {
-        Row: {
-          id: string;
-          competition: string;
-          round: string;
-          venue: string;
-          kickoff_at: string;
-          status: Database['public']['Enums']['match_status'];
-          minute: number | null;
-          home_team: string;
-          away_team: string;
-          home_code: string;
-          away_code: string;
-          home_score: number | null;
-          away_score: number | null;
-          goal_minutes: number[];
-          last_event: string | null;
-          updated_at: string;
-        };
-        Insert: {
-          id?: string;
-          competition: string;
-          round: string;
-          venue: string;
-          kickoff_at: string;
-          status: Database['public']['Enums']['match_status'];
-          minute?: number | null;
-          home_team: string;
-          away_team: string;
-          home_code: string;
-          away_code: string;
-          home_score?: number | null;
-          away_score?: number | null;
-          goal_minutes?: number[];
-          last_event?: string | null;
-          updated_at?: string;
-        };
-        Update: {
-          id?: string;
-          competition?: string;
-          round?: string;
-          venue?: string;
-          kickoff_at?: string;
-          status?: Database['public']['Enums']['match_status'];
-          minute?: number | null;
-          home_team?: string;
-          away_team?: string;
-          home_code?: string;
-          away_code?: string;
-          home_score?: number | null;
-          away_score?: number | null;
-          goal_minutes?: number[];
-          last_event?: string | null;
-          updated_at?: string;
-        };
-        Relationships: [];
-      };
-      user_pins: {
-        Row: {
-          user_id: string;
-          match_id: string;
-          pinned_at: string;
-        };
-        Insert: {
-          user_id?: string;
-          match_id: string;
-          pinned_at?: string;
-        };
-        Update: {
-          user_id?: string;
-          match_id?: string;
-          pinned_at?: string;
-        };
-        Relationships: [
-          {
-            foreignKeyName: 'user_pins_match_id_fkey';
-            columns: ['match_id'];
-            isOneToOne: false;
-            referencedRelation: 'matches';
-            referencedColumns: ['id'];
-          },
-        ];
-      };
-      rumour_threads: {
-        Row: {
-          id: string;
-          club: string;
-          direction: Database['public']['Enums']['transfer_direction'];
-          transfer_window: Database['public']['Enums']['transfer_window'];
-          title: string;
-          summary: string;
-          created_at: string;
-        };
-        Insert: {
-          id?: string;
-          club: string;
-          direction: Database['public']['Enums']['transfer_direction'];
-          transfer_window: Database['public']['Enums']['transfer_window'];
-          title: string;
-          summary: string;
-          created_at?: string;
-        };
-        Update: {
-          id?: string;
-          club?: string;
-          direction?: Database['public']['Enums']['transfer_direction'];
-          transfer_window?: Database['public']['Enums']['transfer_window'];
-          title?: string;
-          summary?: string;
-          created_at?: string;
-        };
-        Relationships: [];
-      };
-      rumour_reports: {
-        Row: {
-          id: string;
-          thread_id: string;
-          published_at: string;
-          source_id: string;
-          stance: Database['public']['Enums']['report_stance'];
-          stage: Database['public']['Enums']['deal_stage'] | null;
-          claim: string;
-          created_at: string;
-        };
-        Insert: {
-          id?: string;
-          thread_id: string;
-          published_at: string;
-          source_id: string;
-          stance: Database['public']['Enums']['report_stance'];
-          stage?: Database['public']['Enums']['deal_stage'] | null;
-          claim: string;
-          created_at?: string;
-        };
-        Update: {
-          id?: string;
-          thread_id?: string;
-          published_at?: string;
-          source_id?: string;
-          stance?: Database['public']['Enums']['report_stance'];
-          stage?: Database['public']['Enums']['deal_stage'] | null;
-          claim?: string;
-          created_at?: string;
-        };
-        Relationships: [
-          {
-            foreignKeyName: 'rumour_reports_thread_id_fkey';
-            columns: ['thread_id'];
-            isOneToOne: false;
-            referencedRelation: 'rumour_threads';
-            referencedColumns: ['id'];
-          },
-          {
-            foreignKeyName: 'rumour_reports_source_id_fkey';
-            columns: ['source_id'];
-            isOneToOne: false;
-            referencedRelation: 'news_sources';
-            referencedColumns: ['id'];
-          },
-        ];
-      };
-      creators: {
-        Row: {
-          id: string;
-          name: string;
-          initials: string;
-          platform: Database['public']['Enums']['creator_platform'];
-          handle: string | null;
-          focus: string | null;
-          about: string | null;
-          stat: string | null;
-          freshness: string | null;
-          found_via: string | null;
-          covers: string[];
-          suggested: boolean;
-        };
-        Insert: {
-          id?: string;
-          name: string;
-          initials: string;
-          platform: Database['public']['Enums']['creator_platform'];
-          handle?: string | null;
-          focus?: string | null;
-          about?: string | null;
-          stat?: string | null;
-          freshness?: string | null;
-          found_via?: string | null;
-          covers?: string[];
-          suggested?: boolean;
-        };
-        Update: {
-          id?: string;
-          name?: string;
-          initials?: string;
-          platform?: Database['public']['Enums']['creator_platform'];
-          handle?: string | null;
-          focus?: string | null;
-          about?: string | null;
-          stat?: string | null;
-          freshness?: string | null;
-          found_via?: string | null;
-          covers?: string[];
-          suggested?: boolean;
-        };
-        Relationships: [];
-      };
-      user_creators: {
-        Row: {
-          user_id: string;
-          creator_id: string;
-          followed_at: string;
-        };
-        Insert: {
-          user_id?: string;
-          creator_id: string;
-          followed_at?: string;
-        };
-        Update: {
-          user_id?: string;
-          creator_id?: string;
-          followed_at?: string;
-        };
-        Relationships: [
-          {
-            foreignKeyName: 'user_creators_creator_id_fkey';
-            columns: ['creator_id'];
-            isOneToOne: false;
-            referencedRelation: 'creators';
-            referencedColumns: ['id'];
-          },
-        ];
-      };
       app_settings: {
         Row: {
-          id: boolean;
-          scores_provider: Database['public']['Enums']['scores_provider'] | null;
-          scores_key_last4: string | null;
-        };
+          id: boolean
+          scores_key_last4: string | null
+          scores_provider: Database["public"]["Enums"]["scores_provider"] | null
+        }
         Insert: {
-          id?: boolean;
-          scores_provider?: Database['public']['Enums']['scores_provider'] | null;
-          scores_key_last4?: string | null;
-        };
+          id?: boolean
+          scores_key_last4?: string | null
+          scores_provider?:
+            | Database["public"]["Enums"]["scores_provider"]
+            | null
+        }
         Update: {
-          id?: boolean;
-          scores_provider?: Database['public']['Enums']['scores_provider'] | null;
-          scores_key_last4?: string | null;
-        };
-        Relationships: [];
-      };
-    };
-    Views: {
-      my_stories: {
+          id?: boolean
+          scores_key_last4?: string | null
+          scores_provider?:
+            | Database["public"]["Enums"]["scores_provider"]
+            | null
+        }
+        Relationships: []
+      }
+      creators: {
         Row: {
-          id: string;
-          published_at: string;
-          type: Database['public']['Enums']['story_type'];
-          headline: string;
-          url: string | null;
-          club: string;
-          competition: string;
-          source_id: string;
-          created_at: string;
-          source_name: string;
-          source_rating: number;
-        };
-        Relationships: [];
-      };
-      my_rumour_reports: {
+          about: string | null
+          covers: string[]
+          focus: string | null
+          found_via: string | null
+          freshness: string | null
+          handle: string | null
+          id: string
+          initials: string
+          name: string
+          platform: Database["public"]["Enums"]["creator_platform"]
+          stat: string | null
+          suggested: boolean
+        }
+        Insert: {
+          about?: string | null
+          covers?: string[]
+          focus?: string | null
+          found_via?: string | null
+          freshness?: string | null
+          handle?: string | null
+          id?: string
+          initials: string
+          name: string
+          platform: Database["public"]["Enums"]["creator_platform"]
+          stat?: string | null
+          suggested?: boolean
+        }
+        Update: {
+          about?: string | null
+          covers?: string[]
+          focus?: string | null
+          found_via?: string | null
+          freshness?: string | null
+          handle?: string | null
+          id?: string
+          initials?: string
+          name?: string
+          platform?: Database["public"]["Enums"]["creator_platform"]
+          stat?: string | null
+          suggested?: boolean
+        }
+        Relationships: []
+      }
+      follow_targets: {
         Row: {
-          id: string;
-          thread_id: string;
-          published_at: string;
-          source_id: string;
-          stance: Database['public']['Enums']['report_stance'];
-          stage: Database['public']['Enums']['deal_stage'] | null;
-          claim: string;
-          created_at: string;
-          source_name: string;
-          source_rating: number;
-        };
+          code: string
+          crest_tone: Database["public"]["Enums"]["crest_tone"]
+          detail: string
+          id: string
+          kind: Database["public"]["Enums"]["follow_kind"]
+          name: string
+        }
+        Insert: {
+          code: string
+          crest_tone?: Database["public"]["Enums"]["crest_tone"]
+          detail: string
+          id?: string
+          kind: Database["public"]["Enums"]["follow_kind"]
+          name: string
+        }
+        Update: {
+          code?: string
+          crest_tone?: Database["public"]["Enums"]["crest_tone"]
+          detail?: string
+          id?: string
+          kind?: Database["public"]["Enums"]["follow_kind"]
+          name?: string
+        }
+        Relationships: []
+      }
+      matches: {
+        Row: {
+          away_code: string
+          away_score: number | null
+          away_team: string
+          competition: string
+          goal_minutes: number[]
+          home_code: string
+          home_score: number | null
+          home_team: string
+          id: string
+          kickoff_at: string
+          last_event: string | null
+          minute: number | null
+          round: string
+          status: Database["public"]["Enums"]["match_status"]
+          updated_at: string
+          venue: string
+        }
+        Insert: {
+          away_code: string
+          away_score?: number | null
+          away_team: string
+          competition: string
+          goal_minutes?: number[]
+          home_code: string
+          home_score?: number | null
+          home_team: string
+          id?: string
+          kickoff_at: string
+          last_event?: string | null
+          minute?: number | null
+          round: string
+          status: Database["public"]["Enums"]["match_status"]
+          updated_at?: string
+          venue: string
+        }
+        Update: {
+          away_code?: string
+          away_score?: number | null
+          away_team?: string
+          competition?: string
+          goal_minutes?: number[]
+          home_code?: string
+          home_score?: number | null
+          home_team?: string
+          id?: string
+          kickoff_at?: string
+          last_event?: string | null
+          minute?: number | null
+          round?: string
+          status?: Database["public"]["Enums"]["match_status"]
+          updated_at?: string
+          venue?: string
+        }
+        Relationships: []
+      }
+      news_sources: {
+        Row: {
+          covers: string[]
+          created_at: string
+          default_rating: number
+          id: string
+          is_default: boolean
+          kind: string | null
+          name: string
+          stories_this_month: number | null
+          suggestion_reason: string | null
+          url: string
+        }
+        Insert: {
+          covers?: string[]
+          created_at?: string
+          default_rating?: number
+          id?: string
+          is_default?: boolean
+          kind?: string | null
+          name: string
+          stories_this_month?: number | null
+          suggestion_reason?: string | null
+          url: string
+        }
+        Update: {
+          covers?: string[]
+          created_at?: string
+          default_rating?: number
+          id?: string
+          is_default?: boolean
+          kind?: string | null
+          name?: string
+          stories_this_month?: number | null
+          suggestion_reason?: string | null
+          url?: string
+        }
+        Relationships: []
+      }
+      profiles: {
+        Row: {
+          created_at: string
+          role: Database["public"]["Enums"]["user_role"]
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          role?: Database["public"]["Enums"]["user_role"]
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          role?: Database["public"]["Enums"]["user_role"]
+          user_id?: string
+        }
+        Relationships: []
+      }
+      rumour_reports: {
+        Row: {
+          claim: string
+          created_at: string
+          id: string
+          published_at: string
+          source_id: string
+          stage: Database["public"]["Enums"]["deal_stage"] | null
+          stance: Database["public"]["Enums"]["report_stance"]
+          thread_id: string
+        }
+        Insert: {
+          claim: string
+          created_at?: string
+          id?: string
+          published_at: string
+          source_id: string
+          stage?: Database["public"]["Enums"]["deal_stage"] | null
+          stance: Database["public"]["Enums"]["report_stance"]
+          thread_id: string
+        }
+        Update: {
+          claim?: string
+          created_at?: string
+          id?: string
+          published_at?: string
+          source_id?: string
+          stage?: Database["public"]["Enums"]["deal_stage"] | null
+          stance?: Database["public"]["Enums"]["report_stance"]
+          thread_id?: string
+        }
         Relationships: [
           {
-            foreignKeyName: 'rumour_reports_thread_id_fkey';
-            columns: ['thread_id'];
-            isOneToOne: false;
-            referencedRelation: 'rumour_threads';
-            referencedColumns: ['id'];
+            foreignKeyName: "rumour_reports_source_id_fkey"
+            columns: ["source_id"]
+            isOneToOne: false
+            referencedRelation: "news_sources"
+            referencedColumns: ["id"]
           },
-        ];
-      };
-    };
+          {
+            foreignKeyName: "rumour_reports_thread_id_fkey"
+            columns: ["thread_id"]
+            isOneToOne: false
+            referencedRelation: "rumour_threads"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      rumour_threads: {
+        Row: {
+          club: string
+          created_at: string
+          direction: Database["public"]["Enums"]["transfer_direction"]
+          id: string
+          summary: string
+          title: string
+          transfer_window: Database["public"]["Enums"]["transfer_window"]
+        }
+        Insert: {
+          club: string
+          created_at?: string
+          direction: Database["public"]["Enums"]["transfer_direction"]
+          id?: string
+          summary: string
+          title: string
+          transfer_window: Database["public"]["Enums"]["transfer_window"]
+        }
+        Update: {
+          club?: string
+          created_at?: string
+          direction?: Database["public"]["Enums"]["transfer_direction"]
+          id?: string
+          summary?: string
+          title?: string
+          transfer_window?: Database["public"]["Enums"]["transfer_window"]
+        }
+        Relationships: []
+      }
+      stories: {
+        Row: {
+          club: string
+          competition: string
+          created_at: string
+          headline: string
+          id: string
+          published_at: string
+          source_id: string
+          type: Database["public"]["Enums"]["story_type"]
+          url: string | null
+        }
+        Insert: {
+          club: string
+          competition: string
+          created_at?: string
+          headline: string
+          id?: string
+          published_at: string
+          source_id: string
+          type: Database["public"]["Enums"]["story_type"]
+          url?: string | null
+        }
+        Update: {
+          club?: string
+          competition?: string
+          created_at?: string
+          headline?: string
+          id?: string
+          published_at?: string
+          source_id?: string
+          type?: Database["public"]["Enums"]["story_type"]
+          url?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "stories_source_id_fkey"
+            columns: ["source_id"]
+            isOneToOne: false
+            referencedRelation: "news_sources"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      user_creators: {
+        Row: {
+          creator_id: string
+          followed_at: string
+          user_id: string
+        }
+        Insert: {
+          creator_id: string
+          followed_at?: string
+          user_id?: string
+        }
+        Update: {
+          creator_id?: string
+          followed_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "user_creators_creator_id_fkey"
+            columns: ["creator_id"]
+            isOneToOne: false
+            referencedRelation: "creators"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      user_follows: {
+        Row: {
+          followed_at: string
+          target_id: string
+          user_id: string
+        }
+        Insert: {
+          followed_at?: string
+          target_id: string
+          user_id?: string
+        }
+        Update: {
+          followed_at?: string
+          target_id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "user_follows_target_id_fkey"
+            columns: ["target_id"]
+            isOneToOne: false
+            referencedRelation: "follow_targets"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      user_pins: {
+        Row: {
+          match_id: string
+          pinned_at: string
+          user_id: string
+        }
+        Insert: {
+          match_id: string
+          pinned_at?: string
+          user_id?: string
+        }
+        Update: {
+          match_id?: string
+          pinned_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "user_pins_match_id_fkey"
+            columns: ["match_id"]
+            isOneToOne: false
+            referencedRelation: "matches"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      user_sources: {
+        Row: {
+          added_at: string
+          enabled: boolean
+          rating: number
+          source_id: string
+          user_id: string
+        }
+        Insert: {
+          added_at?: string
+          enabled?: boolean
+          rating: number
+          source_id: string
+          user_id?: string
+        }
+        Update: {
+          added_at?: string
+          enabled?: boolean
+          rating?: number
+          source_id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "user_sources_source_id_fkey"
+            columns: ["source_id"]
+            isOneToOne: false
+            referencedRelation: "news_sources"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+    }
+    Views: {
+      my_rumour_reports: {
+        Row: {
+          claim: string | null
+          created_at: string | null
+          id: string | null
+          published_at: string | null
+          source_id: string | null
+          source_name: string | null
+          source_rating: number | null
+          stage: Database["public"]["Enums"]["deal_stage"] | null
+          stance: Database["public"]["Enums"]["report_stance"] | null
+          thread_id: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "rumour_reports_source_id_fkey"
+            columns: ["source_id"]
+            isOneToOne: false
+            referencedRelation: "news_sources"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "rumour_reports_thread_id_fkey"
+            columns: ["thread_id"]
+            isOneToOne: false
+            referencedRelation: "rumour_threads"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      my_stories: {
+        Row: {
+          club: string | null
+          competition: string | null
+          created_at: string | null
+          headline: string | null
+          id: string | null
+          published_at: string | null
+          source_id: string | null
+          source_name: string | null
+          source_rating: number | null
+          type: Database["public"]["Enums"]["story_type"] | null
+          url: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "stories_source_id_fkey"
+            columns: ["source_id"]
+            isOneToOne: false
+            referencedRelation: "news_sources"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+    }
     Functions: {
-      is_admin: { Args: Record<PropertyKey, never>; Returns: boolean };
-    };
+      is_admin: { Args: never; Returns: boolean }
+    }
     Enums: {
-      user_role: 'admin' | 'guest';
-      story_type: 'news' | 'transfer' | 'rumour';
-      follow_kind: 'club' | 'league';
-      crest_tone: 'neutral' | 'red' | 'indigo';
-      match_status: 'scheduled' | 'live' | 'half_time' | 'finished';
-      transfer_direction: 'inbound' | 'outbound';
-      transfer_window: 'january' | 'summer';
-      deal_stage: 'rumour' | 'interest' | 'talks' | 'fee_agreed' | 'signed';
+      creator_platform:
+        | "bluesky"
+        | "mastodon"
+        | "youtube"
+        | "podcast"
+        | "newsletter"
+        | "x"
+      crest_tone: "neutral" | "red" | "indigo"
+      deal_stage: "rumour" | "interest" | "talks" | "fee_agreed" | "signed"
+      follow_kind: "club" | "league"
+      match_status: "scheduled" | "live" | "half_time" | "finished"
       report_stance:
-        | 'first_report'
-        | 'supports'
-        | 'new_detail'
-        | 'disputes'
-        | 'denies'
-        | 'confirms'
-        | 'fee_agreed';
-      creator_platform: 'bluesky' | 'mastodon' | 'youtube' | 'podcast' | 'newsletter' | 'x';
-      scores_provider: 'football_data' | 'api_football' | 'sportmonks' | 'thesportsdb';
-    };
-    CompositeTypes: { [_ in never]: never };
-  };
-};
+        | "first_report"
+        | "supports"
+        | "new_detail"
+        | "disputes"
+        | "denies"
+        | "confirms"
+        | "fee_agreed"
+      scores_provider:
+        | "football_data"
+        | "api_football"
+        | "sportmonks"
+        | "thesportsdb"
+      story_type: "news" | "transfer" | "rumour"
+      transfer_direction: "inbound" | "outbound"
+      transfer_window: "january" | "summer"
+      user_role: "admin" | "guest"
+    }
+    CompositeTypes: {
+      [_ in never]: never
+    }
+  }
+}
+
+type DatabaseWithoutInternals = Omit<Database, "__InternalSupabase">
+
+type DefaultSchema = DatabaseWithoutInternals[Extract<keyof Database, "public">]
+
+export type Tables<
+  DefaultSchemaTableNameOrOptions extends
+    | keyof (DefaultSchema["Tables"] & DefaultSchema["Views"])
+    | { schema: keyof DatabaseWithoutInternals },
+  TableName extends (DefaultSchemaTableNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof (DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"] &
+        DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Views"])
+    : never) = never,
+> = DefaultSchemaTableNameOrOptions extends {
+  schema: keyof DatabaseWithoutInternals
+}
+  ? (DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"] &
+      DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Views"])[TableName] extends {
+      Row: infer R
+    }
+    ? R
+    : never
+  : DefaultSchemaTableNameOrOptions extends keyof (DefaultSchema["Tables"] &
+        DefaultSchema["Views"])
+    ? (DefaultSchema["Tables"] &
+        DefaultSchema["Views"])[DefaultSchemaTableNameOrOptions] extends {
+        Row: infer R
+      }
+      ? R
+      : never
+    : never
+
+export type TablesInsert<
+  DefaultSchemaTableNameOrOptions extends
+    | keyof DefaultSchema["Tables"]
+    | { schema: keyof DatabaseWithoutInternals },
+  TableName extends (DefaultSchemaTableNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"]
+    : never) = never,
+> = DefaultSchemaTableNameOrOptions extends {
+  schema: keyof DatabaseWithoutInternals
+}
+  ? DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"][TableName] extends {
+      Insert: infer I
+    }
+    ? I
+    : never
+  : DefaultSchemaTableNameOrOptions extends keyof DefaultSchema["Tables"]
+    ? DefaultSchema["Tables"][DefaultSchemaTableNameOrOptions] extends {
+        Insert: infer I
+      }
+      ? I
+      : never
+    : never
+
+export type TablesUpdate<
+  DefaultSchemaTableNameOrOptions extends
+    | keyof DefaultSchema["Tables"]
+    | { schema: keyof DatabaseWithoutInternals },
+  TableName extends (DefaultSchemaTableNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"]
+    : never) = never,
+> = DefaultSchemaTableNameOrOptions extends {
+  schema: keyof DatabaseWithoutInternals
+}
+  ? DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"][TableName] extends {
+      Update: infer U
+    }
+    ? U
+    : never
+  : DefaultSchemaTableNameOrOptions extends keyof DefaultSchema["Tables"]
+    ? DefaultSchema["Tables"][DefaultSchemaTableNameOrOptions] extends {
+        Update: infer U
+      }
+      ? U
+      : never
+    : never
+
+export type Enums<
+  DefaultSchemaEnumNameOrOptions extends
+    | keyof DefaultSchema["Enums"]
+    | { schema: keyof DatabaseWithoutInternals },
+  EnumName extends (DefaultSchemaEnumNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof DatabaseWithoutInternals[DefaultSchemaEnumNameOrOptions["schema"]]["Enums"]
+    : never) = never,
+> = DefaultSchemaEnumNameOrOptions extends {
+  schema: keyof DatabaseWithoutInternals
+}
+  ? DatabaseWithoutInternals[DefaultSchemaEnumNameOrOptions["schema"]]["Enums"][EnumName]
+  : DefaultSchemaEnumNameOrOptions extends keyof DefaultSchema["Enums"]
+    ? DefaultSchema["Enums"][DefaultSchemaEnumNameOrOptions]
+    : never
+
+export type CompositeTypes<
+  PublicCompositeTypeNameOrOptions extends
+    | keyof DefaultSchema["CompositeTypes"]
+    | { schema: keyof DatabaseWithoutInternals },
+  CompositeTypeName extends (PublicCompositeTypeNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof DatabaseWithoutInternals[PublicCompositeTypeNameOrOptions["schema"]]["CompositeTypes"]
+    : never) = never,
+> = PublicCompositeTypeNameOrOptions extends {
+  schema: keyof DatabaseWithoutInternals
+}
+  ? DatabaseWithoutInternals[PublicCompositeTypeNameOrOptions["schema"]]["CompositeTypes"][CompositeTypeName]
+  : PublicCompositeTypeNameOrOptions extends keyof DefaultSchema["CompositeTypes"]
+    ? DefaultSchema["CompositeTypes"][PublicCompositeTypeNameOrOptions]
+    : never
+
+export const Constants = {
+  public: {
+    Enums: {
+      creator_platform: [
+        "bluesky",
+        "mastodon",
+        "youtube",
+        "podcast",
+        "newsletter",
+        "x",
+      ],
+      crest_tone: ["neutral", "red", "indigo"],
+      deal_stage: ["rumour", "interest", "talks", "fee_agreed", "signed"],
+      follow_kind: ["club", "league"],
+      match_status: ["scheduled", "live", "half_time", "finished"],
+      report_stance: [
+        "first_report",
+        "supports",
+        "new_detail",
+        "disputes",
+        "denies",
+        "confirms",
+        "fee_agreed",
+      ],
+      scores_provider: [
+        "football_data",
+        "api_football",
+        "sportmonks",
+        "thesportsdb",
+      ],
+      story_type: ["news", "transfer", "rumour"],
+      transfer_direction: ["inbound", "outbound"],
+      transfer_window: ["january", "summer"],
+      user_role: ["admin", "guest"],
+    },
+  },
+} as const
