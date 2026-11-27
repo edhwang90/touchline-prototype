@@ -23,6 +23,19 @@ export const authService = {
     return () => data.subscription.unsubscribe();
   },
 
+  /**
+   * Emails a magic link that signs the install's one user in and lands on Home.
+   * Never creates an account: public sign-ups are off. Does nothing with mocks on.
+   */
+  async sendMagicLink(email: string): Promise<void> {
+    if (env.useMocks) return;
+    const { error } = await supabase.auth.signInWithOtp({
+      email,
+      options: { shouldCreateUser: false, emailRedirectTo: window.location.origin },
+    });
+    if (error) throw error;
+  },
+
   /** Signs the user out. Does nothing with mocks on. */
   async signOut(): Promise<void> {
     if (env.useMocks) return;

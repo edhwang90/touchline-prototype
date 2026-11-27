@@ -1,14 +1,77 @@
-import '../placeholder.scss';
+import type { FormEvent } from 'react';
+import { Navigate } from 'react-router';
+import { Button } from '@/components/ui';
+import { PATHS } from '@/config/paths';
+import { useAuth, useSignIn } from '@/features/auth';
+import './SignInPage.scss';
 
-/** Sign in for the install's single user. The sign-in method is an open decision (see CLAUDE.md). */
+/** Sign in for the install's single user: email a magic link, then "Check your email". */
 export const SignInPage = () => {
+  const { status: authStatus } = useAuth();
+  const signIn = useSignIn();
+
+  if (authStatus === 'signed-in') return <Navigate to={PATHS.home} replace />;
+
+  const onSubmit = (event: FormEvent) => {
+    event.preventDefault();
+    signIn.submit();
+  };
+
   return (
-    <main className="placeholder-page">
-      <h1 className="placeholder-page-title">Sign in</h1>
-      <p className="placeholder-page-text">
-        Not built yet: the sign-in method is still an open decision. With VITE_USE_MOCKS=true you’re
-        signed in automatically.
-      </p>
+    <main className="sign-in-page">
+      <div className="sign-in-page-card">
+        <p className="sign-in-page-brand">
+          <span className="sign-in-page-logo" aria-hidden="true" />
+          Touchline
+        </p>
+
+        {signIn.status === 'sent' ? (
+          <section aria-labelledby="sign-in-heading" role="status">
+            <h1 id="sign-in-heading" className="sign-in-page-title">
+              Check your email
+            </h1>
+            <p className="sign-in-page-text">
+              We sent a sign-in link to <strong>{signIn.sentTo}</strong>. Open it on this device to
+              continue.
+            </p>
+            <Button className="sign-in-page-back" onClick={signIn.reset}>
+              Use a different email
+            </Button>
+          </section>
+        ) : (
+          <form aria-labelledby="sign-in-heading" onSubmit={onSubmit}>
+            <h1 id="sign-in-heading" className="sign-in-page-title">
+              Sign in
+            </h1>
+            <p className="sign-in-page-text">We’ll email you a link to sign in.</p>
+            <label className="sign-in-page-label" htmlFor="sign-in-email">
+              Email
+            </label>
+            <input
+              id="sign-in-email"
+              className="sign-in-page-input"
+              type="email"
+              autoComplete="email"
+              required
+              value={signIn.email}
+              onChange={(event) => signIn.setEmail(event.target.value)}
+            />
+            {signIn.status === 'error' && (
+              <p className="sign-in-page-error" role="alert">
+                Couldn’t send the link: {signIn.error}
+              </p>
+            )}
+            <Button
+              type="submit"
+              variant="primary"
+              className="sign-in-page-submit"
+              disabled={signIn.status === 'sending'}
+            >
+              {signIn.status === 'sending' ? 'Sending…' : 'Email me a link'}
+            </Button>
+          </form>
+        )}
+      </div>
     </main>
   );
 };

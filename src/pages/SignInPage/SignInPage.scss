@@ -1,0 +1,91 @@
+.sign-in-page {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 100vh;
+  padding: var(--space-lg);
+  background: var(--color-bg);
+}
+
+.sign-in-page-card {
+  width: 100%;
+  max-width: 380px;
+  padding: var(--space-xl);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+}
+
+.sign-in-page-brand {
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+  margin-bottom: var(--space-lg);
+  font-size: 1.0625rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+.sign-in-page-logo {
+  width: 14px;
+  height: 14px;
+  border-radius: 3px;
+  background: var(--color-accent);
+}
+
+.sign-in-page-title {
+  font-size: var(--text-xl);
+  font-weight: 700;
+}
+
+.sign-in-page-text {
+  margin-top: var(--space-xs);
+  font-size: var(--text-md);
+  color: var(--color-text-muted);
+  line-height: 1.5;
+
+  strong {
+    color: var(--color-text);
+    font-weight: 600;
+  }
+}
+
+.sign-in-page-label {
+  display: block;
+  margin-top: var(--space-lg);
+  margin-bottom: var(--space-xs);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  color: var(--color-text-secondary);
+}
+
+.sign-in-page-input {
+  width: 100%;
+  padding: 0.5625rem 0.75rem;
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font-size: var(--text-md);
+
+  &:focus-visible {
+    border-color: var(--color-accent);
+  }
+}
+
+.sign-in-page-error {
+  margin-top: var(--space-sm);
+  font-size: var(--text-sm);
+  color: var(--color-red-text);
+}
+
+.sign-in-page-submit {
+  width: 100%;
+  margin-top: var(--space-md);
+  padding: var(--space-sm) var(--space-md);
+  font-size: var(--text-md);
+}
+
+.sign-in-page-back {
+  margin-top: var(--space-lg);
+}
