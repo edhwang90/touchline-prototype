@@ -4,8 +4,8 @@ import { describe, expect, it, vi } from 'vitest';
 import { FollowingRail, type FollowingRailItem } from './FollowingRail';
 
 const items: FollowingRailItem[] = [
-  { name: 'Liverpool', crest: { code: 'LI', kind: 'club', tone: 'red' } },
-  { name: 'Premier League', crest: { code: 'PL', kind: 'league', tone: 'accent' } },
+  { name: 'Liverpool', crest: { code: 'LI', kind: 'club' } },
+  { name: 'Premier League', crest: { code: 'PL', kind: 'league' } },
 ];
 
 describe('FollowingRail', () => {

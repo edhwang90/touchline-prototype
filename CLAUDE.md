@@ -234,7 +234,9 @@ Page/Component → query hook (useQuery/useMutation) → service → supabase | 
 * Appearance (theme, time zone, clock) belongs to the device, in `uiStore`, not to the account.
 * Hosting: the frontend is hosted on Google Firebase Hosting. Supabase hosts the backend.
 * Scores provider: API-Football, on the free plan (100 requests a day). `poll-scores` refreshes live scores every 15 minutes, and only while a followed match is live.
-* `ingest-feeds` runs every 15 minutes.
+* `ingest-feeds` runs every 15 minutes. It skips feed items that name no club in `follow_targets`, because every story needs a club and a competition.
+* The catalog of clubs and leagues is the big five leagues and the Champions League for the current season, with every club in them, including Champions League clubs from other leagues. It's loaded by migration, from each competition's Wikipedia season page.
+* Crests: every club's crest is indigo and every league's is green. The colour comes from the kind, so no club or league has its own. The Everything item in the Following rail stays grey.
 * Settings banner copy: "Changes save to your Touchline server as you make them." for an account, and "Changes save in this browser as you make them." for a guest (the "Nothing is sent anywhere else" promise was dropped).
 * Rumour threads: name matching, no third-party text processing. `ingest-feeds` looks for known player names (squad lists cached from API-Football) and followed club names in each rumour item. A report joins the thread with the same player, club and transfer window; otherwise it opens a new thread.
 

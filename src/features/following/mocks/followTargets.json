@@ -1,14 +1,14 @@
 [
-  { "id": "ft-liverpool", "name": "Liverpool", "code": "LI", "kind": "club", "detail": "Premier League", "crest_tone": "red" },
-  { "id": "ft-real-madrid", "name": "Real Madrid", "code": "RM", "kind": "club", "detail": "La Liga", "crest_tone": "indigo" },
-  { "id": "ft-premier-league", "name": "Premier League", "code": "PL", "kind": "league", "detail": "England", "crest_tone": "neutral" },
-  { "id": "ft-la-liga", "name": "La Liga", "code": "LL", "kind": "league", "detail": "Spain", "crest_tone": "neutral" },
-  { "id": "ft-champions-league", "name": "Champions League", "code": "CL", "kind": "league", "detail": "Europe", "crest_tone": "neutral" },
-  { "id": "ft-chelsea", "name": "Chelsea", "code": "CH", "kind": "club", "detail": "Premier League", "crest_tone": "neutral" },
-  { "id": "ft-arsenal", "name": "Arsenal", "code": "AR", "kind": "club", "detail": "Premier League", "crest_tone": "neutral" },
-  { "id": "ft-napoli", "name": "Napoli", "code": "NA", "kind": "club", "detail": "Serie A", "crest_tone": "neutral" },
-  { "id": "ft-bayern", "name": "Bayern", "code": "BA", "kind": "club", "detail": "Bundesliga", "crest_tone": "neutral" },
-  { "id": "ft-serie-a", "name": "Serie A", "code": "SA", "kind": "league", "detail": "Italy", "crest_tone": "neutral" },
-  { "id": "ft-bundesliga", "name": "Bundesliga", "code": "BL", "kind": "league", "detail": "Germany", "crest_tone": "neutral" },
-  { "id": "ft-ligue-1", "name": "Ligue 1", "code": "L1", "kind": "league", "detail": "France", "crest_tone": "neutral" }
+  { "id": "ft-liverpool", "name": "Liverpool", "code": "LI", "kind": "club", "detail": "Premier League" },
+  { "id": "ft-real-madrid", "name": "Real Madrid", "code": "RM", "kind": "club", "detail": "La Liga" },
+  { "id": "ft-premier-league", "name": "Premier League", "code": "PL", "kind": "league", "detail": "England" },
+  { "id": "ft-la-liga", "name": "La Liga", "code": "LL", "kind": "league", "detail": "Spain" },
+  { "id": "ft-champions-league", "name": "Champions League", "code": "CL", "kind": "league", "detail": "Europe" },
+  { "id": "ft-chelsea", "name": "Chelsea", "code": "CH", "kind": "club", "detail": "Premier League" },
+  { "id": "ft-arsenal", "name": "Arsenal", "code": "AR", "kind": "club", "detail": "Premier League" },
+  { "id": "ft-napoli", "name": "Napoli", "code": "NA", "kind": "club", "detail": "Serie A" },
+  { "id": "ft-bayern", "name": "Bayern", "code": "BA", "kind": "club", "detail": "Bundesliga" },
+  { "id": "ft-serie-a", "name": "Serie A", "code": "SA", "kind": "league", "detail": "Italy" },
+  { "id": "ft-bundesliga", "name": "Bundesliga", "code": "BL", "kind": "league", "detail": "Germany" },
+  { "id": "ft-ligue-1", "name": "Ligue 1", "code": "L1", "kind": "league", "detail": "France" }
 ]

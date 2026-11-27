@@ -9,32 +9,17 @@
 
 .club-crest-club {
   border-radius: 50%;
-}
-
-.club-crest-league {
-  border-radius: 6px;
-}
-
-.club-crest-neutral {
-  background: var(--color-neutral-tint);
-  color: var(--color-text-secondary);
-}
-
-.club-crest-red {
-  background: var(--color-red-tint);
-  color: var(--color-red-text);
-}
-
-.club-crest-indigo {
   background: var(--color-indigo-tint);
   color: var(--color-transfer);
 }
 
-.club-crest-accent {
+.club-crest-league {
+  border-radius: 6px;
   background: var(--color-accent-tint);
   color: var(--color-accent-tint-text);
 }
 
+// After the kinds, so it overrides their colour.
 .club-crest-strong {
   background: var(--color-neutral-tint-strong);
   color: var(--color-text);

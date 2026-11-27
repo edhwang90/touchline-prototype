@@ -16,7 +16,7 @@ const makeFollowing = (
       id: 'ft-liverpool',
       name: 'Liverpool',
       detail: 'Premier League',
-      crest: { code: 'LI', kind: 'club', tone: 'red' },
+      crest: { code: 'LI', kind: 'club' },
     },
   ],
   competitions: [
@@ -24,7 +24,7 @@ const makeFollowing = (
       id: 'ft-la-liga',
       name: 'La Liga',
       detail: 'Spain',
-      crest: { code: 'LL', kind: 'league', tone: 'accent' },
+      crest: { code: 'LL', kind: 'league' },
     },
   ],
   suggestions: [{ id: 'ft-chelsea', name: 'Chelsea' }],

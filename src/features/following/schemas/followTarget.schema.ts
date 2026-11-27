@@ -7,7 +7,6 @@ export const followTargetSchema = z.object({
   code: z.string().min(1),
   kind: z.enum(['club', 'league']),
   detail: z.string().min(1),
-  crestTone: z.enum(['neutral', 'red', 'indigo']),
   /** Null when not followed. */
   followedAt: z.iso.datetime({ offset: true }).nullable(),
 });

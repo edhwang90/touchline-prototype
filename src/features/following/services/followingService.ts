@@ -26,7 +26,6 @@ export const toFollowTarget = (row: FollowTargetRow, followedAt: string | null):
     code: row.code,
     kind: row.kind,
     detail: row.detail,
-    crestTone: row.crest_tone,
     followedAt,
   });
 };

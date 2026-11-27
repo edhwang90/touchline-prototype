@@ -73,18 +73,11 @@ export const buildLivePanel = (
     return target?.kind === kind && target.followedAt !== null;
   };
 
-  const toSide = (side: MatchSide): PanelSide => {
-    const target = byName.get(side.name);
-    return {
-      ...side,
-      followed: followed(side.name, 'club'),
-      crest: {
-        code: side.code,
-        kind: 'club',
-        tone: target?.kind === 'club' ? target.crestTone : 'neutral',
-      },
-    };
-  };
+  const toSide = (side: MatchSide): PanelSide => ({
+    ...side,
+    followed: followed(side.name, 'club'),
+    crest: { code: side.code, kind: 'club' },
+  });
 
   const panel = matches.map((m): PanelMatch => {
     const home = toSide(m.home);
@@ -107,11 +100,7 @@ export const buildLivePanel = (
           competition,
           crest: target
             ? toCrest(target)
-            : {
-                code: competition.slice(0, 2).toUpperCase(),
-                kind: 'league' as const,
-                tone: 'neutral' as const,
-              },
+            : { code: competition.slice(0, 2).toUpperCase(), kind: 'league' as const },
           followed: isFollowed,
           followId: target && !isFollowed ? target.id : null,
           matches: list.filter((m) => m.competition === competition),

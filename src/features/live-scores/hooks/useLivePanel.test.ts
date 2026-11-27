@@ -35,8 +35,8 @@ describe('buildLivePanel', () => {
 
   it('marks followed clubs and gives them their crest colour', () => {
     const match = build().pinned.find((m) => m.id === 'm-liv-che');
-    expect(match?.home).toMatchObject({ followed: true, crest: { code: 'LIV', tone: 'red' } });
-    expect(match?.away).toMatchObject({ followed: false, crest: { code: 'CHE', tone: 'neutral' } });
+    expect(match?.home).toMatchObject({ followed: true, crest: { code: 'LIV' } });
+    expect(match?.away).toMatchObject({ followed: false, crest: { code: 'CHE' } });
     expect(match?.clock).toBe('58′');
   });
 

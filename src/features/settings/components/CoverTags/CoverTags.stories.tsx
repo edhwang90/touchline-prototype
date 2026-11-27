@@ -6,9 +6,9 @@ const meta = {
   component: CoverTags,
   args: {
     tags: [
-      { name: 'Liverpool', crest: { code: 'LI', kind: 'club', tone: 'red' } },
-      { name: 'Real Madrid', crest: { code: 'RM', kind: 'club', tone: 'indigo' } },
-      { name: 'Premier League', crest: { code: 'PL', kind: 'league', tone: 'accent' } },
+      { name: 'Liverpool', crest: { code: 'LI', kind: 'club' } },
+      { name: 'Real Madrid', crest: { code: 'RM', kind: 'club' } },
+      { name: 'Premier League', crest: { code: 'PL', kind: 'league' } },
     ],
   },
 } satisfies Meta<typeof CoverTags>;

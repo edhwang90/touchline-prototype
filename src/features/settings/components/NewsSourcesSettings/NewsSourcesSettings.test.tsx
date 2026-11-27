@@ -11,7 +11,7 @@ const rows: SourceRow[] = [
     ...official!,
     label: 'Official site (Liverpool)',
     activity: '23 this month',
-    tags: [{ name: 'Liverpool', crest: { code: 'LI', kind: 'club', tone: 'red' } }],
+    tags: [{ name: 'Liverpool', crest: { code: 'LI', kind: 'club' } }],
   },
   { ...aggregator!, label: 'Aggregator', activity: 'Paused', tags: [] },
 ];

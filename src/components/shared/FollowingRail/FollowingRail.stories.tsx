@@ -7,11 +7,11 @@ const meta = {
   component: FollowingRail,
   args: {
     items: [
-      { name: 'Liverpool', crest: { code: 'LI', kind: 'club', tone: 'red' } },
-      { name: 'Real Madrid', crest: { code: 'RM', kind: 'club', tone: 'indigo' } },
-      { name: 'Premier League', crest: { code: 'PL', kind: 'league', tone: 'accent' } },
-      { name: 'La Liga', crest: { code: 'LL', kind: 'league', tone: 'accent' } },
-      { name: 'Champions League', crest: { code: 'CL', kind: 'league', tone: 'accent' } },
+      { name: 'Liverpool', crest: { code: 'LI', kind: 'club' } },
+      { name: 'Real Madrid', crest: { code: 'RM', kind: 'club' } },
+      { name: 'Premier League', crest: { code: 'PL', kind: 'league' } },
+      { name: 'La Liga', crest: { code: 'LL', kind: 'league' } },
+      { name: 'Champions League', crest: { code: 'CL', kind: 'league' } },
     ],
     selected: null,
     onSelect: fn(),
@@ -32,7 +32,7 @@ export const JustFollowed: Story = {
   args: {
     items: [
       ...meta.args.items,
-      { name: 'Napoli', crest: { code: 'NA', kind: 'club', tone: 'neutral' }, isNew: true },
+      { name: 'Napoli', crest: { code: 'NA', kind: 'club' }, isNew: true },
     ],
   },
 };

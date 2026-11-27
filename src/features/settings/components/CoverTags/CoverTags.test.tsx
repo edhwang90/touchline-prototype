@@ -8,7 +8,7 @@ describe('CoverTags', () => {
       <p>
         <CoverTags
           tags={[
-            { name: 'Liverpool', crest: { code: 'LI', kind: 'club', tone: 'red' } },
+            { name: 'Liverpool', crest: { code: 'LI', kind: 'club' } },
             { name: 'Elsewhere FC', crest: null },
           ]}
         />

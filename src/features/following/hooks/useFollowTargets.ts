@@ -7,13 +7,8 @@ export const followingKeys = {
   all: ['following'] as const,
 };
 
-/** Crest for a catalog entry: clubs keep their colour, leagues turn accent once followed. */
-export const toCrest = (target: FollowTarget): Crest => {
-  if (target.kind === 'league') {
-    return { code: target.code, kind: 'league', tone: target.followedAt ? 'accent' : 'neutral' };
-  }
-  return { code: target.code, kind: 'club', tone: target.crestTone };
-};
+/** Crest for a catalog entry. Its colour comes from its kind. */
+export const toCrest = (target: FollowTarget): Crest => ({ code: target.code, kind: target.kind });
 
 /** Every club and league in the catalog, followed or not. */
 export const useFollowTargets = () => {

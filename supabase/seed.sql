@@ -31,19 +31,19 @@ from (values
 join public.news_sources ns on ns.url = s.source_url;
 
 -- Mirrors src/features/following/mocks/followTargets.json.
-insert into public.follow_targets (name, code, kind, detail, crest_tone) values
-  ('Liverpool', 'LI', 'club', 'Premier League', 'red'),
-  ('Real Madrid', 'RM', 'club', 'La Liga', 'indigo'),
-  ('Premier League', 'PL', 'league', 'England', 'neutral'),
-  ('La Liga', 'LL', 'league', 'Spain', 'neutral'),
-  ('Champions League', 'CL', 'league', 'Europe', 'neutral'),
-  ('Chelsea', 'CH', 'club', 'Premier League', 'neutral'),
-  ('Arsenal', 'AR', 'club', 'Premier League', 'neutral'),
-  ('Napoli', 'NA', 'club', 'Serie A', 'neutral'),
-  ('Bayern', 'BA', 'club', 'Bundesliga', 'neutral'),
-  ('Serie A', 'SA', 'league', 'Italy', 'neutral'),
-  ('Bundesliga', 'BL', 'league', 'Germany', 'neutral'),
-  ('Ligue 1', 'L1', 'league', 'France', 'neutral');
+insert into public.follow_targets (name, code, kind, detail) values
+  ('Liverpool', 'LI', 'club', 'Premier League'),
+  ('Real Madrid', 'RM', 'club', 'La Liga'),
+  ('Premier League', 'PL', 'league', 'England'),
+  ('La Liga', 'LL', 'league', 'Spain'),
+  ('Champions League', 'CL', 'league', 'Europe'),
+  ('Chelsea', 'CH', 'club', 'Premier League'),
+  ('Arsenal', 'AR', 'club', 'Premier League'),
+  ('Napoli', 'NA', 'club', 'Serie A'),
+  ('Bayern', 'BA', 'club', 'Bundesliga'),
+  ('Serie A', 'SA', 'league', 'Italy'),
+  ('Bundesliga', 'BL', 'league', 'Germany'),
+  ('Ligue 1', 'L1', 'league', 'France');
 
 -- Mirrors src/features/live-scores/mocks/matches.json (a few rows of each status).
 insert into public.matches (competition, round, venue, kickoff_at, status, minute, home_team, away_team, home_code, away_code, home_score, away_score, goal_minutes, last_event) values

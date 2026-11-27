@@ -54,7 +54,7 @@ describe('useFollowModal', () => {
     await waitFor(() => expect(result.current.rail.items).toHaveLength(6));
     expect(result.current.rail.items.at(-1)).toEqual({
       name: 'Napoli',
-      crest: { code: 'NA', kind: 'club', tone: 'neutral' },
+      crest: { code: 'NA', kind: 'club' },
       isNew: true,
     });
     expect(result.current.rail.items[0]?.isNew).toBe(false);
