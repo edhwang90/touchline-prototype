@@ -5,10 +5,17 @@ const envSchema = z
     VITE_SUPABASE_URL: z.url().optional(),
     VITE_SUPABASE_ANON_KEY: z.string().min(1).optional(),
     VITE_USE_MOCKS: z.enum(['true', 'false']).default('false'),
+    // Public by design: Turnstile site keys are meant to ship to the browser.
+    VITE_TURNSTILE_SITE_KEY: z.string().min(1).optional(),
   })
   .refine(
-    (e) => e.VITE_USE_MOCKS === 'true' || Boolean(e.VITE_SUPABASE_URL && e.VITE_SUPABASE_ANON_KEY),
-    { message: 'Set VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY, or set VITE_USE_MOCKS=true.' },
+    (e) =>
+      e.VITE_USE_MOCKS === 'true' ||
+      Boolean(e.VITE_SUPABASE_URL && e.VITE_SUPABASE_ANON_KEY && e.VITE_TURNSTILE_SITE_KEY),
+    {
+      message:
+        'Set VITE_SUPABASE_URL, VITE_SUPABASE_ANON_KEY and VITE_TURNSTILE_SITE_KEY, or set VITE_USE_MOCKS=true.',
+    },
   );
 
 const parsed = envSchema.parse(import.meta.env);
@@ -21,4 +28,6 @@ export const env = {
   supabaseUrl: parsed.VITE_SUPABASE_URL ?? 'http://localhost:54321',
   supabaseAnonKey: parsed.VITE_SUPABASE_ANON_KEY ?? 'mock-anon-key',
   useMocks: parsed.VITE_USE_MOCKS === 'true',
+  /** Null on mocks, which skip the Turnstile check. */
+  turnstileSiteKey: parsed.VITE_TURNSTILE_SITE_KEY ?? null,
 } as const;

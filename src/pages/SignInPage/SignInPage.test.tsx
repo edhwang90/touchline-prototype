@@ -34,7 +34,8 @@ describe('SignInPage', () => {
     await userEvent.type(screen.getByLabelText('Email'), ' me@example.com ');
     await userEvent.click(screen.getByRole('button', { name: 'Email me a link' }));
 
-    expect(send.mock.calls[0]?.[0]).toBe('me@example.com');
+    // Mocks skip Turnstile, so there's no token.
+    expect(send.mock.calls[0]?.[0]).toEqual({ email: 'me@example.com', captchaToken: null });
     expect(await screen.findByRole('heading', { name: 'Check your email' })).toBeInTheDocument();
     expect(screen.getByText('me@example.com')).toBeInTheDocument();
   });

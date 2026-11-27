@@ -73,6 +73,11 @@
   }
 }
 
+// Turnstile renders its widget in here.
+.sign-in-page-captcha {
+  margin-top: var(--space-md);
+}
+
 .sign-in-page-error {
   margin-top: var(--space-sm);
   font-size: var(--text-sm);

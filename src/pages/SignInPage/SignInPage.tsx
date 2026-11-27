@@ -5,7 +5,10 @@ import { PATHS } from '@/config/paths';
 import { useAuth, useSignIn } from '@/features/auth';
 import './SignInPage.scss';
 
-/** Sign in for the install's single user: email a magic link, then "Check your email". */
+/**
+ * Sign in, or sign up with a new email: pass the Turnstile check, email a magic link, then
+ * "Check your email".
+ */
 export const SignInPage = () => {
   const { status: authStatus } = useAuth();
   const signIn = useSignIn();
@@ -56,6 +59,12 @@ export const SignInPage = () => {
               value={signIn.email}
               onChange={(event) => signIn.setEmail(event.target.value)}
             />
+            {signIn.captcha && <div ref={signIn.captcha.ref} className="sign-in-page-captcha" />}
+            {signIn.captcha?.failed && (
+              <p className="sign-in-page-error" role="alert">
+                Couldn’t load the human check. Reload the page to try again.
+              </p>
+            )}
             {signIn.status === 'error' && (
               <p className="sign-in-page-error" role="alert">
                 Couldn’t send the link: {signIn.error}
@@ -65,7 +74,7 @@ export const SignInPage = () => {
               type="submit"
               variant="primary"
               className="sign-in-page-submit"
-              disabled={signIn.status === 'sending'}
+              disabled={!signIn.canSubmit}
             >
               {signIn.status === 'sending' ? 'Sending…' : 'Email me a link'}
             </Button>

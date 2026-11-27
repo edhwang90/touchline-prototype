@@ -27,14 +27,24 @@ export const authService = {
   },
 
   /**
-   * Emails a magic link that signs the install's one user in and lands on Home.
-   * Never creates an account: public sign-ups are off. Does nothing with mocks on.
+   * Emails a magic link that signs the user in and lands on Home. A new email creates a guest
+   * account. Supabase Auth checks `captchaToken` from Turnstile. Does nothing with mocks on.
    */
-  async sendMagicLink(email: string): Promise<void> {
+  async sendMagicLink({
+    email,
+    captchaToken,
+  }: {
+    email: string;
+    captchaToken: string | null;
+  }): Promise<void> {
     if (env.useMocks) return;
     const { error } = await supabase.auth.signInWithOtp({
       email,
-      options: { shouldCreateUser: false, emailRedirectTo: window.location.origin },
+      options: {
+        shouldCreateUser: true,
+        emailRedirectTo: window.location.origin,
+        captchaToken: captchaToken ?? undefined,
+      },
     });
     if (error) throw error;
   },

@@ -1,0 +1,82 @@
+import { act, screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+// Deep imports so the test can stand in for Supabase auth and Turnstile.
+import { authService } from '@/features/auth/services/authService';
+import type { TurnstileOptions } from '@/features/auth/services/turnstileService';
+import { renderWithProviders } from '@/test/renderWithProviders';
+import { SignInPage } from './SignInPage';
+
+// Mocks off: the real sign-in path, with a Turnstile site key.
+vi.mock('@/config/env', () => ({
+  env: {
+    supabaseUrl: 'http://localhost:54321',
+    supabaseAnonKey: 'test-anon-key',
+    useMocks: false,
+    turnstileSiteKey: 'test-site-key',
+  },
+}));
+
+// Stands in for the Supabase client, so the test sees exactly what sign-in sends it.
+const signInWithOtp = vi.hoisted(() => vi.fn());
+vi.mock('@/lib/supabase', () => ({ supabase: { auth: { signInWithOtp } } }));
+
+describe('SignInPage with Turnstile', () => {
+  let options: TurnstileOptions | undefined;
+
+  beforeEach(() => {
+    options = undefined;
+    window.turnstile = {
+      render: vi.fn((_container: HTMLElement, opts: TurnstileOptions) => {
+        options = opts;
+        return 'widget-1';
+      }),
+      reset: vi.fn(),
+      remove: vi.fn(),
+    };
+    vi.spyOn(authService, 'subscribe').mockImplementation((listener) => {
+      listener({ status: 'signed-out', userId: null });
+      return () => undefined;
+    });
+  });
+
+  afterEach(() => {
+    vi.restoreAllMocks();
+    delete window.turnstile;
+  });
+
+  it('waits for the check, then signs up or in with its token and asks for a new one', async () => {
+    signInWithOtp.mockResolvedValue({ data: { user: null, session: null }, error: null });
+    renderWithProviders(<SignInPage />, { route: '/sign-in' });
+    await userEvent.type(screen.getByLabelText('Email'), 'new@example.com');
+    const submit = screen.getByRole('button', { name: 'Email me a link' });
+    expect(submit).toBeDisabled();
+
+    expect(window.turnstile?.render).toHaveBeenCalledOnce();
+    expect(options?.sitekey).toBe('test-site-key');
+    act(() => options?.callback('turnstile-token'));
+    expect(submit).toBeEnabled();
+    await userEvent.click(submit);
+
+    expect(signInWithOtp).toHaveBeenCalledWith({
+      email: 'new@example.com',
+      options: {
+        shouldCreateUser: true,
+        emailRedirectTo: window.location.origin,
+        captchaToken: 'turnstile-token',
+      },
+    });
+    expect(await screen.findByRole('heading', { name: 'Check your email' })).toBeInTheDocument();
+    expect(window.turnstile?.reset).toHaveBeenCalledWith('widget-1');
+  });
+
+  it('turns sending off again when the token expires', async () => {
+    renderWithProviders(<SignInPage />, { route: '/sign-in' });
+    await userEvent.type(screen.getByLabelText('Email'), 'me@example.com');
+    act(() => options?.callback('turnstile-token'));
+    const submit = screen.getByRole('button', { name: 'Email me a link' });
+    expect(submit).toBeEnabled();
+    act(() => options?.['expired-callback']());
+    expect(submit).toBeDisabled();
+  });
+});
