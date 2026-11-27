@@ -34,6 +34,7 @@ const makeCreators = (overrides: Partial<CreatorsState> = {}): CreatorsState => 
   setLink: vi.fn(),
   linkError: null,
   submitLink: vi.fn(),
+  canAddByLink: true,
   ...overrides,
 });
 

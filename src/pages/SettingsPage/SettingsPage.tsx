@@ -1,4 +1,5 @@
 import { FollowModal } from '@/components/shared';
+import { useRole } from '@/features/auth';
 import { useFollowModal } from '@/features/following';
 import {
   AppearanceSettings,
@@ -16,8 +17,9 @@ import {
 } from '@/features/settings';
 import './SettingsPage.scss';
 
-/** Settings: Following, News sources, Journalists & creators, Appearance, and Server & data. */
+/** Settings: Following, News sources, Journalists & creators, Appearance, and for the admin Server & data. */
 export const SettingsPage = () => {
+  const role = useRole();
   const following = useFollowingSettings();
   const followModal = useFollowModal();
   const sources = useNewsSources();
@@ -28,7 +30,7 @@ export const SettingsPage = () => {
 
   return (
     <div className="settings-page">
-      <SettingsNav />
+      <SettingsNav role={role} />
       <main className="settings-page-main">
         <div className="settings-page-content">
           <p className="settings-page-note">
@@ -41,7 +43,7 @@ export const SettingsPage = () => {
           <NewsSourcesSettings sources={sources} />
           <CreatorsSettings creators={creators} search={search} />
           <AppearanceSettings appearance={appearance} />
-          <ServerSettings scores={scores} />
+          {role === 'admin' && <ServerSettings scores={scores} />}
         </div>
       </main>
       <FollowModal {...followModal} />

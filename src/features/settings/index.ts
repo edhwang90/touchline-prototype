@@ -14,6 +14,7 @@ export type { NewsSourcesSettingsProps } from './components/NewsSourcesSettings'
 export { ServerSettings } from './components/ServerSettings';
 export type { ServerSettingsProps } from './components/ServerSettings';
 export { SETTINGS_SECTIONS, SettingsNav } from './components/SettingsNav';
+export type { SettingsNavProps } from './components/SettingsNav';
 export { SettingsSection } from './components/SettingsSection';
 export type { SettingsSectionProps } from './components/SettingsSection';
 export { buildTimeZones, useAppearance } from './hooks/useAppearance';

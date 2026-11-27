@@ -1,7 +1,9 @@
 import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { AppHeader } from '@/components/shared';
+// Deep import so a test can sign in as a guest: the mock user is the admin.
+import { profileService } from '@/features/auth/services/profileService';
 import { useSettingsStore, useUiStore } from '@/store';
 import { renderWithProviders } from '@/test/renderWithProviders';
 import { SettingsPage } from './SettingsPage';
@@ -16,6 +18,33 @@ describe('SettingsPage', () => {
   beforeEach(() => {
     useSettingsStore.setState(useSettingsStore.getInitialState());
     useUiStore.setState({ theme: 'system', timeZone: null, clock: '24h', followModalOpen: false });
+  });
+
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  it('shows the admin Server & data, Add feed and "Have a link?"', async () => {
+    renderPage();
+    expect(await screen.findByRole('heading', { name: 'Server & data' })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Server & data' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Add feed' })).toBeInTheDocument();
+    expect(screen.getByText('Have a link?')).toBeInTheDocument();
+  });
+
+  it('shows a guest no Server & data, Add feed or "Have a link?"', async () => {
+    vi.spyOn(profileService, 'getMyProfile').mockResolvedValue({ userId: 'g1', role: 'guest' });
+    renderPage();
+    expect(await screen.findByRole('list', { name: 'News sources' })).toBeInTheDocument();
+    await screen.findByRole('searchbox');
+    expect(screen.queryByRole('heading', { name: 'Server & data' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: 'Server & data' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Add feed' })).not.toBeInTheDocument();
+    expect(screen.queryByText('Have a link?')).not.toBeInTheDocument();
+    // A guest still runs their own list.
+    expect(
+      screen.getByRole('switch', { name: 'Turn off Official site (Liverpool)' }),
+    ).toBeInTheDocument();
   });
 
   it('unfollows from a row, follows back from the suggestions, and opens the Follow modal', async () => {

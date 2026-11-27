@@ -38,6 +38,7 @@ const makeCreators = (overrides: Partial<CreatorsState> = {}): CreatorsState => 
   setLink: fn(),
   linkError: null,
   submitLink: fn(),
+  canAddByLink: true,
   ...overrides,
 });
 

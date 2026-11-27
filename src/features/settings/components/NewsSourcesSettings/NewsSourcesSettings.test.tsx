@@ -32,6 +32,7 @@ const makeSources = (overrides: Partial<NewsSourcesState> = {}): NewsSourcesStat
   setUrl: vi.fn(),
   urlError: null,
   submitUrl: vi.fn(),
+  canAddByUrl: true,
   ...overrides,
 });
 
@@ -87,6 +88,15 @@ describe('NewsSourcesSettings', () => {
     expect(sources.setUrl).toHaveBeenLastCalledWith('nopes');
     await userEvent.click(screen.getByRole('button', { name: 'Add feed' }));
     expect(sources.submitUrl).toHaveBeenCalledOnce();
+  });
+
+  it('has no Add feed for a guest, who picks from the suggestions', () => {
+    render(<NewsSourcesSettings sources={makeSources({ canAddByUrl: false })} />);
+    expect(screen.queryByRole('textbox', { name: 'RSS feed URL' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Add feed' })).not.toBeInTheDocument();
+    expect(
+      screen.getByRole('button', { name: 'Add Regional paper as a news source' }),
+    ).toBeInTheDocument();
   });
 
   it('says when there are no sources', () => {

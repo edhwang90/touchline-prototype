@@ -1,4 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useRole } from '@/features/auth';
 import { useSettingsStore } from '@/store';
 import { PROVIDER_LABEL } from '../schemas/scoresSettings.schema';
 import { scoresProviderService } from '../services/scoresProviderService';
@@ -17,7 +18,13 @@ export interface ProviderStatus {
 
 /** Server & data: the scores provider, and the form that changes, tests and saves it. */
 export const useScoresProvider = () => {
-  const query = useQuery({ queryKey: scoresKeys.all, queryFn: scoresProviderService.getSettings });
+  // Server & data is the admin's alone: RLS gives anyone else no row to read.
+  const isAdmin = useRole() === 'admin';
+  const query = useQuery({
+    queryKey: scoresKeys.all,
+    queryFn: scoresProviderService.getSettings,
+    enabled: isAdmin,
+  });
   const queryClient = useQueryClient();
   const draft = useSettingsStore((state) => state.providerDraft);
   const setDraft = useSettingsStore((state) => state.setProviderDraft);

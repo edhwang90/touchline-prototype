@@ -30,7 +30,7 @@ const makeSearch = (discovery: Partial<Discovery> = {}): CreatorSearchState => {
   };
 };
 
-const link = { link: '', setLink: fn(), linkError: null, submitLink: fn() };
+const link = { link: '', setLink: fn(), linkError: null, submitLink: fn(), canAddByLink: true };
 
 const meta = {
   title: 'Settings/CreatorSearch',
@@ -65,5 +65,8 @@ export const LinkError: Story = {
     },
   },
 };
+
+/** A guest follows from the directory: no "Have a link?". */
+export const Guest: Story = { args: { creators: { ...link, canAddByLink: false } } };
 
 export const Dark: Story = { args: { search: makeSearch() }, globals: { theme: 'dark' } };

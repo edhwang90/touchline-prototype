@@ -23,11 +23,12 @@ const makeSearch = (discovery: Partial<Discovery> = {}): CreatorSearchState => {
   };
 };
 
-const makeLink = (linkError: string | null = null) => ({
+const makeLink = (linkError: string | null = null, canAddByLink = true) => ({
   link: '',
   setLink: vi.fn(),
   linkError,
   submitLink: vi.fn(),
+  canAddByLink,
 });
 
 describe('CreatorSearch', () => {
@@ -96,5 +97,16 @@ describe('CreatorSearch', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Add' }));
     expect(creators.setLink).toHaveBeenCalledWith('h');
     expect(creators.submitLink).toHaveBeenCalledOnce();
+  });
+
+  it('has no "Have a link?" for a guest', () => {
+    render(
+      <CreatorSearch search={makeSearch({ searched: false })} creators={makeLink(null, false)} />,
+    );
+    expect(screen.queryByText('Have a link?')).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole('textbox', { name: 'Podcast feed, YouTube channel or profile URL' }),
+    ).not.toBeInTheDocument();
+    expect(screen.getByRole('searchbox')).toBeInTheDocument();
   });
 });

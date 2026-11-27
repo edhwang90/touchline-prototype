@@ -38,7 +38,9 @@ export const NewsSourcesSettings = ({ sources }: NewsSourcesSettingsProps) => {
 
       {isReady && sources.pagination.total === 0 && (
         <p className="news-sources-settings-message">
-          No news sources yet. Add a suggested one or paste a feed URL below.
+          {sources.canAddByUrl
+            ? 'No news sources yet. Add a suggested one or paste a feed URL below.'
+            : 'No news sources yet. Add a suggested one below.'}
         </p>
       )}
 
@@ -107,31 +109,33 @@ export const NewsSourcesSettings = ({ sources }: NewsSourcesSettingsProps) => {
         </div>
       )}
 
-      <form
-        className="news-sources-settings-add"
-        noValidate
-        onSubmit={(event) => {
-          event.preventDefault();
-          sources.submitUrl();
-        }}
-      >
-        <label className="news-sources-settings-field">
-          <span className="visually-hidden">RSS feed URL</span>
-          <input
-            type="url"
-            className="news-sources-settings-input"
-            placeholder="Paste an RSS or Atom feed URL"
-            value={sources.url}
-            onChange={(event) => sources.setUrl(event.target.value)}
-            aria-invalid={sources.urlError !== null}
-            aria-describedby={sources.urlError ? errorId : undefined}
-          />
-        </label>
-        <Button type="submit" variant="primary" className="news-sources-settings-submit">
-          Add feed
-        </Button>
-      </form>
-      {sources.urlError && (
+      {sources.canAddByUrl && (
+        <form
+          className="news-sources-settings-add"
+          noValidate
+          onSubmit={(event) => {
+            event.preventDefault();
+            sources.submitUrl();
+          }}
+        >
+          <label className="news-sources-settings-field">
+            <span className="visually-hidden">RSS feed URL</span>
+            <input
+              type="url"
+              className="news-sources-settings-input"
+              placeholder="Paste an RSS or Atom feed URL"
+              value={sources.url}
+              onChange={(event) => sources.setUrl(event.target.value)}
+              aria-invalid={sources.urlError !== null}
+              aria-describedby={sources.urlError ? errorId : undefined}
+            />
+          </label>
+          <Button type="submit" variant="primary" className="news-sources-settings-submit">
+            Add feed
+          </Button>
+        </form>
+      )}
+      {sources.canAddByUrl && sources.urlError && (
         <p id={errorId} className="news-sources-settings-error" role="alert">
           {sources.urlError}
         </p>

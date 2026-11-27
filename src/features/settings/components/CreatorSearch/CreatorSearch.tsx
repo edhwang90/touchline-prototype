@@ -12,8 +12,8 @@ import './CreatorSearch.scss';
 export interface CreatorSearchProps {
   /** Usually the result of `useCreatorSearch()`. */
   search: CreatorSearchState;
-  /** "Have a link?", from `useCreators()`. */
-  creators: Pick<CreatorsState, 'link' | 'setLink' | 'linkError' | 'submitLink'>;
+  /** "Have a link?", from `useCreators()`. Shown only when `canAddByLink`. */
+  creators: Pick<CreatorsState, 'link' | 'setLink' | 'linkError' | 'submitLink' | 'canAddByLink'>;
 }
 
 const isSquare = (platform: CreatorPlatform) => platform === 'podcast' || platform === 'newsletter';
@@ -139,32 +139,34 @@ export const CreatorSearch = ({ search, creators }: CreatorSearchProps) => {
         </>
       )}
 
-      <form
-        className="creator-search-link"
-        noValidate
-        onSubmit={(event) => {
-          event.preventDefault();
-          creators.submitLink();
-        }}
-      >
-        <span className="creator-search-note" aria-hidden="true">
-          Have a link?
-        </span>
-        <label className="creator-search-link-field">
-          <span className="visually-hidden">Podcast feed, YouTube channel or profile URL</span>
-          <input
-            type="url"
-            className="creator-search-link-input"
-            placeholder="Paste a podcast feed, YouTube channel or profile URL"
-            value={creators.link}
-            onChange={(event) => creators.setLink(event.target.value)}
-            aria-invalid={creators.linkError !== null}
-            aria-describedby={creators.linkError ? linkErrorId : undefined}
-          />
-        </label>
-        <Button type="submit">Add</Button>
-      </form>
-      {creators.linkError && (
+      {creators.canAddByLink && (
+        <form
+          className="creator-search-link"
+          noValidate
+          onSubmit={(event) => {
+            event.preventDefault();
+            creators.submitLink();
+          }}
+        >
+          <span className="creator-search-note" aria-hidden="true">
+            Have a link?
+          </span>
+          <label className="creator-search-link-field">
+            <span className="visually-hidden">Podcast feed, YouTube channel or profile URL</span>
+            <input
+              type="url"
+              className="creator-search-link-input"
+              placeholder="Paste a podcast feed, YouTube channel or profile URL"
+              value={creators.link}
+              onChange={(event) => creators.setLink(event.target.value)}
+              aria-invalid={creators.linkError !== null}
+              aria-describedby={creators.linkError ? linkErrorId : undefined}
+            />
+          </label>
+          <Button type="submit">Add</Button>
+        </form>
+      )}
+      {creators.canAddByLink && creators.linkError && (
         <p id={linkErrorId} className="creator-search-error" role="alert">
           {creators.linkError}
         </p>

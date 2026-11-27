@@ -1,5 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
+import { useRole } from '@/features/auth';
 import { parseHttpUrl } from '@/utils';
 import { PLATFORM } from '../schemas/creator.schema';
 import { creatorsService } from '../services/creatorsService';
@@ -75,6 +76,7 @@ export const useCreators = () => {
     onSettled: () => queryClient.invalidateQueries({ queryKey: creatorsKeys.all }),
   });
   const coverTags = useCoverTags();
+  const isAdmin = useRole() === 'admin';
   const [link, setLink] = useState('');
   const [linkError, setLinkError] = useState<string | null>(null);
 
@@ -120,6 +122,8 @@ export const useCreators = () => {
     },
     linkError,
     submitLink,
+    /** Only the admin adds creators from a link. Everyone else follows from the directory. */
+    canAddByLink: isAdmin,
   } as const;
 };
 

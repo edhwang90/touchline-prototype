@@ -1,5 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
+import { useRole } from '@/features/auth';
 import { parseHttpUrl } from '@/utils';
 import { newsSourcesService } from '../services/newsSourcesService';
 import type { CoverTag, NewsSource, NewsSourcePatch } from '../types/settings.types';
@@ -56,6 +57,7 @@ export const useNewsSources = () => {
     onSettled: () => queryClient.invalidateQueries({ queryKey: newsSourcesKeys.all }),
   });
   const coverTags = useCoverTags();
+  const isAdmin = useRole() === 'admin';
   const [url, setUrl] = useState('');
   const [urlError, setUrlError] = useState<string | null>(null);
 
@@ -130,6 +132,8 @@ export const useNewsSources = () => {
     },
     urlError,
     submitUrl,
+    /** Only the admin adds feeds by URL. Everyone else picks from the catalog. */
+    canAddByUrl: isAdmin,
   } as const;
 };
 
