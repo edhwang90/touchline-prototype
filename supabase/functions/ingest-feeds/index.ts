@@ -1,4 +1,4 @@
-// Reads the user's news sources and creators (RSS/Atom, podcast feeds, YouTube channel RSS)
+// Reads the shared catalog of news sources and creators (RSS/Atom, podcast feeds, YouTube channel RSS)
 // and writes stories and rumour reports. Not built yet: see "Data and Security" in CLAUDE.md.
 
 Deno.serve(
