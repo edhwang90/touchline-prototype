@@ -4,7 +4,7 @@
 
 Touchline lets users track their favorite soccer clubs and leagues. It provides comprehensive coverage of news, transfers, rumours, and live game data. It is a desktop optimized experience, with the smallest width being 1080px. Screens are designed at 1440px.
 
-Anyone can sign up. Each user follows their own clubs and leagues, pins their own matches, and keeps their own news sources, ratings and creators, and everything in the app is filtered to what they follow. There are two roles: `admin` (only the owner) and `guest` (everyone who signs up). The admin also curates the shared catalog and runs Server & data.
+Anyone can use Touchline as a guest, with no account and no email. Each user follows their own clubs and leagues, pins their own matches, and keeps their own news sources, ratings and creators, and everything in the app is filtered to what they follow. A guest's choices are saved in their browser. There are two roles: `admin` (only the owner, who signs in with a magic link) and `guest` (everyone else). The admin also curates the shared catalog and runs Server & data.
 
 ### Screens
 
@@ -18,9 +18,8 @@ The visual reference is the Claude Design canvas "Touchline — Home screen dire
   * Journalists & creators
   * Appearance
   * Server & data, including the scores provider (admin only)
-  * Users: the guest count and "Clear all users and their data" (admin only)
-  * Account: "Delete my account" (guests only)
-* **Sign in** (`/sign-in`): sign in or sign up with a magic link, behind Cloudflare Turnstile
+  * Account: Sign out for everyone, and "Delete my data" for guests
+* **Sign in** (`/sign-in`): "Continue as guest", or "Admin sign in" for a magic link behind Cloudflare Turnstile
 * **Privacy** (`/privacy`): public, linked from Sign in and Settings
 
 ## Folder Structure
@@ -31,8 +30,7 @@ touchline/
 ├── supabase/
 │   ├── migrations/
 │   ├── functions/
-│   │   ├── admin-clear-users/     # "Clear all users and their data" (admin only)
-│   │   ├── delete-account/        # "Delete my account" (guests only)
+│   │   ├── delete-account/        # "Delete my account" (guest-role accounts only)
 │   │   ├── ingest-feeds/          # RSS/Atom, podcast and YouTube feeds → stories, rumour reports
 │   │   ├── poll-scores/           # scores provider → matches (pushed to the app via Realtime)
 │   │   └── test-scores-provider/  # "Test connection" in Settings
@@ -134,12 +132,13 @@ Do not add a dependency without asking first, and explain why it's needed.
 * **News and rumours**: the `ingest-feeds` Edge Function runs on a schedule. It reads the shared catalog of sources and creators (RSS/Atom, podcast feeds, YouTube channel RSS) and writes `stories` and `rumour_reports`, each pointing at its catalog source. Reports about the same move are grouped into `rumour_threads`.
 * **Scores**: the `poll-scores` Edge Function calls the scores provider chosen in Settings (football-data.org, API-Football, Sportmonks or TheSportsDB) every 15 minutes while any user's followed match is live, then writes `matches`. The app receives live changes through Realtime.
 * **Shared and per-user data**: every table has RLS on.
-  * Shared, readable by any signed-in user: `follow_targets`, `news_sources`, `creators`, `stories`, `rumour_threads`, `rumour_reports`, `matches`. Only Edge Functions (service role) write them, except that the admin adds sources and creators by URL.
+  * Shared, readable by anyone, signed in or not (`anon` and `authenticated`): `follow_targets`, `news_sources`, `creators`, `stories`, `rumour_threads`, `rumour_reports`, `matches`. Only Edge Functions (service role) write them, except that the admin adds sources and creators by URL.
   * Per user: `user_follows`, `user_pins`, `user_sources`, `user_creators`. Each has `user_id` (default `auth.uid()`, deleted with its `auth.users` row) and one policy: a user reads and writes only rows where `user_id = auth.uid()`.
-  * The views `my_stories` (stories from sources the user lists and has on, at their rating) and `my_rumour_reports` (every report, at the user's rating or else the catalog's `default_rating`) use `security_invoker`, so the policies above apply.
-* **Roles**: `profiles` holds each user's role (`admin` or `guest`). On sign-up the `handle_new_user` trigger makes a guest profile and lists the default sources. The app can't insert or change profiles, so nobody can change their own role, and at most one profile can be admin. `is_admin()` gates catalog writes and `app_settings` (Server & data). Make the owner admin once, in the SQL editor:
+  * Guests have no account, so their per-user rows live in their browser's localStorage under `touchline.guest.*` keys, in the same shapes without `user_id`. Services read and write them through `localUserTable` (in `features/auth`), which keeps the mock admin's rows in memory instead. Signing out keeps a guest's rows. Delete my data removes them.
+  * The views `my_stories` (stories from sources the user lists and has on, at their rating) and `my_rumour_reports` (every report, at the user's rating or else the catalog's `default_rating`) use `security_invoker`, so the policies above apply. Guests get the same rules in the browser, through `toMyStories` and `withUserRatings`.
+* **Roles**: `profiles` holds each account's role (`admin` or `guest`). Guests have no account or profile, and the app treats them as `guest`. Sign-ups are off in Supabase Auth, so accounts are made by hand in the dashboard (Authentication → Users → Add user). The `handle_new_user` trigger gives each new account a guest profile and the default sources. The app can't insert or change profiles, so nobody can change their own role, and at most one profile can be admin. `is_admin()` gates catalog writes and `app_settings` (Server & data). Make the owner admin once, in the SQL editor:
   `update public.profiles set role = 'admin' where user_id = (select id from auth.users where email = 'owner@example.com');`
-* **Service-role functions**: `admin-clear-users` and `delete-account` read `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY` from their own env, check the caller's JWT and role, and never return a key. The app calls them through `lib/axios.ts`.
+* **Service-role functions**: `delete-account` reads `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY` from its own env, checks the caller's JWT and role, and never returns a key. The app calls it through `lib/axios.ts`.
 * **Secrets**: provider API keys are stored as Supabase secrets. They are only read inside Edge Functions.
   * Never put a secret in a `VITE_` variable. Those are shipped to the browser.
   * Never return a key to the client. Settings shows a masked key only.
@@ -149,12 +148,12 @@ Do not add a dependency without asking first, and explain why it's needed.
 
 ### State: what goes where
 
-* **TanStack Query** holds all server data: stories, matches, rumour threads and reports, follows, sources, creators, and settings. Never copy server data into Zustand.
+* **TanStack Query** holds all server data: stories, matches, rumour threads and reports, follows, sources, creators, and settings. Never copy server data into Zustand. A guest's rows in localStorage count as server data: only services read and write them.
 * **Zustand** holds client-only state: UI state and in-progress form state before it's first saved.
   * UI state includes feed filters, the selected rumour thread, pinned matches before they are saved, open modals, and pager pages.
   * Form state includes, for example, the scores provider draft.
 * **Realtime**: subscriptions live in hooks (e.g. `useLiveMatches`). They update the TanStack Query cache with `queryClient.setQueryData` and never write to Zustand.
-* **Auth session**: the Supabase client owns the session and its tokens. Never store tokens in Zustand. An app-level `useAuth` hook subscribes to `onAuthStateChange` and exposes the session status and user id. `useRole` reads the user's role, and admin-only UI renders only once it says `admin`.
+* **Auth session**: the Supabase client owns the session and its tokens. Never store tokens in Zustand. An app-level `useAuth` hook subscribes to `onAuthStateChange` and to `guestSession`, and exposes the status (`loading`, `signed-out`, `guest` or `signed-in`) and, when signed in, the user id. `useRole` reads the user's role, and admin-only UI renders only once it says `admin`.
 
 ### Service layer and mocking
 
@@ -166,7 +165,7 @@ Page/Component → query hook (useQuery/useMutation) → service → supabase | 
 
 * Services return typed, Zod-parsed data and map database rows (snake_case) to app types (camelCase).
 * When `VITE_USE_MOCKS=true`, services return data from the feature's `mocks/` folder instead of calling Supabase or axios. The app must be fully usable on mocks.
-  * Mocks hold the shared catalog and the per-user rows of one signed-in user, `MOCK_USER_ID`, who is the admin. Tests and stories show the guest view by injecting the role: stub `profileService.getMyProfile`, or pass a component's `role` or `canAdd…` props.
+  * Mocks hold the shared catalog and the per-user rows of one signed-in user, `MOCK_USER_ID`, who is the admin. Tests and stories show the guest view by injecting the role: stub `profileService.getMyProfile`, or pass a component's `role` or `canAdd…` props. A guest on mocks keeps their rows in localStorage, as in production, so a test starts one with `guestSession.start()`.
 * `lib/axios.ts` is the only axios instance. Its base URL is the Edge Functions endpoint, and an interceptor attaches the current Supabase access token.
 
 ## Code Standards
@@ -224,26 +223,26 @@ Page/Component → query hook (useQuery/useMutation) → service → supabase | 
 
 ## Decisions
 
-* Sign-in: magic link, with open sign-up. Sign-in calls pass `shouldCreateUser: true`, so a new email creates a guest.
-* Bots: Cloudflare Turnstile on the sign-in form, through Supabase Auth's CAPTCHA protection (`options.captchaToken` on `signInWithOtp`). Turnstile loads by script tag with explicit rendering. Mocks skip it.
+* Sign-in: guests choose "Continue as guest" and give no email. The admin uses "Admin sign in", a magic link. Sign-in calls pass `shouldCreateUser: false`, and sign-ups are off in Supabase Auth, so only accounts made in the dashboard can sign in.
+* Guest data: localStorage only, never Supabase. It stays in the browser it was made in, with no sync across devices, and clearing browser data deletes it. The shared catalog, stories, rumours and matches are readable without signing in, so guests can load them.
+* Bots: Cloudflare Turnstile on the admin sign-in form, through Supabase Auth's CAPTCHA protection (`options.captchaToken` on `signInWithOtp`). Turnstile loads by script tag with explicit rendering. Mocks skip it.
 * Roles: `admin` (only the owner, set by hand with the SQL in **Data and Security**) and `guest` (everyone else). Nobody can change their own role.
 * Only the admin adds news feeds or creators by URL ("Add feed", "Have a link? Add"). Guests pick from the catalog: switch sources on and off, rate them, remove and re-add suggested ones, follow creators, and search the directory.
 * Server & data (the scores provider) is admin only: hidden for guests and locked by RLS.
-* "Clear all users and their data" (admin only) deletes every guest account and all their per-user data. The admin's account and data, the shared catalog, stories, rumours and matches stay. It's confirmed by typing DELETE and can't be undone.
-* Guests can delete their own account in Settings → Account, confirmed by typing DELETE. The admin can't delete themselves there.
+* Guests delete their data in Settings → Account ("Delete my data"), confirmed by typing DELETE. It removes everything saved in this browser. A guest-role account gets "Delete my account" instead. The admin can't delete themselves there.
 * Privacy: a public `/privacy` page, linked from Sign in and Settings. Its text lives in `src/pages/PrivacyPage/privacyPolicy.ts` and is a marked placeholder until the owner supplies it.
 * Appearance (theme, time zone, clock) belongs to the device, in `uiStore`, not to the account.
 * Hosting: the frontend is hosted on Google Firebase Hosting. Supabase hosts the backend.
 * Scores provider: API-Football, on the free plan (100 requests a day). `poll-scores` refreshes live scores every 15 minutes, and only while a followed match is live.
 * `ingest-feeds` runs every 15 minutes.
-* Settings banner copy: "Changes save to your Touchline server as you make them." (the "Nothing is sent anywhere else" promise was dropped).
+* Settings banner copy: "Changes save to your Touchline server as you make them." for an account, and "Changes save in this browser as you make them." for a guest (the "Nothing is sent anywhere else" promise was dropped).
 * Rumour threads: name matching, no third-party text processing. `ingest-feeds` looks for known player names (squad lists cached from API-Football) and followed club names in each rumour item. A report joins the thread with the same player, club and transfer window; otherwise it opens a new thread.
 
 ## Open Decisions
 
 Ask before deciding any of these.
 
-* None right now.
+* What `poll-scores` counts as "a followed match is live". Guests' follows stay in their browsers, so the server sees only accounts' follows. It could poll while any catalog club or league has a live match, or only for the admin's follows.
 
 ## Working Rules for Claude
 
