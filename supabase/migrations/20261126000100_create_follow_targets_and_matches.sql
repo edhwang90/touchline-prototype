@@ -1,5 +1,5 @@
--- Clubs and leagues the user can follow, and the matches shown in Home's live panel.
--- Single-user install: "followed" and "pinned" are timestamps on the row, not join tables.
+-- Clubs and leagues users can follow, the matches shown in Home's live panel, and each user's
+-- follows and pins. The catalog and matches are shared. Follows and pins belong to one user.
 
 create type public.follow_kind as enum ('club', 'league');
 create type public.crest_tone as enum ('neutral', 'red', 'indigo');
@@ -12,22 +12,28 @@ create table public.follow_targets (
   kind public.follow_kind not null,
   -- A club's league ("Premier League") or a league's country ("Italy").
   detail text not null,
-  crest_tone public.crest_tone not null default 'neutral',
-  -- Null when not followed. Following order is the order of this column.
-  followed_at timestamptz
+  crest_tone public.crest_tone not null default 'neutral'
 );
 
 alter table public.follow_targets enable row level security;
 
-create policy "Signed-in user can read follow targets"
+-- Signed-in users read the catalog. Only the service role writes it.
+create policy "Signed-in users read follow targets"
   on public.follow_targets for select to authenticated using (true);
 
-create policy "Signed-in user can follow and unfollow"
-  on public.follow_targets for update to authenticated using (true) with check (true);
+create table public.user_follows (
+  user_id uuid not null default auth.uid() references auth.users (id) on delete cascade,
+  target_id uuid not null references public.follow_targets (id) on delete cascade,
+  -- Following order is the order of this column.
+  followed_at timestamptz not null default now(),
+  primary key (user_id, target_id)
+);
 
--- The app may only change followed_at. Everything else is written by the service role.
-revoke update on public.follow_targets from authenticated;
-grant update (followed_at) on public.follow_targets to authenticated;
+alter table public.user_follows enable row level security;
+
+create policy "Users manage their own follows"
+  on public.user_follows for all to authenticated
+  using (user_id = (select auth.uid())) with check (user_id = (select auth.uid()));
 
 create type public.match_status as enum ('scheduled', 'live', 'half_time', 'finished');
 
@@ -49,7 +55,6 @@ create table public.matches (
   goal_minutes smallint[] not null default '{}',
   -- e.g. "61′ Goal · Real Madrid".
   last_event text,
-  pinned_at timestamptz,
   updated_at timestamptz not null default now()
 );
 
@@ -57,15 +62,22 @@ create index matches_kickoff_at_idx on public.matches (kickoff_at);
 
 alter table public.matches enable row level security;
 
-create policy "Signed-in user can read matches"
+-- Signed-in users read matches. Only poll-scores (service role) writes them.
+create policy "Signed-in users read matches"
   on public.matches for select to authenticated using (true);
-
-create policy "Signed-in user can pin matches"
-  on public.matches for update to authenticated using (true) with check (true);
-
--- The app may only pin and unpin. poll-scores (service role) writes everything else.
-revoke update on public.matches from authenticated;
-grant update (pinned_at) on public.matches to authenticated;
 
 -- Live score changes reach the app through Realtime.
 alter publication supabase_realtime add table public.matches;
+
+create table public.user_pins (
+  user_id uuid not null default auth.uid() references auth.users (id) on delete cascade,
+  match_id uuid not null references public.matches (id) on delete cascade,
+  pinned_at timestamptz not null default now(),
+  primary key (user_id, match_id)
+);
+
+alter table public.user_pins enable row level security;
+
+create policy "Users manage their own pins"
+  on public.user_pins for all to authenticated
+  using (user_id = (select auth.uid())) with check (user_id = (select auth.uid()));

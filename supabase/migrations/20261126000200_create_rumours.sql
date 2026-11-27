@@ -24,8 +24,8 @@ create table public.rumour_reports (
   id uuid primary key default gen_random_uuid(),
   thread_id uuid not null references public.rumour_threads (id) on delete cascade,
   published_at timestamptz not null,
-  source_name text not null,
-  source_rating smallint not null check (source_rating between 1 and 5),
+  -- The source's name and each user's rating for it come from the catalog and user_sources.
+  source_id uuid not null references public.news_sources (id),
   stance public.report_stance not null,
   -- The stage this report moved the deal to. Null when it didn't move it.
   stage public.deal_stage,
@@ -35,19 +35,28 @@ create table public.rumour_reports (
 
 create index rumour_reports_thread_id_published_at_idx
   on public.rumour_reports (thread_id, published_at desc);
+create index rumour_reports_source_id_idx on public.rumour_reports (source_id);
 
 alter table public.rumour_threads enable row level security;
 alter table public.rumour_reports enable row level security;
 
--- Single-user install: the signed-in owner reads rumours. Only Edge Functions (service role) write.
-create policy "Signed-in user can read rumour threads"
-  on public.rumour_threads
-  for select
-  to authenticated
-  using (true);
+-- Signed-in users read rumours. Only Edge Functions (service role) write.
+create policy "Signed-in users read rumour threads"
+  on public.rumour_threads for select to authenticated using (true);
 
-create policy "Signed-in user can read rumour reports"
-  on public.rumour_reports
-  for select
-  to authenticated
-  using (true);
+create policy "Signed-in users read rumour reports"
+  on public.rumour_reports for select to authenticated using (true);
+
+-- Every report, rated the way the signed-in user rates its source, or at the catalog's default
+-- rating when they don't list it. Reports are never hidden: confidence counts them all.
+create view public.my_rumour_reports
+with (security_invoker = true)
+as
+  select
+    r.id, r.thread_id, r.published_at, r.source_id, r.stance, r.stage, r.claim, r.created_at,
+    ns.name as source_name,
+    coalesce(us.rating, ns.default_rating) as source_rating
+  from public.rumour_reports r
+  join public.news_sources ns on ns.id = r.source_id
+  left join public.user_sources us
+    on us.source_id = r.source_id and us.user_id = (select auth.uid());
