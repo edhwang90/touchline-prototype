@@ -47,7 +47,9 @@ describe('SignInPage', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Email me a link' }));
     await userEvent.click(await screen.findByRole('button', { name: 'Use a different email' }));
 
-    expect(screen.getByRole('heading', { name: 'Sign in' })).toBeInTheDocument();
+    expect(
+      screen.getByRole('heading', { name: 'Sign in or create an account' }),
+    ).toBeInTheDocument();
   });
 
   it('says why the link could not be sent', async () => {

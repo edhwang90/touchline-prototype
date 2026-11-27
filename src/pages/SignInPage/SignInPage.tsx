@@ -44,9 +44,9 @@ export const SignInPage = () => {
         ) : (
           <form aria-labelledby="sign-in-heading" onSubmit={onSubmit}>
             <h1 id="sign-in-heading" className="sign-in-page-title">
-              Sign in
+              Sign in or create an account
             </h1>
-            <p className="sign-in-page-text">We’ll email you a link to sign in.</p>
+            <p className="sign-in-page-text">We’ll email you a link.</p>
             <label className="sign-in-page-label" htmlFor="sign-in-email">
               Email
             </label>
