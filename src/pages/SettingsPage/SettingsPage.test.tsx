@@ -2,7 +2,9 @@ import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { AppHeader } from '@/components/shared';
-// Deep import so a test can sign in as a guest: the mock user is the admin.
+// Deep imports so a test can sign in as a guest (the mock user is the admin) and stand in for
+// signing out.
+import { authService } from '@/features/auth/services/authService';
 import { profileService } from '@/features/auth/services/profileService';
 import { useSettingsStore, useUiStore } from '@/store';
 import { renderWithProviders } from '@/test/renderWithProviders';
@@ -24,11 +26,12 @@ describe('SettingsPage', () => {
     vi.restoreAllMocks();
   });
 
-  it('shows the admin Server & data, Users, Add feed and "Have a link?", and no Account', async () => {
+  it('shows the admin Server & data, Users, Add feed and "Have a link?", and Sign out but not Delete my account', async () => {
     renderPage();
     expect(await screen.findByRole('heading', { name: 'Server & data' })).toBeInTheDocument();
     expect(screen.getByRole('heading', { name: 'Users' })).toBeInTheDocument();
-    expect(screen.queryByRole('heading', { name: 'Account' })).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Sign out' })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Delete my account' })).not.toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Server & data' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Add feed' })).toBeInTheDocument();
     expect(screen.getByText('Have a link?')).toBeInTheDocument();
@@ -37,8 +40,9 @@ describe('SettingsPage', () => {
   it('shows a guest no Server & data, Users, Add feed or "Have a link?"', async () => {
     vi.spyOn(profileService, 'getMyProfile').mockResolvedValue({ userId: 'g1', role: 'guest' });
     renderPage();
-    // Account is the guest's own section, so the role has loaded.
-    expect(await screen.findByRole('heading', { name: 'Account' })).toBeInTheDocument();
+    // Delete my account is guest-only, so once it shows the role has loaded.
+    expect(await screen.findByRole('button', { name: 'Delete my account' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Sign out' })).toBeInTheDocument();
     expect(await screen.findByRole('list', { name: 'News sources' })).toBeInTheDocument();
     await screen.findByRole('searchbox');
     expect(screen.queryByRole('heading', { name: 'Users' })).not.toBeInTheDocument();
@@ -50,6 +54,13 @@ describe('SettingsPage', () => {
     expect(
       screen.getByRole('switch', { name: 'Turn off Official site (Liverpool)' }),
     ).toBeInTheDocument();
+  });
+
+  it('signs out from Account', async () => {
+    const signOut = vi.spyOn(authService, 'signOut').mockResolvedValue();
+    renderPage();
+    await userEvent.click(await screen.findByRole('button', { name: 'Sign out' }));
+    await waitFor(() => expect(signOut).toHaveBeenCalledOnce());
   });
 
   it('clears every guest account only after DELETE is typed', async () => {

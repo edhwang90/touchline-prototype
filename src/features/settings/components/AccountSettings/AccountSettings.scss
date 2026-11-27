@@ -1,0 +1,11 @@
+.account-settings-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-sm);
+}
+
+.account-settings-error {
+  margin-top: var(--space-sm);
+  font-size: var(--text-sm);
+  color: var(--color-red-text);
+}

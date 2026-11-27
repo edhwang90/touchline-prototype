@@ -1,5 +1,5 @@
 import { FollowModal } from '@/components/shared';
-import { useClearUsers, useDeleteAccount, useRole } from '@/features/auth';
+import { useClearUsers, useDeleteAccount, useRole, useSignOut } from '@/features/auth';
 import { useFollowModal } from '@/features/following';
 import {
   AccountSettings,
@@ -21,7 +21,7 @@ import './SettingsPage.scss';
 
 /**
  * Settings: Following, News sources, Journalists & creators and Appearance, then Server & data and
- * Users for the admin, or Account for a guest.
+ * Users for the admin, then Account for everyone (Delete my account is guest-only).
  */
 export const SettingsPage = () => {
   const role = useRole();
@@ -34,6 +34,7 @@ export const SettingsPage = () => {
   const scores = useScoresProvider();
   const users = useClearUsers();
   const account = useDeleteAccount();
+  const signOut = useSignOut();
 
   return (
     <div className="settings-page">
@@ -56,7 +57,7 @@ export const SettingsPage = () => {
               <UsersSettings users={users} />
             </>
           )}
-          {role === 'guest' && <AccountSettings account={account} />}
+          <AccountSettings signOut={signOut} account={account} canDelete={role === 'guest'} />
         </div>
       </main>
       <FollowModal {...followModal} />

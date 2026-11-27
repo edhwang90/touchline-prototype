@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { fn } from 'storybook/test';
-import type { TypedConfirmState } from '@/features/auth';
+import type { SignOutState, TypedConfirmState } from '@/features/auth';
 import { AccountSettings } from './AccountSettings';
 
 const makeAccount = (overrides: Partial<TypedConfirmState> = {}): TypedConfirmState => ({
@@ -16,16 +16,31 @@ const makeAccount = (overrides: Partial<TypedConfirmState> = {}): TypedConfirmSt
   ...overrides,
 });
 
+const makeSignOut = (overrides: Partial<SignOutState> = {}): SignOutState => ({
+  signOut: fn(),
+  isPending: false,
+  error: null,
+  ...overrides,
+});
+
 const meta = {
   title: 'Settings/AccountSettings',
   component: AccountSettings,
-  args: { account: makeAccount() },
+  args: { signOut: makeSignOut(), account: makeAccount(), canDelete: true },
 } satisfies Meta<typeof AccountSettings>;
 
 export default meta;
 type Story = StoryObj<typeof meta>;
 
+/** A guest: Sign out and Delete my account. */
 export const Default: Story = {};
+
+/** The admin can't delete their account here. */
+export const Admin: Story = { args: { canDelete: false } };
+
+export const SigningOut: Story = { args: { signOut: makeSignOut({ isPending: true }) } };
+
+export const SignOutError: Story = { args: { signOut: makeSignOut({ error: 'Network error' }) } };
 
 export const Confirming: Story = { args: { account: makeAccount({ isOpen: true }) } };
 

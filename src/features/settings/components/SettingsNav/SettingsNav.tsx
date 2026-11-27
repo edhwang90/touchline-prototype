@@ -11,7 +11,7 @@ export const SETTINGS_SECTIONS = [
   { id: 'appearance', label: 'Appearance', role: null },
   { id: 'server', label: 'Server & data', role: 'admin' },
   { id: 'users', label: 'Users', role: 'admin' },
-  { id: 'account', label: 'Account', role: 'guest' },
+  { id: 'account', label: 'Account', role: null },
 ] as const satisfies readonly { id: string; label: string; role: UserRole | null }[];
 
 /** Props for SettingsNav. */

@@ -10,6 +10,8 @@ export {
 export type { ClearUsersState, TypedConfirmState } from './hooks/useDeleteAccounts';
 export { profileKeys, useRole } from './hooks/useRole';
 export { useSignIn } from './hooks/useSignIn';
+export { useSignOut } from './hooks/useSignOut';
+export type { SignOutState } from './hooks/useSignOut';
 export { USER_ROLES } from './schemas/profile.schema';
 export { MOCK_USER_ID } from './services/authService';
 export type { AuthSnapshot, AuthStatus, Profile, UserRole } from './types/auth.types';

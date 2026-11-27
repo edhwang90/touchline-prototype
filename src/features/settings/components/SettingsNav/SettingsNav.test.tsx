@@ -12,14 +12,22 @@ describe('SettingsNav', () => {
       within(nav)
         .getAllByRole('link')
         .map((link) => link.getAttribute('href')),
-    ).toEqual(['#following', '#sources', '#people', '#appearance', '#server', '#users']);
+    ).toEqual([
+      '#following',
+      '#sources',
+      '#people',
+      '#appearance',
+      '#server',
+      '#users',
+      '#account',
+    ]);
     expect(within(nav).getByRole('link', { name: 'Following' })).toHaveAttribute(
       'aria-current',
       'location',
     );
   });
 
-  it('gives a guest Account instead of Server & data and Users, and shows neither until the role is known', () => {
+  it('leaves Server & data and Users out for a guest, and until the role is known', () => {
     const hrefs = () =>
       within(screen.getByRole('navigation', { name: 'Settings' }))
         .getAllByRole('link')
@@ -34,7 +42,7 @@ describe('SettingsNav', () => {
     );
     unmount();
     renderWithProviders(<SettingsNav role={null} />, { route: '/settings' });
-    expect(hrefs()).toEqual(['#following', '#sources', '#people', '#appearance']);
+    expect(hrefs()).toEqual(['#following', '#sources', '#people', '#appearance', '#account']);
   });
 
   it('links to the privacy policy', () => {
