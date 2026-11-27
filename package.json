@@ -20,7 +20,8 @@
     "db:types": "supabase gen types typescript --linked > src/types/database.types.ts",
     "db:push": "supabase db push",
     "functions:serve": "supabase functions serve",
-    "functions:deploy": "supabase functions deploy"
+    "functions:deploy": "supabase functions deploy",
+    "hosting:deploy": "npm run build && firebase deploy --only hosting"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.50.0",
