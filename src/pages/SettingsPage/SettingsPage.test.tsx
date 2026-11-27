@@ -24,19 +24,24 @@ describe('SettingsPage', () => {
     vi.restoreAllMocks();
   });
 
-  it('shows the admin Server & data, Add feed and "Have a link?"', async () => {
+  it('shows the admin Server & data, Users, Add feed and "Have a link?", and no Account', async () => {
     renderPage();
     expect(await screen.findByRole('heading', { name: 'Server & data' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Users' })).toBeInTheDocument();
+    expect(screen.queryByRole('heading', { name: 'Account' })).not.toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Server & data' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Add feed' })).toBeInTheDocument();
     expect(screen.getByText('Have a link?')).toBeInTheDocument();
   });
 
-  it('shows a guest no Server & data, Add feed or "Have a link?"', async () => {
+  it('shows a guest no Server & data, Users, Add feed or "Have a link?"', async () => {
     vi.spyOn(profileService, 'getMyProfile').mockResolvedValue({ userId: 'g1', role: 'guest' });
     renderPage();
+    // Account is the guest's own section, so the role has loaded.
+    expect(await screen.findByRole('heading', { name: 'Account' })).toBeInTheDocument();
     expect(await screen.findByRole('list', { name: 'News sources' })).toBeInTheDocument();
     await screen.findByRole('searchbox');
+    expect(screen.queryByRole('heading', { name: 'Users' })).not.toBeInTheDocument();
     expect(screen.queryByRole('heading', { name: 'Server & data' })).not.toBeInTheDocument();
     expect(screen.queryByRole('link', { name: 'Server & data' })).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Add feed' })).not.toBeInTheDocument();
@@ -45,6 +50,50 @@ describe('SettingsPage', () => {
     expect(
       screen.getByRole('switch', { name: 'Turn off Official site (Liverpool)' }),
     ).toBeInTheDocument();
+  });
+
+  it('clears every guest account only after DELETE is typed', async () => {
+    renderPage();
+    expect(await screen.findByText('2 guest accounts')).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: 'Clear all users and their data' }));
+    const dialog = screen.getByRole('dialog', { name: 'Clear all users and their data' });
+    const field = within(dialog).getByRole('textbox', { name: 'Type DELETE to confirm' });
+    const confirm = within(dialog).getByRole('button', { name: 'Clear all users' });
+
+    await userEvent.type(field, 'delete');
+    expect(confirm).toBeDisabled();
+    await userEvent.clear(field);
+    await userEvent.type(field, 'DELETE');
+    await userEvent.click(confirm);
+
+    expect(await screen.findByText('No guest accounts yet')).toBeInTheDocument();
+    expect(screen.getByText('Cleared 2 guest accounts.')).toBeInTheDocument();
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Clear all users and their data' })).toBeDisabled();
+    // The admin's own data stays.
+    expect(screen.getByRole('list', { name: 'Clubs' })).toHaveTextContent('Liverpool');
+  });
+
+  it('deletes a guest’s account only after DELETE is typed, and Cancel backs out', async () => {
+    vi.spyOn(profileService, 'getMyProfile').mockResolvedValue({ userId: 'g1', role: 'guest' });
+    const remove = vi.spyOn(profileService, 'deleteMyAccount').mockResolvedValue();
+    renderPage();
+    const open = await screen.findByRole('button', { name: 'Delete my account' });
+
+    await userEvent.click(open);
+    await userEvent.type(screen.getByRole('textbox', { name: 'Type DELETE to confirm' }), 'DEL');
+    await userEvent.click(screen.getByRole('button', { name: 'Cancel' }));
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+
+    await userEvent.click(open);
+    const dialog = screen.getByRole('dialog', { name: 'Delete my account' });
+    const field = within(dialog).getByRole('textbox', { name: 'Type DELETE to confirm' });
+    expect(field).toHaveValue('');
+    const confirm = within(dialog).getByRole('button', { name: 'Delete my account' });
+    expect(confirm).toBeDisabled();
+    await userEvent.type(field, 'DELETE');
+    await userEvent.click(confirm);
+    expect(remove).toHaveBeenCalledOnce();
   });
 
   it('unfollows from a row, follows back from the suggestions, and opens the Follow modal', async () => {

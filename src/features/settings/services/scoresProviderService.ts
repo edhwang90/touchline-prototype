@@ -1,6 +1,5 @@
-import { isAxiosError } from 'axios';
 import { env } from '@/config/env';
-import { api } from '@/lib/axios';
+import { api, toApiError } from '@/lib/axios';
 import { supabase } from '@/lib/supabase';
 import type { Database } from '@/types/database.types';
 import settingsRow from '../mocks/appSettings.json';
@@ -19,13 +18,6 @@ export const toScoresSettings = (row: AppSettingsRow): ScoresSettings => {
     provider: row.scores_provider,
     keyLast4: row.scores_key_last4,
   });
-};
-
-/** The Edge Function's own error message, or axios's when it sent none. */
-const toError = (error: unknown): Error => {
-  const message: unknown = isAxiosError(error) ? error.response?.data?.error : undefined;
-  if (typeof message === 'string') return new Error(message);
-  return error instanceof Error ? error : new Error('Something went wrong');
 };
 
 /**
@@ -79,7 +71,7 @@ export const scoresProviderService = {
     try {
       await api.post('test-scores-provider', { provider, key: key || undefined });
     } catch (error) {
-      throw toError(error);
+      throw toApiError(error);
     }
   },
 };

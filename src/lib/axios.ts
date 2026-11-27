@@ -1,4 +1,4 @@
-import axios from 'axios';
+import axios, { isAxiosError } from 'axios';
 import { env } from '@/config/env';
 import { supabase } from './supabase';
 
@@ -11,6 +11,13 @@ export const api = axios.create({
   headers: { apikey: env.supabaseAnonKey },
   timeout: 15_000,
 });
+
+/** An Edge Function's own `{ error }` message, or axios's when it sent none. For services. */
+export const toApiError = (error: unknown): Error => {
+  const message: unknown = isAxiosError(error) ? error.response?.data?.error : undefined;
+  if (typeof message === 'string') return new Error(message);
+  return error instanceof Error ? error : new Error('Something went wrong');
+};
 
 api.interceptors.request.use(async (config) => {
   const { data } = await supabase.auth.getSession();

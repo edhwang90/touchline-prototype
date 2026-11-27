@@ -1,0 +1,44 @@
+.confirm-delete-modal {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  margin-top: var(--space-md);
+}
+
+.confirm-delete-modal-label {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+  font-size: var(--text-sm);
+  font-weight: 600;
+}
+
+.confirm-delete-modal-input {
+  padding: 0.4375rem var(--space-sm);
+  border: 1px solid var(--color-border-strong);
+  border-radius: 6px;
+  background: var(--color-surface);
+  color: var(--color-text);
+  font-size: 0.8125rem;
+}
+
+.confirm-delete-modal-error {
+  font-size: var(--text-sm);
+  color: var(--color-red-text);
+}
+
+.confirm-delete-modal-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.375rem;
+}
+
+.confirm-delete-modal-confirm {
+  border-color: var(--color-red-border);
+  background: var(--color-red-tint);
+  color: var(--color-red-text);
+
+  &:hover:not(:disabled) {
+    border-color: var(--color-red);
+  }
+}

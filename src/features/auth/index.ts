@@ -1,5 +1,13 @@
-// Sign-in by magic link, the session, and the signed-in user's role (see Decisions in CLAUDE.md).
+// Sign-in by magic link, the session, the signed-in user's role, and deleting accounts
+// (see Decisions in CLAUDE.md).
 export { useAuth } from './hooks/useAuth';
+export {
+  CONFIRM_WORD,
+  guestCountLabel,
+  useClearUsers,
+  useDeleteAccount,
+} from './hooks/useDeleteAccounts';
+export type { ClearUsersState, TypedConfirmState } from './hooks/useDeleteAccounts';
 export { profileKeys, useRole } from './hooks/useRole';
 export { useSignIn } from './hooks/useSignIn';
 export { USER_ROLES } from './schemas/profile.schema';

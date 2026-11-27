@@ -1,6 +1,11 @@
-// Settings: following, news sources, journalists & creators, appearance, and the scores provider.
+// Settings: following, news sources, journalists & creators, appearance, the scores provider,
+// and accounts (the admin's Users, a guest's Account).
+export { AccountSettings } from './components/AccountSettings';
+export type { AccountSettingsProps } from './components/AccountSettings';
 export { AppearanceSettings } from './components/AppearanceSettings';
 export type { AppearanceSettingsProps } from './components/AppearanceSettings';
+export { ConfirmDeleteModal } from './components/ConfirmDeleteModal';
+export type { ConfirmDeleteModalProps } from './components/ConfirmDeleteModal';
 export { CoverTags } from './components/CoverTags';
 export type { CoverTagsProps } from './components/CoverTags';
 export { CreatorSearch } from './components/CreatorSearch';
@@ -16,6 +21,8 @@ export type { ServerSettingsProps } from './components/ServerSettings';
 export { SETTINGS_SECTIONS, SettingsNav } from './components/SettingsNav';
 export type { SettingsNavProps } from './components/SettingsNav';
 export { SettingsSection } from './components/SettingsSection';
+export { UsersSettings } from './components/UsersSettings';
+export type { UsersSettingsProps } from './components/UsersSettings';
 export type { SettingsSectionProps } from './components/SettingsSection';
 export { buildTimeZones, useAppearance } from './hooks/useAppearance';
 export type { AppearanceState, TimeZoneOption } from './hooks/useAppearance';

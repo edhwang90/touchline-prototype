@@ -1,13 +1,15 @@
 import { FollowModal } from '@/components/shared';
-import { useRole } from '@/features/auth';
+import { useClearUsers, useDeleteAccount, useRole } from '@/features/auth';
 import { useFollowModal } from '@/features/following';
 import {
+  AccountSettings,
   AppearanceSettings,
   CreatorsSettings,
   FollowingSettings,
   NewsSourcesSettings,
   ServerSettings,
   SettingsNav,
+  UsersSettings,
   useAppearance,
   useCreatorSearch,
   useCreators,
@@ -17,7 +19,10 @@ import {
 } from '@/features/settings';
 import './SettingsPage.scss';
 
-/** Settings: Following, News sources, Journalists & creators, Appearance, and for the admin Server & data. */
+/**
+ * Settings: Following, News sources, Journalists & creators and Appearance, then Server & data and
+ * Users for the admin, or Account for a guest.
+ */
 export const SettingsPage = () => {
   const role = useRole();
   const following = useFollowingSettings();
@@ -27,6 +32,8 @@ export const SettingsPage = () => {
   const search = useCreatorSearch();
   const appearance = useAppearance();
   const scores = useScoresProvider();
+  const users = useClearUsers();
+  const account = useDeleteAccount();
 
   return (
     <div className="settings-page">
@@ -43,7 +50,13 @@ export const SettingsPage = () => {
           <NewsSourcesSettings sources={sources} />
           <CreatorsSettings creators={creators} search={search} />
           <AppearanceSettings appearance={appearance} />
-          {role === 'admin' && <ServerSettings scores={scores} />}
+          {role === 'admin' && (
+            <>
+              <ServerSettings scores={scores} />
+              <UsersSettings users={users} />
+            </>
+          )}
+          {role === 'guest' && <AccountSettings account={account} />}
         </div>
       </main>
       <FollowModal {...followModal} />
