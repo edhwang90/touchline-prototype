@@ -29,8 +29,7 @@ export const CreatorsSettings = ({ creators, search }: CreatorsSettingsProps) =>
         </span>
         <span>
           Bluesky, Mastodon, YouTube, podcasts and newsletters work through their public feeds. X
-          (Twitter) needs a paid API key on your server, so it’s off until you add one in Server
-          &amp; data.
+          (Twitter) needs a paid API key, so it’s off for now.
         </span>
       </p>
 
