@@ -33,12 +33,18 @@ export const sourceActivity = (source: NewsSource): string => {
   return `${source.storiesThisMonth} this month`;
 };
 
-/** Splits sources into the user's list, in the order they were added, and the suggestions. */
+/**
+ * Splits sources into the user's list, in the order they were added, and the suggestions: every
+ * catalog source they don't list, ones with a reason first. So a removed source can always come
+ * back, and feeds the admin adds reach guests.
+ */
 export const buildNewsSources = (sources: NewsSource[]) => ({
   listed: sources
     .filter((s) => s.addedAt !== null)
     .sort((a, b) => (a.addedAt ?? '').localeCompare(b.addedAt ?? '')),
-  suggestions: sources.filter((s) => s.addedAt === null && s.suggestionReason !== null),
+  suggestions: sources
+    .filter((s) => s.addedAt === null)
+    .sort((a, b) => Number(b.suggestionReason !== null) - Number(a.suggestionReason !== null)),
 });
 
 /** News sources: the list five at a time, switches, ratings, remove, suggestions and Add feed. */

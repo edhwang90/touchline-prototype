@@ -29,11 +29,11 @@ describe('buildNewsSources', () => {
     ]);
   });
 
-  it('drops a removed source that was never a suggestion', () => {
+  it('offers back a removed source that was never a suggestion, after the ones with a reason', () => {
     const removed = { ...source('ns-paper'), addedAt: null };
-    const { listed, suggestions } = buildNewsSources([removed]);
+    const { listed, suggestions } = buildNewsSources([removed, source('ns-wire')]);
     expect(listed).toEqual([]);
-    expect(suggestions).toEqual([]);
+    expect(suggestions.map((s) => s.id)).toEqual(['ns-wire', 'ns-paper']);
   });
 });
 
