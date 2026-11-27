@@ -48,3 +48,9 @@ export const creatorSchema = z.object({
   /** Null when not followed. */
   followedAt: z.iso.datetime({ offset: true }).nullable(),
 });
+
+/** A local user's creator follow, as a guest keeps it in this browser (a `user_creators` row's columns). */
+export const localCreatorFollowSchema = z.object({
+  creator_id: z.string().min(1),
+  followed_at: z.iso.datetime({ offset: true }),
+});

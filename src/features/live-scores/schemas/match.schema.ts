@@ -25,3 +25,9 @@ export const matchSchema = z.object({
   lastEvent: z.string().nullable(),
   pinned: z.boolean(),
 });
+
+/** A local user's pin, as a guest keeps it in this browser (a `user_pins` row's columns). */
+export const localPinSchema = z.object({
+  match_id: z.string().min(1),
+  pinned_at: z.iso.datetime({ offset: true }),
+});

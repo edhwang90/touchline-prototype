@@ -1,10 +1,10 @@
 import { env } from '@/config/env';
-import { MOCK_USER_ID } from '@/features/auth';
+import { isLocalUser, localUserTable } from '@/features/auth';
 import { supabase } from '@/lib/supabase';
 import type { Database } from '@/types/database.types';
 import sourceRows from '../mocks/newsSources.json';
 import userSourceRows from '../mocks/userSources.json';
-import { newsSourceSchema } from '../schemas/newsSource.schema';
+import { localSourceSchema, newsSourceSchema } from '../schemas/newsSource.schema';
 import type { NewsSource, NewsSourcePatch } from '../types/settings.types';
 
 type Tables = Database['public']['Tables'];
@@ -15,9 +15,36 @@ export type NewsSourceRow = Tables['news_sources']['Row'];
 /** A `user_sources` row: one source in one user's list. */
 export type UserSourceRow = Tables['user_sources']['Row'];
 
-// Copied so changes made on mocks last for the session without touching the JSON modules.
+// Copied so feeds added on mocks last for the session without touching the JSON module.
 const mockCatalog: NewsSourceRow[] = (sourceRows as NewsSourceRow[]).map((row) => ({ ...row }));
-let mockMine: UserSourceRow[] = (userSourceRows as UserSourceRow[]).map((row) => ({ ...row }));
+// A guest's list in this browser, or the mock admin's in memory for the session.
+const myList = localUserTable('sources', localSourceSchema, userSourceRows as UserSourceRow[]);
+
+/** The catalog alone, without anyone's list. */
+const getCatalog = async (): Promise<NewsSourceRow[]> => {
+  if (env.useMocks) return mockCatalog;
+  const { data, error } = await supabase.from('news_sources').select('*').order('name');
+  if (error) throw error;
+  return data;
+};
+
+/**
+ * Starts a guest's list, the first time they need one, with the catalog's default sources
+ * switched on at their default rating, as `handle_new_user` lists them at sign-up.
+ */
+const listDefaults = (catalog: NewsSourceRow[]) => {
+  const addedAt = new Date().toISOString();
+  const defaults = catalog
+    .filter((row) => row.is_default)
+    .map((row) => ({
+      source_id: row.id,
+      enabled: true,
+      rating: row.default_rating,
+      added_at: addedAt,
+    }));
+  myList.write(defaults);
+  return defaults;
+};
 
 /**
  * Maps a catalog row (snake_case), and the user's row for it when they list it, to a parsed app
@@ -41,17 +68,24 @@ export const toNewsSource = (
   });
 };
 
-const findMine = (sourceId: string) =>
-  mockMine.find((m) => m.user_id === MOCK_USER_ID && m.source_id === sourceId);
-
 /**
- * Reads the source catalog with the signed-in user's list, and changes their list, in Supabase or
- * in mocks when `VITE_USE_MOCKS=true`. RLS limits user_sources to the signed-in user's rows.
+ * Reads the source catalog with the user's list, and changes their list. A guest's and the mock
+ * admin's lists are local (see `localUserTable`). The admin's is in Supabase, where RLS limits
+ * user_sources to the signed-in user's rows.
  */
 export const newsSourcesService = {
   /** Every catalog source, with the user's switch, rating and added time where they list it. */
   async getSources(): Promise<NewsSource[]> {
-    if (env.useMocks) return mockCatalog.map((row) => toNewsSource(row, findMine(row.id)));
+    if (isLocalUser()) {
+      const catalog = await getCatalog();
+      const listed = myList.read() ?? listDefaults(catalog);
+      return catalog.map((row) =>
+        toNewsSource(
+          row,
+          listed.find((m) => m.source_id === row.id),
+        ),
+      );
+    }
 
     const { data, error } = await supabase
       .from('news_sources')
@@ -63,34 +97,30 @@ export const newsSourcesService = {
 
   /** Switches, rates, removes (`addedAt: null`) or adds (`addedAt` set) a source in the user's list. */
   async update(id: string, patch: NewsSourcePatch): Promise<void> {
-    if (env.useMocks) {
-      mockMine = mockMine.filter((m) => !(m.user_id === MOCK_USER_ID && m.source_id === id));
-      if (patch.addedAt !== null) {
-        mockMine.push({
-          user_id: MOCK_USER_ID,
-          source_id: id,
-          enabled: patch.enabled,
-          rating: patch.rating,
-          added_at: patch.addedAt,
-        });
-      }
+    if (isLocalUser()) {
+      const listed = myList.read() ?? listDefaults(await getCatalog());
+      const others = listed.filter((m) => m.source_id !== id);
+      const { enabled, rating, addedAt } = patch;
+      myList.write(
+        addedAt === null
+          ? others
+          : [...others, { source_id: id, enabled, rating, added_at: addedAt }],
+      );
       return;
     }
 
     const { error } =
       patch.addedAt === null
         ? await supabase.from('user_sources').delete().eq('source_id', id)
-        : await supabase
-            .from('user_sources')
-            .upsert(
-              {
-                source_id: id,
-                enabled: patch.enabled,
-                rating: patch.rating,
-                added_at: patch.addedAt,
-              },
-              { onConflict: 'user_id,source_id' },
-            );
+        : await supabase.from('user_sources').upsert(
+            {
+              source_id: id,
+              enabled: patch.enabled,
+              rating: patch.rating,
+              added_at: patch.addedAt,
+            },
+            { onConflict: 'user_id,source_id' },
+          );
     if (error) throw error;
   },
 
@@ -114,7 +144,7 @@ export const newsSourcesService = {
         stories_this_month: null,
         created_at: mine.added_at,
       });
-      mockMine.push({ ...mine, user_id: MOCK_USER_ID, source_id: id });
+      myList.write([...(myList.read() ?? []), { ...mine, source_id: id }]);
       return;
     }
 

@@ -1,24 +1,39 @@
 import { env } from '@/config/env';
-import { MOCK_USER_ID } from '@/features/auth';
+import { isLocalUser, localUserTable } from '@/features/auth';
 import { supabase } from '@/lib/supabase';
 import type { Database } from '@/types/database.types';
 import matchRows from '../mocks/matches.json';
 import pinRows from '../mocks/userPins.json';
-import { matchSchema } from '../schemas/match.schema';
+import { localPinSchema, matchSchema } from '../schemas/match.schema';
 import type { Match } from '../types/liveScores.types';
 
 type MatchRow = Database['public']['Tables']['matches']['Row'];
-type PinRow = Database['public']['Tables']['user_pins']['Row'];
 
 /** Days either side of today that Home loads matches for (Results and Next up). */
 const WINDOW_DAYS = 14;
+const DAY_MS = 24 * 60 * 60 * 1000;
 
-// Copied so the mock goal and pins made on mocks last for the session without touching the JSON.
+// Copied so the mock goal lasts for the session without touching the JSON.
 const mockRows = (matchRows as MatchRow[]).map((row) => ({ ...row }));
-let mockPins: PinRow[] = (pinRows as PinRow[]).map((row) => ({ ...row }));
+// A guest's pins in this browser, or the mock admin's in memory for the session.
+const pins = localUserTable(
+  'pins',
+  localPinSchema,
+  pinRows as Database['public']['Tables']['user_pins']['Row'][],
+);
 
-const isMockPinned = (matchId: string) =>
-  mockPins.some((p) => p.user_id === MOCK_USER_ID && p.match_id === matchId);
+/** The matches alone, without anyone's pins. */
+const getWindow = async (): Promise<MatchRow[]> => {
+  if (env.useMocks) return mockRows;
+  const { data, error } = await supabase
+    .from('matches')
+    .select('*')
+    .gte('kickoff_at', new Date(Date.now() - WINDOW_DAYS * DAY_MS).toISOString())
+    .lte('kickoff_at', new Date(Date.now() + WINDOW_DAYS * DAY_MS).toISOString())
+    .order('kickoff_at');
+  if (error) throw error;
+  return data;
+};
 
 /** How long after load the mocks play their goal. */
 export const MOCK_GOAL_DELAY_MS = 6000;
@@ -53,20 +68,29 @@ export const toMatch = (row: MatchRow, pinned: boolean): Match => {
 };
 
 /**
- * Reads matches with the signed-in user's pins, and changes their pins, in Supabase or in mocks
- * when `VITE_USE_MOCKS=true`. RLS limits user_pins to the signed-in user's rows.
+ * Reads matches with the user's pins, and changes their pins. A guest's and the mock admin's pins
+ * are local (see `localUserTable`). The admin's are in Supabase, where RLS limits user_pins to
+ * the signed-in user's rows.
  */
 export const matchesService = {
   /** Returns matches from two weeks back to two weeks ahead, by kick-off. */
   async getMatches(): Promise<Match[]> {
-    if (env.useMocks) return mockRows.map((row) => toMatch(row, isMockPinned(row.id)));
+    if (isLocalUser()) {
+      const matches = await getWindow();
+      const mine = pins.read() ?? [];
+      return matches.map((row) =>
+        toMatch(
+          row,
+          mine.some((p) => p.match_id === row.id),
+        ),
+      );
+    }
 
-    const day = 24 * 60 * 60 * 1000;
     const { data, error } = await supabase
       .from('matches')
       .select('*, user_pins(pinned_at)')
-      .gte('kickoff_at', new Date(Date.now() - WINDOW_DAYS * day).toISOString())
-      .lte('kickoff_at', new Date(Date.now() + WINDOW_DAYS * day).toISOString())
+      .gte('kickoff_at', new Date(Date.now() - WINDOW_DAYS * DAY_MS).toISOString())
+      .lte('kickoff_at', new Date(Date.now() + WINDOW_DAYS * DAY_MS).toISOString())
       .order('kickoff_at');
     if (error) throw error;
     return data.map((row) => toMatch(row, row.user_pins.length > 0));
@@ -74,11 +98,12 @@ export const matchesService = {
 
   /** Pins or unpins a match. Pinning it again keeps the first pin. */
   async setPinned(id: string, pinned: boolean): Promise<void> {
-    if (env.useMocks) {
+    if (isLocalUser()) {
+      const mine = pins.read() ?? [];
       if (!pinned) {
-        mockPins = mockPins.filter((p) => !(p.user_id === MOCK_USER_ID && p.match_id === id));
-      } else if (!isMockPinned(id)) {
-        mockPins.push({ user_id: MOCK_USER_ID, match_id: id, pinned_at: new Date().toISOString() });
+        pins.write(mine.filter((p) => p.match_id !== id));
+      } else if (!mine.some((p) => p.match_id === id)) {
+        pins.write([...mine, { match_id: id, pinned_at: new Date().toISOString() }]);
       }
       return;
     }

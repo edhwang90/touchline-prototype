@@ -29,3 +29,11 @@ export const newsSourceSchema = z.object({
   /** Null when it isn't in the user's list. */
   addedAt: z.iso.datetime({ offset: true }).nullable(),
 });
+
+/** A source in a local user's list, as a guest keeps it in this browser (a `user_sources` row's columns). */
+export const localSourceSchema = z.object({
+  source_id: z.string().min(1),
+  enabled: z.boolean(),
+  rating: z.number().int().min(1).max(5),
+  added_at: z.iso.datetime({ offset: true }),
+});

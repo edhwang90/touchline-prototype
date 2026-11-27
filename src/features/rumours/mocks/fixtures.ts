@@ -1,5 +1,9 @@
 import { newsSourceFixtures } from '@/features/settings';
-import { type MockThreadRow, toRumourThread, withUserRatings } from '../services/rumoursService';
+import {
+  type ThreadWithReportsRow,
+  toRumourThread,
+  withUserRatings,
+} from '../services/rumoursService';
 import type { RumourThread } from '../types/rumours.types';
 import threadRows from './rumourThreads.json';
 
@@ -7,8 +11,8 @@ import threadRows from './rumourThreads.json';
 export const FIXTURE_NOW = new Date('2026-11-28T17:21:00Z');
 
 /** The mock threads, rated the mock user's way, at their design dates, for tests and Storybook. */
-export const rumourThreadFixtures: RumourThread[] = (threadRows as MockThreadRow[]).map((row) =>
-  toRumourThread(withUserRatings(row, newsSourceFixtures)),
+export const rumourThreadFixtures: RumourThread[] = (threadRows as ThreadWithReportsRow[]).map(
+  (row) => toRumourThread(withUserRatings(row, newsSourceFixtures)),
 );
 
 /** Returns a mock thread by id, e.g. "rt-winger". */

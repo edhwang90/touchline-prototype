@@ -11,3 +11,9 @@ export const followTargetSchema = z.object({
   /** Null when not followed. */
   followedAt: z.iso.datetime({ offset: true }).nullable(),
 });
+
+/** A local user's follow, as a guest keeps it in this browser (a `user_follows` row's columns). */
+export const localFollowSchema = z.object({
+  target_id: z.string().min(1),
+  followed_at: z.iso.datetime({ offset: true }),
+});

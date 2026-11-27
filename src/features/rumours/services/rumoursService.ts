@@ -1,4 +1,5 @@
 import { env } from '@/config/env';
+import { isGuest } from '@/features/auth';
 import { type NewsSource, newsSourcesService } from '@/features/settings';
 import { supabase } from '@/lib/supabase';
 import type { Database } from '@/types/database.types';
@@ -15,8 +16,13 @@ type ReportRow = Database['public']['Views']['my_rumour_reports']['Row'];
 /** A thread with its rated reports, as `select('*, my_rumour_reports(*)')` returns it. */
 export type ThreadRow = ThreadTableRow & { my_rumour_reports: ReportRow[] };
 
-/** A thread with its `rumour_reports` table rows, as the mock JSON holds it. */
-export type MockThreadRow = ThreadTableRow & { rumour_reports: Tables['rumour_reports']['Row'][] };
+/**
+ * A thread with its `rumour_reports` table rows, as the mock JSON holds it and
+ * `select('*, rumour_reports(*)')` returns it.
+ */
+export type ThreadWithReportsRow = ThreadTableRow & {
+  rumour_reports: Tables['rumour_reports']['Row'][];
+};
 
 const DAY_MS = 86_400_000;
 
@@ -51,10 +57,11 @@ export const toRumourThread = (row: ThreadRow): RumourThread => {
 };
 
 /**
- * What the `my_rumour_reports` view does, for mocks: names each report's source and rates it the
- * user's way, or at the catalog's default when they don't list it (see `toNewsSource`).
+ * What the `my_rumour_reports` view does, for mocks and guests: names each report's source and
+ * rates it the user's way, or at the catalog's default when they don't list it (see
+ * `toNewsSource`).
  */
-export const withUserRatings = (row: MockThreadRow, sources: NewsSource[]): ThreadRow => {
+export const withUserRatings = (row: ThreadWithReportsRow, sources: NewsSource[]): ThreadRow => {
   const { rumour_reports: reports, ...thread } = row;
   return {
     ...thread,
@@ -75,7 +82,7 @@ const getMockThreads = async (now: Date): Promise<RumourThread[]> => {
   const today = Date.UTC(now.getFullYear(), now.getMonth(), now.getDate());
   const shiftMs = Math.round((today - MOCK_TODAY) / DAY_MS) * DAY_MS;
   const shift = (iso: string) => new Date(Date.parse(iso) + shiftMs).toISOString();
-  return (threadRows as MockThreadRow[]).map((row) =>
+  return (threadRows as ThreadWithReportsRow[]).map((row) =>
     toRumourThread(
       withUserRatings(
         {
@@ -91,11 +98,22 @@ const getMockThreads = async (now: Date): Promise<RumourThread[]> => {
   );
 };
 
-/** Reads rumour threads from Supabase, or from mocks when `VITE_USE_MOCKS=true`. */
+/**
+ * Reads rumour threads from Supabase, rated by the admin's list there or a guest's in this
+ * browser, or from mocks when `VITE_USE_MOCKS=true`.
+ */
 export const rumoursService = {
-  /** Every rumour thread with its reports, newest report first, rated the signed-in user's way. */
+  /** Every rumour thread with its reports, newest report first, rated the user's way. */
   async getThreads(): Promise<RumourThread[]> {
     if (env.useMocks) return getMockThreads(new Date());
+    if (isGuest()) {
+      const [threads, sources] = await Promise.all([
+        supabase.from('rumour_threads').select('*, rumour_reports(*)'),
+        newsSourcesService.getSources(),
+      ]);
+      if (threads.error) throw threads.error;
+      return threads.data.map((row) => toRumourThread(withUserRatings(row, sources)));
+    }
 
     const { data, error } = await supabase.from('rumour_threads').select('*, my_rumour_reports(*)');
     if (error) throw error;
