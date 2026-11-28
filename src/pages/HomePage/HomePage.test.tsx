@@ -11,14 +11,14 @@ describe('HomePage', () => {
     useUiStore.setState({ followModalOpen: false, liveTab: 'following' });
   });
 
-  it('shows the rail, the feed and the live panel', async () => {
+  it('shows the rail and the feed, with the live panel hidden for now', async () => {
     renderWithProviders(<HomePage />);
     expect(
       screen.getByRole('heading', { name: 'Latest from what you follow' }),
     ).toBeInTheDocument();
     expect(await screen.findByRole('button', { name: 'Liverpool' })).toBeInTheDocument();
     expect(await screen.findByText('Showing 10 of 21')).toBeInTheDocument();
-    expect(await screen.findByRole('tab', { name: 'Following 4' })).toBeInTheDocument();
+    expect(screen.queryByRole('tab', { name: /^Following/ })).not.toBeInTheDocument();
   });
 
   it('filters the feed by the club picked in the rail', async () => {
