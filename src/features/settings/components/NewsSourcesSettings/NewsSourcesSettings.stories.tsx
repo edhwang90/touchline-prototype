@@ -114,28 +114,6 @@ export const Checking: Story = {
   },
 };
 
-export const Saved: Story = {
-  args: {
-    sources: makeSources(
-      {},
-      {
-        status: 'Saved Matchday Wire. 6 recent stories, 4 about clubs and leagues in the catalog.',
-      },
-    ),
-  },
-};
-
-export const SavedWithNoStories: Story = {
-  args: {
-    sources: makeSources(
-      {},
-      {
-        status: 'Saved Quiet feed, but none of its recent stories name a club in the catalog yet.',
-      },
-    ),
-  },
-};
-
 /** The feed couldn't be read, so nothing was saved and the URL stays to be fixed. */
 export const Failed: Story = {
   args: {
@@ -159,7 +137,5 @@ export const Dark: Story = { globals: { theme: 'dark' } };
 export const OwnFeedDark: Story = { ...OwnFeed, globals: { theme: 'dark' } };
 
 export const CheckingDark: Story = { ...Checking, globals: { theme: 'dark' } };
-
-export const SavedDark: Story = { ...Saved, globals: { theme: 'dark' } };
 
 export const FailedDark: Story = { ...Failed, globals: { theme: 'dark' } };

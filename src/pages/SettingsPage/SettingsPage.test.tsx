@@ -118,6 +118,7 @@ describe('SettingsPage', () => {
 
     await userEvent.click(within(clubs).getByRole('button', { name: 'Unfollow Liverpool' }));
     await waitFor(() => expect(list('Clubs')).not.toHaveTextContent('Liverpool'));
+    expect(await screen.findByText('Unfollowed Liverpool')).toBeInTheDocument();
     expect(pager(/Pages of clubs/)).toHaveTextContent('Showing 1–4 of 4');
 
     await userEvent.click(screen.getByRole('button', { name: 'Follow Liverpool' }));
@@ -221,13 +222,14 @@ describe('SettingsPage', () => {
       await screen.findByText(
         'Saved Matchday Wire. 6 recent stories, 4 about clubs and leagues in the catalog.',
       ),
-    ).toHaveAttribute('role', 'status');
+    ).toBeInTheDocument();
     await waitFor(() => expect(list('News sources')).toHaveTextContent('Matchday WireYour feed'));
     expect(field).toHaveValue('');
     expect(pager('News source pages')).toHaveTextContent('Showing 6–9 of 9');
 
     await userEvent.click(screen.getByRole('button', { name: 'Remove Matchday Wire' }));
     await waitFor(() => expect(list('News sources')).not.toHaveTextContent('Matchday Wire'));
+    expect(await screen.findByText('Removed Matchday Wire')).toBeInTheDocument();
   });
 
   it('searches people and shows, with platform counts and a club filter', async () => {

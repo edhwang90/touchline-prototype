@@ -1,30 +1,35 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
+import { toast } from 'sonner';
 import { useUiStore } from '@/store';
 import { followingService } from '../services/followingService';
-import type { FollowSuggestion } from '../types/following.types';
+import type { FollowSuggestion, FollowTarget } from '../types/following.types';
 import { followingKeys, useFollowTargets } from './useFollowTargets';
 
 /** Suggestions shown at once in the Follow modal. */
 export const MAX_SUGGESTIONS = 5;
 
-/** Follows a club or league by id, then refreshes follows. */
-export const useFollow = () => {
+/** A follow or unfollow by catalog id, confirmed with a toast that names the club or league. */
+const useFollowChange = (save: (id: string) => Promise<void>, done: (name: string) => string) => {
   const queryClient = useQueryClient();
+  const nameOf = (id: string) =>
+    queryClient.getQueryData<FollowTarget[]>(followingKeys.all)?.find((t) => t.id === id)?.name ??
+    'that club or league';
   return useMutation({
-    mutationFn: followingService.follow,
+    mutationFn: save,
+    onSuccess: (_, id) => toast.success(done(nameOf(id))),
+    onError: () => toast.error('Couldn’t save that change. Try again.'),
     onSettled: () => queryClient.invalidateQueries({ queryKey: followingKeys.all }),
   });
 };
 
+/** Follows a club or league by id, then refreshes follows. */
+export const useFollow = () =>
+  useFollowChange(followingService.follow, (name) => `Following ${name}`);
+
 /** Unfollows a club or league by id, then refreshes follows. */
-export const useUnfollow = () => {
-  const queryClient = useQueryClient();
-  return useMutation({
-    mutationFn: followingService.unfollow,
-    onSettled: () => queryClient.invalidateQueries({ queryKey: followingKeys.all }),
-  });
-};
+export const useUnfollow = () =>
+  useFollowChange(followingService.unfollow, (name) => `Unfollowed ${name}`);
 
 /**
  * The Follow modal: open state, the search text, and following or unfollowing. Before a search it

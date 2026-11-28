@@ -1,5 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
+import { toast } from 'sonner';
 import { useRole } from '@/features/auth';
 import { parseHttpUrl } from '@/utils';
 import { customFeedsService } from '../services/customFeedsService';
@@ -129,14 +130,15 @@ export const useNewsSources = () => {
   const [url, setUrl] = useState('');
   const [name, setName] = useState('');
   const [rating, setRating] = useState(DEFAULT_RATING);
-  const [notice, setNotice] = useState<{ kind: 'status' | 'error'; text: string } | null>(null);
+  const [error, setError] = useState<string | null>(null);
 
   const sources = query.data ?? [];
   const ownFeeds = ownQuery.data ?? [];
   const { listed, suggestions } = buildNewsSources(sources, ownFeeds);
   const pager = usePager('sources', listed);
 
-  const change = (source: NewsSource, changes: Partial<NewsSourcePatch>) =>
+  /** Saves a catalog source's change, then confirms it with `done`. */
+  const change = (source: NewsSource, changes: Partial<NewsSourcePatch>, done: string) =>
     patch.mutate(
       {
         id: source.id,
@@ -147,16 +149,26 @@ export const useNewsSources = () => {
           ...changes,
         },
       },
-      // The feed and rumours filter and rate by this list: refetch them when next shown.
-      { onSettled: () => void queryClient.invalidateQueries({ refetchType: 'none' }) },
+      {
+        onSuccess: () => toast.success(done),
+        // The feed and rumours filter and rate by this list: refetch them when next shown.
+        onSettled: () => void queryClient.invalidateQueries({ refetchType: 'none' }),
+      },
     );
+
+  /** Saves a change to one of the user's own feeds, then confirms it with `done`. */
+  const changeOwn = (feed: CustomFeed, changes: CustomFeedPatch, done: string) =>
+    patchOwn.mutate({ id: feed.id, patch: changes }, { onSuccess: () => toast.success(done) });
+
+  const labelOf = (source: ListedSource) =>
+    source.origin === 'own' ? source.name : sourceLabel(source);
 
   // A new source goes to the end of the list, so show the last page.
   const showNewest = () => pager.setPage(Math.floor(listed.length / PER_PAGE));
 
   // An unlisted source carries the catalog's default rating, so it's added at that.
-  const add = (source: NewsSource) => {
-    change(source, { addedAt: new Date().toISOString(), enabled: true });
+  const add = (source: NewsSource, done = `Added ${sourceLabel(source)}`) => {
+    change(source, { addedAt: new Date().toISOString(), enabled: true }, done);
     showNewest();
   };
 
@@ -168,7 +180,7 @@ export const useNewsSources = () => {
 
   const submit = () => {
     if (addOwn.isPending) return;
-    const fail = (text: string) => setNotice({ kind: 'error', text });
+    const fail = (text: string) => setError(text);
     const link = parseHttpUrl(url);
     if (!link) return fail('Enter a feed URL that starts with http:// or https://.');
     const inCatalog = sources.find((s) => s.url === link.url);
@@ -177,24 +189,24 @@ export const useNewsSources = () => {
     if (mine) return fail(`${mine.name} is already in your sources.`);
     if (inCatalog) {
       // A suggestion or a removed source: switch on the catalog's row rather than a copy of it.
-      add(inCatalog);
+      add(
+        inCatalog,
+        `${sourceLabel(inCatalog)} is already in the catalog, so it’s been added from there.`,
+      );
       clearForm();
-      return setNotice({
-        kind: 'status',
-        text: `${sourceLabel(inCatalog)} is already in the catalog, so it’s been added from there.`,
-      });
+      return setError(null);
     }
-    setNotice(null);
+    setError(null);
     addOwn.mutate(
       { url: link.url, name: name.trim(), rating, host: link.host },
       {
         onSuccess: (message) => {
           clearForm();
-          setNotice({ kind: 'status', text: message });
+          toast.success(message);
           showNewest();
         },
         // The URL stays so it can be fixed.
-        onError: (error) => fail(error.message),
+        onError: (failure) => fail(failure.message),
       },
     );
   };
@@ -231,24 +243,32 @@ export const useNewsSources = () => {
     setPage: pager.setPage,
     sources: pager.rows.map(toRow),
     suggestions,
-    setEnabled: (source: ListedSource, enabled: boolean) =>
-      source.origin === 'own'
-        ? patchOwn.mutate({ id: source.id, patch: { enabled } })
-        : change(source, { enabled }),
-    setRating: (source: ListedSource, value: number) =>
-      source.origin === 'own'
-        ? patchOwn.mutate({ id: source.id, patch: { rating: value } })
-        : change(source, { rating: value }),
+    setEnabled: (source: ListedSource, enabled: boolean) => {
+      const done = `${labelOf(source)} turned ${enabled ? 'on' : 'off'}`;
+      return source.origin === 'own'
+        ? changeOwn(source, { enabled }, done)
+        : change(source, { enabled }, done);
+    },
+    setRating: (source: ListedSource, value: number) => {
+      const done = `Rated ${labelOf(source)} ${value} ${value === 1 ? 'star' : 'stars'}`;
+      return source.origin === 'own'
+        ? changeOwn(source, { rating: value }, done)
+        : change(source, { rating: value }, done);
+    },
     /** Deletes one of the user's own feeds, or takes a catalog source off the admin's list. */
-    remove: (source: ListedSource) =>
-      source.origin === 'own' ? removeOwn.mutate(source.id) : change(source, { addedAt: null }),
+    remove: (source: ListedSource) => {
+      const done = `Removed ${labelOf(source)}`;
+      return source.origin === 'own'
+        ? removeOwn.mutate(source.id, { onSuccess: () => toast.success(done) })
+        : change(source, { addedAt: null }, done);
+    },
     add,
     /** The Add feed form: a feed's URL, an optional name and its stars. */
     addFeed: {
       url,
       setUrl: (value: string) => {
         setUrl(value);
-        setNotice(null);
+        setError(null);
       },
       name,
       setName,
@@ -256,10 +276,10 @@ export const useNewsSources = () => {
       setRating,
       submit,
       isChecking: addOwn.isPending,
-      /** For the polite live region: "Checking…", then what was saved. Empty otherwise. */
-      status: addOwn.isPending ? 'Checking…' : notice?.kind === 'status' ? notice.text : '',
+      /** For the polite live region while the feed is checked. What was saved shows as a toast. */
+      status: addOwn.isPending ? 'Checking…' : '',
       /** Why the URL was refused or the feed couldn't be read, or null. */
-      error: notice?.kind === 'error' ? notice.text : null,
+      error,
     },
   } as const;
 };

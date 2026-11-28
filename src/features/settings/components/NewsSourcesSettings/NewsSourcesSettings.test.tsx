@@ -152,17 +152,15 @@ describe('NewsSourcesSettings', () => {
     expect(sources.addFeed.submit).toHaveBeenCalledOnce();
   });
 
-  it('says it is checking, with Add feed off, then what was saved', () => {
+  it('says it is checking, with Add feed off, until the check ends', () => {
     const { rerender } = render(
       <NewsSourcesSettings sources={makeSources({}, { isChecking: true, status: 'Checking…' })} />,
     );
     expect(screen.getByRole('status')).toHaveTextContent('Checking…');
     expect(screen.getByRole('button', { name: 'Add feed' })).toBeDisabled();
 
-    const saved =
-      'Saved Matchday Wire. 6 recent stories, 4 about clubs and leagues in the catalog.';
-    rerender(<NewsSourcesSettings sources={makeSources({}, { status: saved })} />);
-    expect(screen.getByRole('status')).toHaveTextContent(saved);
+    rerender(<NewsSourcesSettings sources={makeSources({}, { status: '' })} />);
+    expect(screen.getByRole('status')).toBeEmptyDOMElement();
     expect(screen.getByRole('button', { name: 'Add feed' })).toBeEnabled();
     expect(screen.queryByRole('alert')).not.toBeInTheDocument();
   });

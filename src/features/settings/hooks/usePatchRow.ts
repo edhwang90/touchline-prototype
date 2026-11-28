@@ -1,4 +1,5 @@
 import { type QueryKey, useMutation, useQueryClient } from '@tanstack/react-query';
+import { toast } from 'sonner';
 
 /**
  * A mutation that changes one row of a cached list on screen straight away, saves it, then
@@ -17,6 +18,7 @@ export const usePatchRow = <Row extends { id: string }, Patch extends Partial<Ro
         rows?.map((row) => (row.id === id ? { ...row, ...patch } : row)),
       );
     },
+    onError: () => toast.error('Couldn’t save that change. Try again.'),
     onSettled: () => queryClient.invalidateQueries({ queryKey }),
   });
 };

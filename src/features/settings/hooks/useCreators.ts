@@ -1,5 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
+import { toast } from 'sonner';
 import { useRole } from '@/features/auth';
 import { parseHttpUrl } from '@/utils';
 import { PLATFORM } from '../schemas/creator.schema';
@@ -62,8 +63,16 @@ export const useSetCreatorFollowed = () => {
     creatorsKeys.all,
     (id, { followedAt }) => creatorsService.setFollowedAt(id, followedAt),
   );
-  return (id: string, followed: boolean) =>
-    patch.mutate({ id, patch: { followedAt: followed ? new Date().toISOString() : null } });
+  const queryClient = useQueryClient();
+  return (id: string, followed: boolean) => {
+    const name =
+      queryClient.getQueryData<Creator[]>(creatorsKeys.all)?.find((c) => c.id === id)?.name ??
+      'them';
+    patch.mutate(
+      { id, patch: { followedAt: followed ? new Date().toISOString() : null } },
+      { onSuccess: () => toast.success(followed ? `Following ${name}` : `Unfollowed ${name}`) },
+    );
+  };
 };
 
 /** Journalists & creators: who you follow five at a time, suggestions, and "Have a link?". */
@@ -96,7 +105,13 @@ export const useCreators = () => {
         platform: LINK_PLATFORMS[parsed.host] ?? 'podcast',
         handle: parsed.url,
       },
-      { onSuccess: () => setLink(''), onError: (error) => setLinkError(error.message) },
+      {
+        onSuccess: (_, added) => {
+          setLink('');
+          toast.success(`Added ${added.name}`);
+        },
+        onError: (error) => setLinkError(error.message),
+      },
     );
   };
 

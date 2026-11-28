@@ -1,4 +1,5 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { toast } from 'sonner';
 import { type DeleteConfirm, useSettingsStore } from '@/store';
 import { profileService } from '../services/profileService';
 
@@ -47,6 +48,7 @@ export const useDeleteAccount = (): TypedConfirmState => {
     onSuccess: () => {
       confirm.close();
       queryClient.clear();
+      toast.success('Your data has been deleted');
     },
   });
 

@@ -1,4 +1,5 @@
 import { act, renderHook, waitFor } from '@testing-library/react';
+import { toast } from 'sonner';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { guestSession } from '@/features/auth';
 import { useSettingsStore } from '@/store';
@@ -101,6 +102,7 @@ describe('useNewsSources Add feed', () => {
 
   // A guest, so what's saved in this browser is cleared after each test.
   beforeEach(() => {
+    vi.spyOn(toast, 'success');
     guestSession.start();
     useSettingsStore.setState(useSettingsStore.getInitialState());
   });
@@ -138,10 +140,11 @@ describe('useNewsSources Add feed', () => {
 
     act(() => answer(mockCheck));
     await waitFor(() =>
-      expect(result.current.addFeed.status).toBe(
+      expect(toast.success).toHaveBeenCalledWith(
         'Saved Matchday Wire. 6 recent stories, 4 about clubs and leagues in the catalog.',
       ),
     );
+    expect(result.current.addFeed.status).toBe('');
     expect(result.current.addFeed).toMatchObject({ url: '', name: '', rating: 3, error: null });
     // Seven default sources, then the new feed on page 2.
     await waitFor(() => expect(result.current.pagination).toMatchObject({ page: 1, total: 8 }));
@@ -166,7 +169,7 @@ describe('useNewsSources Add feed', () => {
     submit(result, FEED_URL);
 
     await waitFor(() =>
-      expect(result.current.addFeed.status).toBe(
+      expect(toast.success).toHaveBeenCalledWith(
         'Saved My podcast, but none of its recent stories name a club in the catalog yet.',
       ),
     );
@@ -211,14 +214,16 @@ describe('useNewsSources Add feed', () => {
     const result = await renderSources();
     submit(result, 'https://regionalpaper.example/sport/rss');
 
-    expect(result.current.addFeed.status).toBe(
-      'Regional paper (Liverpool) is already in the catalog, so it’s been added from there.',
-    );
     await waitFor(() =>
       expect(result.current.sources.at(-1)).toMatchObject({
         origin: 'catalog',
         id: 'ns-regional',
       }),
+    );
+    await waitFor(() =>
+      expect(toast.success).toHaveBeenCalledWith(
+        'Regional paper (Liverpool) is already in the catalog, so it’s been added from there.',
+      ),
     );
     expect(await customFeedsService.list()).toEqual([]);
   });

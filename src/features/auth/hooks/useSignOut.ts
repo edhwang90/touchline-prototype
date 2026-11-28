@@ -1,4 +1,5 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { toast } from 'sonner';
 import { authService } from '../services/authService';
 
 /**
@@ -9,7 +10,10 @@ export const useSignOut = () => {
   const queryClient = useQueryClient();
   const mutation = useMutation({
     mutationFn: authService.signOut,
-    onSuccess: () => queryClient.clear(),
+    onSuccess: () => {
+      queryClient.clear();
+      toast.success('Signed out');
+    },
   });
 
   return {

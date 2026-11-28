@@ -2,6 +2,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { render, type RenderOptions } from '@testing-library/react';
 import type { ReactElement, ReactNode } from 'react';
 import { MemoryRouter } from 'react-router';
+import { Toaster } from 'sonner';
 
 /** A QueryClient for one test: no retries, so errors surface straight away. */
 export const createTestQueryClient = (): QueryClient => {
@@ -23,7 +24,7 @@ export interface RenderWithProvidersOptions extends Omit<RenderOptions, 'wrapper
   route?: string;
 }
 
-/** Renders UI the way the app does: inside a fresh QueryClient and a router. */
+/** Renders UI the way the app does: inside a fresh QueryClient and a router, with the toaster. */
 export const renderWithProviders = (
   ui: ReactElement,
   { route = '/', ...options }: RenderWithProvidersOptions = {},
@@ -33,6 +34,7 @@ export const renderWithProviders = (
     return (
       <QueryClientProvider client={queryClient}>
         <MemoryRouter initialEntries={[route]}>{children}</MemoryRouter>
+        <Toaster />
       </QueryClientProvider>
     );
   };
