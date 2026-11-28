@@ -1,0 +1,19 @@
+// Scrolls on its own: MainLayout fixes the page to the viewport.
+.administration-page {
+  flex: 1;
+  min-width: 0;
+  overflow-y: auto;
+}
+
+.administration-page-content {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-lg);
+  max-width: 980px;
+  padding: var(--space-lg) 2.5rem 3rem;
+}
+
+.administration-page-title {
+  font-size: var(--text-lg);
+  font-weight: 600;
+}

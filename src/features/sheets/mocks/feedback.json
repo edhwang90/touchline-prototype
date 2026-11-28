@@ -1,0 +1,27 @@
+{
+  "columns": [
+    "Submission ID",
+    "Respondent ID",
+    "Submitted at",
+    "How would you rate Touchline?",
+    "What is your feedback about?",
+    "Tell us more",
+    "Email (optional)"
+  ],
+  "rows": [
+    ["mRk2Pq", "a9XwL3", "2026-11-05 09:12:44", "4", "Live scores", "Would love goal alerts for matches I don't follow.", ""],
+    ["nT7vB1", "Qe3sZ8", "2026-11-08 18:40:02", "5", "News feed", "The feed is exactly what I wanted, all my clubs in one place.", "sam@example.com"],
+    ["pL0cD4", "r5MnK2", "2026-11-12 21:05:37", "3", "Rumors", "Confidence scores are confusing at first. Maybe explain them?", ""],
+    ["qW8eF6", "t2HjY7", "2026-11-15 07:55:10", "4", "Live scores", "", ""],
+    ["sZ1gH9", "u8KlP0", "2026-11-18 12:30:51", "2", "Something else", "Muted text on the settings page is hard to read on my monitor.", "alex@example.com"],
+    ["vB4nJ2", "w1ZxC5", "2026-11-20 16:18:23", "5", "News feed", "", ""],
+    ["xC6mK8", "y7VbN3", "2026-11-22 10:02:09", "4", "Rumors", "Please add Serie B clubs.", ""],
+    ["zD9pL5", "a3QwE6", "2026-11-23 19:47:30", "5", "Live scores", "Pinning matches is brilliant.", ""],
+    ["bE2qM7", "c6RtY1", "2026-11-24 08:21:14", "3", "Something else", "", ""],
+    ["dF5rN0", "e9UiO4", "2026-11-25 22:10:58", "4", "News feed", "Load more could load a few more at a time.", "jo@example.com"],
+    ["gH8sP3", "h2AsD7", "2026-11-26 13:36:45", "5", "Rumors", "The rumor tracker is my favourite part.", ""],
+    ["jK1tQ6", "k5FgH0", "2026-11-27 09:58:20", "4", "Live scores", "", ""],
+    ["lM4uR9", "m8JkL3", "2026-11-28 11:14:07", "5", "News feed", "Would like a compact view for the feed.", ""],
+    ["nP7vS2", "p1ZxV6", "2026-11-28 15:42:33", "4", "Something else", "Found a typo on the privacy page.", ""]
+  ]
+}

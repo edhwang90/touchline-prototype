@@ -15,6 +15,17 @@ describe('AppHeader', () => {
     expect(screen.getByRole('link', { name: 'Settings' })).toHaveAttribute('href', '/settings');
   });
 
+  it('links to Administration for the admin only', () => {
+    const { unmount } = renderWithProviders(<AppHeader updated={UPDATED} />);
+    expect(screen.queryByRole('link', { name: 'Administration' })).not.toBeInTheDocument();
+    unmount();
+    renderWithProviders(<AppHeader updated={UPDATED} isAdmin />);
+    expect(screen.getByRole('link', { name: 'Administration' })).toHaveAttribute(
+      'href',
+      '/administration',
+    );
+  });
+
   it('shows when the news last updated, and no theme toggle', () => {
     renderWithProviders(<AppHeader updated={UPDATED} />);
     expect(screen.getByText(UPDATED)).toBeInTheDocument();

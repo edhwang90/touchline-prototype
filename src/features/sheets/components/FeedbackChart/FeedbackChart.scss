@@ -1,0 +1,96 @@
+// Highcharts runs in styled mode: its stylesheet paints every part of the chart from these
+// variables, so mapping them to the theme's tokens makes the chart follow light and dark.
+.feedback-chart {
+  --highcharts-background-color: var(--color-surface);
+  --highcharts-color-0: var(--color-chart);
+  --highcharts-neutral-color-100: var(--color-text);
+  --highcharts-neutral-color-80: var(--color-text-muted);
+  --highcharts-neutral-color-60: var(--color-text-muted);
+  --highcharts-neutral-color-40: var(--color-border-strong);
+  --highcharts-neutral-color-20: var(--color-border);
+  --highcharts-neutral-color-10: var(--color-border);
+  --highcharts-neutral-color-5: var(--color-sunken);
+  --highcharts-neutral-color-3: var(--color-sunken);
+  --highcharts-highlight-color-100: var(--color-chart);
+  --highcharts-highlight-color-80: var(--color-chart);
+  --highcharts-highlight-color-60: var(--color-chart);
+  --highcharts-highlight-color-20: var(--color-active);
+  --highcharts-highlight-color-10: var(--color-active);
+
+  flex: 1 1 320px;
+  min-width: 0;
+  margin: 0;
+  padding: var(--space-md);
+  border: 1px solid var(--color-border);
+  border-radius: 10px;
+  background: var(--color-surface);
+
+  .highcharts-container {
+    font-family: inherit;
+  }
+
+  // Recessive axes: a hairline one step off the surface, like the grid.
+  .highcharts-axis-line {
+    stroke: var(--color-border);
+  }
+
+  .highcharts-tooltip-box {
+    stroke: var(--color-border-strong);
+    stroke-width: 1px;
+  }
+
+  // The value leads, the label follows.
+  .highcharts-tooltip text {
+    fill: var(--color-text);
+  }
+
+  .feedback-chart-tip-label {
+    fill: var(--color-text-muted);
+  }
+}
+
+.feedback-chart-title {
+  margin-bottom: var(--space-sm);
+  font-size: var(--text-md);
+  font-weight: 600;
+}
+
+.feedback-chart-table {
+  margin-top: var(--space-sm);
+  font-size: var(--text-sm);
+  color: var(--color-text-secondary);
+}
+
+.feedback-chart-table-toggle {
+  width: fit-content;
+  color: var(--color-text-muted);
+  cursor: pointer;
+}
+
+.feedback-chart-table-grid {
+  width: 100%;
+  margin-top: var(--space-sm);
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+
+  th,
+  td {
+    padding: var(--space-xs) var(--space-sm);
+    border-top: 1px solid var(--color-border);
+    text-align: left;
+  }
+
+  thead th {
+    border-top: 0;
+    color: var(--color-text-muted);
+    font-weight: 600;
+  }
+
+  th[scope='row'] {
+    font-weight: 400;
+  }
+
+  td {
+    text-align: right;
+  }
+}

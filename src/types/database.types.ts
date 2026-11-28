@@ -41,11 +41,13 @@ export type Database = {
     Tables: {
       app_settings: {
         Row: {
+          feedback_sheet_id: string | null
           id: boolean
           scores_key_last4: string | null
           scores_provider: Database["public"]["Enums"]["scores_provider"] | null
         }
         Insert: {
+          feedback_sheet_id?: string | null
           id?: boolean
           scores_key_last4?: string | null
           scores_provider?:
@@ -53,6 +55,7 @@ export type Database = {
             | null
         }
         Update: {
+          feedback_sheet_id?: string | null
           id?: boolean
           scores_key_last4?: string | null
           scores_provider?:

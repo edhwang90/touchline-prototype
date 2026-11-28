@@ -20,3 +20,9 @@ export const OnRumorTracker: Story = {
 export const OnSettings: Story = {
   parameters: { route: '/settings' },
 };
+
+/** The admin's header: an Administration link after Settings. */
+export const OnAdministration: Story = {
+  args: { isAdmin: true },
+  parameters: { route: '/administration' },
+};

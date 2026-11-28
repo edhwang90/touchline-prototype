@@ -3,6 +3,7 @@ export const PATHS = {
   home: '/',
   rumors: '/rumors',
   settings: '/settings',
+  administration: '/administration',
   signIn: '/sign-in',
   privacy: '/privacy',
 } as const;
