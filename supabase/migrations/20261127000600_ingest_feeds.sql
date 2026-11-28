@@ -4,13 +4,13 @@
 -- a unique constraint allows any number of nulls.
 alter table public.stories add constraint stories_url_key unique (url);
 
--- When ingest-feeds last claimed a run, so it runs at most every 10 minutes whoever calls it.
-alter table public.app_settings add column feeds_ingested_at timestamptz;
-
--- Every 15 minutes, pg_cron calls the function through pg_net. The project URL comes from Vault,
--- so this migration holds nothing project-specific. The owner stores it once:
+-- Every 15 minutes, pg_cron calls the function through pg_net, sending the project's "cron" secret
+-- key in the apikey header: the function refuses any other caller. Both values come from Vault, so
+-- this migration holds nothing project-specific. The owner stores them once, in the SQL editor:
 --   select vault.create_secret('https://<project-ref>.supabase.co', 'project_url');
--- The function has verify_jwt off (supabase/config.toml), so the call carries no key.
+--   select vault.create_secret('<the "cron" secret key, sb_secret_...>', 'secret_key');
+-- While a request waits in net.http_request_queue, any role that can log in to the database can
+-- read the key there (Supabase's caution for this setup).
 create extension if not exists pg_cron with schema pg_catalog;
 grant usage on schema cron to postgres;
 grant all privileges on all tables in schema cron to postgres;
@@ -24,7 +24,10 @@ select cron.schedule(
   $$ select net.http_post(
        url := (select decrypted_secret from vault.decrypted_secrets where name = 'project_url')
               || '/functions/v1/ingest-feeds',
-       headers := '{"Content-Type": "application/json"}'::jsonb,
+       headers := jsonb_build_object(
+         'Content-Type', 'application/json',
+         'apikey', (select decrypted_secret from vault.decrypted_secrets where name = 'secret_key')
+       ),
        body := '{}'::jsonb,
        timeout_milliseconds := 60000
      ) $$

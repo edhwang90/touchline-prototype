@@ -1,7 +1,7 @@
 # Only the settings Touchline changes. Everything else keeps the Supabase CLI default.
 
-# pg_cron calls ingest-feeds with no key: the project's publishable key isn't a JWT, so it can't
-# pass the default check. The function limits itself to one run every 10 minutes instead.
-# Every other function keeps verify_jwt on.
+# pg_cron calls ingest-feeds with the "cron" secret key, which isn't a JWT, so the platform's JWT
+# check is off and the function checks the key itself (withSupabase, auth 'secret:cron'), as
+# Supabase documents for scheduled functions. Every other function keeps verify_jwt on.
 [functions.ingest-feeds]
 verify_jwt = false

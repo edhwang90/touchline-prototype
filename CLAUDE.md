@@ -129,7 +129,7 @@ Do not add a dependency without asking first, and explain why it's needed.
 
 ## Data and Security
 
-* **News and rumours**: the `ingest-feeds` Edge Function runs every 15 minutes. pg_cron calls it through pg_net, with the project URL read from the Vault secret `project_url`. It reads every `news_sources` feed (RSS/Atom) and tags each item with a catalog club and competition, matching catalog names plus the nicknames in `aliases.ts`. It classifies each item as news, transfer or rumour by keywords, and writes `stories`, which are unique on `url` so reruns add nothing twice.
+* **News and rumours**: the `ingest-feeds` Edge Function runs every 15 minutes. pg_cron calls it through pg_net, with the project URL and the project's "cron" secret key read from the Vault secrets `project_url` and `secret_key`. It reads every `news_sources` feed (RSS/Atom) and tags each item with a catalog club and competition, matching catalog names plus the nicknames in `aliases.ts`. It classifies each item as news, transfer or rumour by keywords, and writes `stories`, which are unique on `url` so reruns add nothing twice.
   * It doesn't write `rumour_reports` or `rumour_threads` yet. Grouping reports into threads needs player names from API-Football squad lists.
   * It doesn't read creators: the `creators` table has no feed URL.
 * **Scores**: the `poll-scores` Edge Function calls the scores provider chosen in Settings (football-data.org, API-Football, Sportmonks or TheSportsDB) every 15 minutes while any user's followed match is live, then writes `matches`. The app receives live changes through Realtime.
@@ -141,7 +141,11 @@ Do not add a dependency without asking first, and explain why it's needed.
 * **Roles**: `profiles` holds each account's role (`admin` or `guest`). Guests have no account or profile, and the app treats them as `guest`. Sign-ups are off in Supabase Auth, so accounts are made by hand in the dashboard (Authentication → Users → Add user). The `handle_new_user` trigger gives each new account a guest profile and the default sources. The app can't insert or change profiles, so nobody can change their own role, and at most one profile can be admin. `is_admin()` gates catalog writes and `app_settings` (Server & data). Make the owner admin once, in the SQL editor:
   `update public.profiles set role = 'admin' where user_id = (select id from auth.users where email = 'owner@example.com');`
 * **Service-role functions**: `delete-account` reads `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY` from its own env, checks the caller's JWT and role, and never returns a key. The app calls it through `lib/axios.ts`.
-  * `ingest-feeds` also writes with the service role, but has `verify_jwt` off (in `supabase/config.toml`): the project's publishable key isn't a JWT, so pg_cron can't pass the check. Anyone can call it, so it claims each run through `app_settings.feeds_ingested_at` and runs at most every 10 minutes.
+  * `ingest-feeds` is only for pg_cron. It follows Supabase's setup for scheduled functions:
+    * `verify_jwt` is off (in `supabase/config.toml`), because the key it gets isn't a JWT.
+    * It checks the caller with `withSupabase({ auth: 'secret:cron' })` from `@supabase/server`, so a call runs only with the secret key named "cron" in its `apikey` header.
+    * It writes through `ctx.supabaseAdmin`, which uses that key, not `SUPABASE_SERVICE_ROLE_KEY`.
+    * While a cron request waits in `net.http_request_queue`, any role that can log in to the database can read the key there.
 * **Secrets**: provider API keys are stored as Supabase secrets. They are only read inside Edge Functions.
   * Never put a secret in a `VITE_` variable. Those are shipped to the browser.
   * Never return a key to the client. Settings shows a masked key only.
@@ -238,7 +242,7 @@ Page/Component → query hook (useQuery/useMutation) → service → supabase | 
 * Appearance (theme, time zone, clock) belongs to the device, in `uiStore`, not to the account.
 * Hosting: the frontend is hosted on Google Firebase Hosting. Supabase hosts the backend.
 * Scores provider: API-Football, on the free plan (100 requests a day). `poll-scores` refreshes live scores every 15 minutes, and only while a followed match is live.
-* `ingest-feeds` runs every 15 minutes. It skips feed items that name no club in `follow_targets`, because every story needs a club and a competition. It writes stories only until rumour threads are built on API-Football squads. Its RSS parser, fast-xml-parser, is imported only inside the function, through its `deno.json`.
+* `ingest-feeds` runs every 15 minutes. It skips feed items that name no club in `follow_targets`, because every story needs a club and a competition. It writes stories only until rumour threads are built on API-Football squads. Two libraries are imported only inside the function, never in the app: its RSS parser, fast-xml-parser (through the function's `deno.json`), and `@supabase/server`, Supabase's helper for checking the cron key.
 * The catalog of clubs and leagues is the big five leagues and the Champions League for the current season, with every club in them, including Champions League clubs from other leagues. It's loaded by migration, from each competition's Wikipedia season page.
 * Crests: every club's crest is indigo and every league's is green. The colour comes from the kind, so no club or league has its own. The Everything item in the Following rail stays grey.
 * Settings banner copy: "Changes save to your Touchline server as you make them." for an account, and "Changes save in this browser as you make them." for a guest (the "Nothing is sent anywhere else" promise was dropped).
