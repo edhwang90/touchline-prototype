@@ -64,7 +64,6 @@ const makeSources = (
     error: null,
     ...addFeed,
   },
-  canAddByUrl: true,
   ...overrides,
 });
 
@@ -149,15 +148,6 @@ export const Loading: Story = { args: { sources: makeSources({ status: 'loading'
 
 export const Empty: Story = {
   args: { sources: makeSources({ sources: [], pagination: paginate(0, 0) }) },
-};
-
-/** A guest picks from the catalog: no Add feed. */
-export const Guest: Story = { args: { sources: makeSources({ canAddByUrl: false }) } };
-
-export const GuestEmpty: Story = {
-  args: {
-    sources: makeSources({ canAddByUrl: false, sources: [], pagination: paginate(0, 0) }),
-  },
 };
 
 export const ErrorState: Story = { args: { sources: makeSources({ status: 'error' }) } };

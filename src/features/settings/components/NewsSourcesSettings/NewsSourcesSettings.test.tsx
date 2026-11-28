@@ -68,7 +68,6 @@ const makeSources = (
     error: null,
     ...addFeed,
   },
-  canAddByUrl: true,
   ...overrides,
 });
 
@@ -175,22 +174,16 @@ describe('NewsSourcesSettings', () => {
     expect(field).toHaveAttribute('aria-invalid', 'true');
   });
 
-  it('has no Add feed for a guest, who picks from the suggestions', () => {
-    render(<NewsSourcesSettings sources={makeSources({ canAddByUrl: false })} />);
-    expect(screen.queryByRole('textbox', { name: 'RSS feed URL' })).not.toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: 'Add feed' })).not.toBeInTheDocument();
-    expect(
-      screen.getByRole('button', { name: 'Add Regional paper as a news source' }),
-    ).toBeInTheDocument();
-  });
-
-  it('says when there are no sources', () => {
+  it('says when there are no sources, and still offers Add feed', () => {
     const sources = makeSources({
       sources: [],
       pagination: { page: 0, pageCount: 1, from: 0, to: 0, total: 0 },
     });
     render(<NewsSourcesSettings sources={sources} />);
-    expect(screen.getByText(/No news sources yet/)).toBeInTheDocument();
+    expect(
+      screen.getByText('No news sources yet. Add a suggested one or paste a feed URL below.'),
+    ).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Add feed' })).toBeInTheDocument();
   });
 
   it('shows loading, then an error with a retry', async () => {

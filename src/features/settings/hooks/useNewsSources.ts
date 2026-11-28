@@ -1,6 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
-import { useRole } from '@/features/auth';
 import { parseHttpUrl } from '@/utils';
 import { customFeedsService } from '../services/customFeedsService';
 import { newsSourcesService } from '../services/newsSourcesService';
@@ -54,7 +53,8 @@ export const sourceActivity = (source: NewsSource): string => {
 /**
  * Splits sources into the user's list, the catalog sources they list and their own feeds in the
  * order they were added, and the suggestions: every catalog source they don't list, ones with a
- * reason first. So a removed source can always come back, and feeds the admin adds reach guests.
+ * reason first. So a removed source can always come back, and sources new to the catalog reach
+ * guests.
  */
 export const buildNewsSources = (sources: NewsSource[], own: CustomFeed[]) => {
   const listed: ListedSource[] = [
@@ -122,7 +122,6 @@ export const useNewsSources = () => {
     onSettled: refetchOwn,
   });
   const coverTags = useCoverTags();
-  const isAdmin = useRole() === 'admin';
   const [url, setUrl] = useState('');
   const [name, setName] = useState('');
   const [rating, setRating] = useState(DEFAULT_RATING);
@@ -255,8 +254,6 @@ export const useNewsSources = () => {
       /** Why the URL was refused or the feed couldn't be read, or null. */
       error: notice?.kind === 'error' ? notice.text : null,
     },
-    /** Only the admin adds feeds by URL. Everyone else picks from the catalog. */
-    canAddByUrl: isAdmin,
   } as const;
 };
 

@@ -15,14 +15,12 @@ export type NewsSourceRow = Tables['news_sources']['Row'];
 /** A `user_sources` row: one source in one user's list. */
 export type UserSourceRow = Tables['user_sources']['Row'];
 
-// Copied so feeds added on mocks last for the session without touching the JSON module.
-const mockCatalog: NewsSourceRow[] = (sourceRows as NewsSourceRow[]).map((row) => ({ ...row }));
 // A guest's list in this browser, or the mock admin's in memory for the session.
 const myList = localUserTable('sources', localSourceSchema, userSourceRows as UserSourceRow[]);
 
 /** The catalog alone, without anyone's list. */
 const getCatalog = async (): Promise<NewsSourceRow[]> => {
-  if (env.useMocks) return mockCatalog;
+  if (env.useMocks) return sourceRows as NewsSourceRow[];
   const { data, error } = await supabase.from('news_sources').select('*').order('name');
   if (error) throw error;
   return data;
@@ -123,41 +121,5 @@ export const newsSourcesService = {
             { onConflict: 'user_id,source_id' },
           );
     if (error) throw error;
-  },
-
-  /**
-   * Adds a feed the admin pasted to the catalog and to their list, switched on with 3 stars.
-   * RLS refuses the catalog insert for anyone else.
-   */
-  async addByUrl({ name, url }: { name: string; url: string }): Promise<void> {
-    const mine = { enabled: true, rating: 3, added_at: new Date().toISOString() };
-    if (env.useMocks) {
-      const id = `ns-added-${mockCatalog.length}`;
-      mockCatalog.push({
-        id,
-        name,
-        url,
-        kind: null,
-        covers: [],
-        default_rating: 3,
-        is_default: false,
-        suggestion_reason: null,
-        stories_this_month: null,
-        created_at: mine.added_at,
-      });
-      myList.write([...(myList.read() ?? []), { ...mine, source_id: id }]);
-      return;
-    }
-
-    const { data, error } = await supabase
-      .from('news_sources')
-      .insert({ name, url })
-      .select('id')
-      .single();
-    if (error) throw error;
-    const { error: listError } = await supabase
-      .from('user_sources')
-      .insert({ ...mine, source_id: data.id });
-    if (listError) throw listError;
   },
 };

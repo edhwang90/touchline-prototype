@@ -7,6 +7,7 @@ import { guestSession } from '@/features/auth';
 // signing out.
 import { authService } from '@/features/auth/services/authService';
 import { profileService } from '@/features/auth/services/profileService';
+import { customFeedsService } from '@/features/settings';
 import { useSettingsStore, useUiStore } from '@/store';
 import { renderWithProviders } from '@/test/renderWithProviders';
 import { SettingsPage } from './SettingsPage';
@@ -29,10 +30,12 @@ describe('SettingsPage', () => {
 
   it('tells a guest their changes save in this browser, and Delete my data erases them', async () => {
     guestSession.start();
+    await customFeedsService.add({ url: 'https://feeds.example.com/rss', name: 'Mine', rating: 3 });
     renderPage();
     expect(
       await screen.findByText('Changes save in this browser as you make them.'),
     ).toBeInTheDocument();
+    expect(await screen.findByText('Your feed')).toBeInTheDocument();
     await userEvent.click(await screen.findByRole('button', { name: 'Delete my data' }));
     const dialog = screen.getByRole('dialog', { name: 'Delete my data' });
     await userEvent.type(
@@ -43,6 +46,7 @@ describe('SettingsPage', () => {
 
     await waitFor(() => expect(guestSession.isActive()).toBe(false));
     expect(localStorage.getItem('touchline.guest.sources')).toBeNull();
+    expect(localStorage.getItem('touchline.guest.feeds')).toBeNull();
   });
 
   it('shows the admin Add feed and "Have a link?", and Sign out but not Delete my account', async () => {
@@ -50,15 +54,15 @@ describe('SettingsPage', () => {
     expect(
       screen.getByText('Changes save to your Touchline server as you make them.'),
     ).toBeInTheDocument();
-    // Add feed is admin-only, so once it shows the role has loaded.
-    expect(await screen.findByRole('button', { name: 'Add feed' })).toBeInTheDocument();
-    expect(screen.getByText('Have a link?')).toBeInTheDocument();
+    // "Have a link?" is admin-only, so once it shows the role has loaded.
+    expect(await screen.findByText('Have a link?')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Add feed' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Sign out' })).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Delete my account' })).not.toBeInTheDocument();
     expect(screen.queryByRole('heading', { name: 'Server & data' })).not.toBeInTheDocument();
   });
 
-  it('shows a guest no Add feed or "Have a link?"', async () => {
+  it('shows a guest Add feed for their own feeds, but no "Have a link?"', async () => {
     vi.spyOn(profileService, 'getMyProfile').mockResolvedValue({ userId: 'g1', role: 'guest' });
     renderPage();
     // Delete my account is guest-only, so once it shows the role has loaded.
@@ -66,7 +70,8 @@ describe('SettingsPage', () => {
     expect(screen.getByRole('button', { name: 'Sign out' })).toBeInTheDocument();
     expect(await screen.findByRole('list', { name: 'News sources' })).toBeInTheDocument();
     await screen.findByRole('searchbox');
-    expect(screen.queryByRole('button', { name: 'Add feed' })).not.toBeInTheDocument();
+    expect(screen.getByRole('textbox', { name: 'RSS feed URL' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Add feed' })).toBeInTheDocument();
     expect(screen.queryByText('Have a link?')).not.toBeInTheDocument();
     // A guest still runs their own list.
     expect(
