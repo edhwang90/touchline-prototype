@@ -7,20 +7,18 @@ import {
   CreatorsSettings,
   FollowingSettings,
   NewsSourcesSettings,
-  ServerSettings,
   SettingsNav,
   useAppearance,
   useCreatorSearch,
   useCreators,
   useFollowingSettings,
   useNewsSources,
-  useScoresProvider,
 } from '@/features/settings';
 import './SettingsPage.scss';
 
 /**
- * Settings: Following, News sources, Journalists & creators and Appearance, then Server & data for
- * the admin, then Account for everyone (deleting data or an account is guest-only).
+ * Settings: Following, News sources, Journalists & creators, Appearance and Account (deleting data
+ * or an account is guest-only).
  */
 export const SettingsPage = () => {
   const isGuest = useAuth().status === 'guest';
@@ -31,13 +29,12 @@ export const SettingsPage = () => {
   const creators = useCreators();
   const search = useCreatorSearch();
   const appearance = useAppearance();
-  const scores = useScoresProvider();
   const account = useDeleteAccount();
   const signOut = useSignOut();
 
   return (
     <div className="settings-page">
-      <SettingsNav role={role} />
+      <SettingsNav />
       <main className="settings-page-main">
         <div className="settings-page-content">
           <p className="settings-page-note">
@@ -52,7 +49,6 @@ export const SettingsPage = () => {
           <NewsSourcesSettings sources={sources} />
           <CreatorsSettings creators={creators} search={search} />
           <AppearanceSettings appearance={appearance} />
-          {role === 'admin' && <ServerSettings scores={scores} />}
           <AccountSettings
             signOut={signOut}
             account={account}

@@ -2,7 +2,6 @@ import type { z } from 'zod';
 import type { Crest } from '@/features/following';
 import type { creatorSchema } from '../schemas/creator.schema';
 import type { newsSourceSchema } from '../schemas/newsSource.schema';
-import type { scoresSettingsSchema } from '../schemas/scoresSettings.schema';
 
 /** An RSS or Atom feed Touchline reads, listed or suggested. */
 export type NewsSource = z.infer<typeof newsSourceSchema>;
@@ -15,20 +14,6 @@ export type Creator = z.infer<typeof creatorSchema>;
 
 /** Where a creator publishes. */
 export type CreatorPlatform = Creator['platform'];
-
-/** The scores provider setup. */
-export type ScoresSettings = z.infer<typeof scoresSettingsSchema>;
-
-/** A scores provider poll-scores can call. */
-export type ScoresProvider = NonNullable<ScoresSettings['provider']>;
-
-/** The scores provider form while it's open. The key lives only here until it's saved. */
-export interface ProviderDraft {
-  /** Null until the user picks one: there is no default provider. */
-  provider: ScoresProvider | null;
-  /** Empty keeps the stored key. */
-  key: string;
-}
 
 /** Find people and shows: the search box and the filters on its results. */
 export interface Discovery {

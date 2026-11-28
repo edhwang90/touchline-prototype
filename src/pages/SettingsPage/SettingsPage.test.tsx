@@ -45,20 +45,20 @@ describe('SettingsPage', () => {
     expect(localStorage.getItem('touchline.guest.sources')).toBeNull();
   });
 
-  it('shows the admin Server & data, Add feed and "Have a link?", and Sign out but not Delete my account', async () => {
+  it('shows the admin Add feed and "Have a link?", and Sign out but not Delete my account', async () => {
     renderPage();
     expect(
       screen.getByText('Changes save to your Touchline server as you make them.'),
     ).toBeInTheDocument();
-    expect(await screen.findByRole('heading', { name: 'Server & data' })).toBeInTheDocument();
+    // Add feed is admin-only, so once it shows the role has loaded.
+    expect(await screen.findByRole('button', { name: 'Add feed' })).toBeInTheDocument();
+    expect(screen.getByText('Have a link?')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Sign out' })).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Delete my account' })).not.toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'Server & data' })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Add feed' })).toBeInTheDocument();
-    expect(screen.getByText('Have a link?')).toBeInTheDocument();
+    expect(screen.queryByRole('heading', { name: 'Server & data' })).not.toBeInTheDocument();
   });
 
-  it('shows a guest no Server & data, Add feed or "Have a link?"', async () => {
+  it('shows a guest no Add feed or "Have a link?"', async () => {
     vi.spyOn(profileService, 'getMyProfile').mockResolvedValue({ userId: 'g1', role: 'guest' });
     renderPage();
     // Delete my account is guest-only, so once it shows the role has loaded.
@@ -66,8 +66,6 @@ describe('SettingsPage', () => {
     expect(screen.getByRole('button', { name: 'Sign out' })).toBeInTheDocument();
     expect(await screen.findByRole('list', { name: 'News sources' })).toBeInTheDocument();
     await screen.findByRole('searchbox');
-    expect(screen.queryByRole('heading', { name: 'Server & data' })).not.toBeInTheDocument();
-    expect(screen.queryByRole('link', { name: 'Server & data' })).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Add feed' })).not.toBeInTheDocument();
     expect(screen.queryByText('Have a link?')).not.toBeInTheDocument();
     // A guest still runs their own list.
@@ -255,43 +253,6 @@ describe('SettingsPage', () => {
     expect(
       await screen.findByRole('heading', { level: 3, name: 'You follow · 4' }),
     ).toBeInTheDocument();
-  });
-
-  it('changes, tests and saves the scores provider, and Cancel discards an edit', async () => {
-    renderPage();
-    const card = await screen.findByRole('region', { name: 'Scores provider' });
-    expect(await within(card).findByText(/3f9a/)).toBeInTheDocument();
-    expect(card).toHaveTextContent('Live refresh every 15 min');
-
-    await userEvent.click(within(card).getByRole('button', { name: 'Change provider' }));
-    await userEvent.selectOptions(
-      within(card).getByRole('combobox', { name: 'Provider' }),
-      'API-Football',
-    );
-    await userEvent.type(within(card).getByLabelText('API key'), 'abcd1234');
-    await userEvent.click(within(card).getByRole('button', { name: 'Test connection' }));
-    expect(await within(card).findByRole('status')).toHaveTextContent(
-      'Connection works with API-Football',
-    );
-
-    // A changed draft needs a new test.
-    await userEvent.type(within(card).getByLabelText('API key'), '5');
-    await userEvent.type(within(card).getByLabelText('API key'), '{Backspace}');
-    expect(within(card).getByRole('status')).toHaveTextContent('');
-
-    await userEvent.click(within(card).getByRole('button', { name: 'Save' }));
-    await waitFor(() => expect(card).toHaveTextContent('Provider API-Football'));
-    expect(card).toHaveTextContent('API key ending in ••••••••••••1234');
-    expect(card).not.toHaveTextContent('3f9a');
-
-    await userEvent.click(within(card).getByRole('button', { name: 'Change provider' }));
-    expect(within(card).getByLabelText('API key')).toHaveValue('');
-    await userEvent.selectOptions(
-      within(card).getByRole('combobox', { name: 'Provider' }),
-      'Sportmonks',
-    );
-    await userEvent.click(within(card).getByRole('button', { name: 'Cancel' }));
-    expect(card).toHaveTextContent('Provider API-Football');
   });
 
   it('switches the theme, and the header agrees', async () => {
