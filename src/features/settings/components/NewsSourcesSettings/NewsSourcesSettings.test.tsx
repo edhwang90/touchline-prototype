@@ -69,6 +69,7 @@ const makeSources = (
     isChecking: false,
     status: '',
     error: null,
+    ratingError: null,
     ...addFeed,
   },
   ...overrides,
@@ -150,6 +151,23 @@ describe('NewsSourcesSettings', () => {
     expect(sources.addFeed.setRating).toHaveBeenCalledWith(5);
     await userEvent.click(screen.getByRole('button', { name: 'Add feed' }));
     expect(sources.addFeed.submit).toHaveBeenCalledOnce();
+  });
+
+  it('starts the new feed’s stars empty, and asks for them without blaming the URL', () => {
+    const ratingError = 'Pick a star rating for the feed.';
+    render(
+      <NewsSourcesSettings
+        sources={makeSources({}, { url: 'https://feeds.example.com/rss', rating: 0, ratingError })}
+      />,
+    );
+    const stars = screen.getByRole('radiogroup', { name: 'Reliability for the new feed' });
+    expect(stars).toHaveTextContent('–/5');
+    expect(within(stars).queryByRole('radio', { checked: true })).not.toBeInTheDocument();
+    expect(screen.getByRole('alert')).toHaveTextContent(ratingError);
+    expect(screen.getByRole('textbox', { name: 'RSS feed URL' })).toHaveAttribute(
+      'aria-invalid',
+      'false',
+    );
   });
 
   it('says it is checking, with Add feed off, until the check ends', () => {

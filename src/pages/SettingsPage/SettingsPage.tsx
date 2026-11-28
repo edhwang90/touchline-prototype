@@ -1,24 +1,26 @@
 import { FollowModal } from '@/components/shared';
 import { useAuth, useDeleteAccount, useRole, useSignOut } from '@/features/auth';
 import { useFollowModal } from '@/features/following';
+// Journalists & creators is hidden for now, to do later. Uncomment the lines marked "creators"
+// here, and its entry in SETTINGS_SECTIONS (SettingsNav).
 import {
   AccountSettings,
   AppearanceSettings,
-  CreatorsSettings,
+  // CreatorsSettings, // creators
   FollowingSettings,
   NewsSourcesSettings,
   SettingsNav,
   useAppearance,
-  useCreatorSearch,
-  useCreators,
+  // useCreatorSearch, // creators
+  // useCreators, // creators
   useFollowingSettings,
   useNewsSources,
 } from '@/features/settings';
 import './SettingsPage.scss';
 
 /**
- * Settings: Following, News sources, Journalists & creators, Appearance and Account (deleting data
- * or an account is guest-only).
+ * Settings: Following, News sources, Appearance and Account (deleting data or an account is
+ * guest-only). Journalists & creators is hidden for now.
  */
 export const SettingsPage = () => {
   const isGuest = useAuth().status === 'guest';
@@ -26,8 +28,8 @@ export const SettingsPage = () => {
   const following = useFollowingSettings();
   const followModal = useFollowModal();
   const sources = useNewsSources();
-  const creators = useCreators();
-  const search = useCreatorSearch();
+  // const creators = useCreators(); // creators
+  // const search = useCreatorSearch(); // creators
   const appearance = useAppearance();
   const account = useDeleteAccount();
   const signOut = useSignOut();
@@ -47,7 +49,7 @@ export const SettingsPage = () => {
           </p>
           <FollowingSettings following={following} onAddClick={followModal.open} />
           <NewsSourcesSettings sources={sources} />
-          <CreatorsSettings creators={creators} search={search} />
+          {/* <CreatorsSettings creators={creators} search={search} /> creators */}
           <AppearanceSettings appearance={appearance} />
           <AccountSettings
             signOut={signOut}

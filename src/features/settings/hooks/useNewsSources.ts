@@ -83,7 +83,8 @@ export const savedFeedMessage = (name: string, check: FeedCheck): string => {
   return `Saved ${name}. ${recent} recent ${recent === 1 ? 'story' : 'stories'}, ${tagged} about clubs and leagues in the catalog.`;
 };
 
-const DEFAULT_RATING = 3;
+// Add feed's stars start empty: the user picks a rating rather than accepting one.
+const NO_RATING = 0;
 
 /**
  * News sources: the list five at a time (catalog sources and the user's own feeds), switches,
@@ -129,8 +130,9 @@ export const useNewsSources = () => {
   const coverTags = useCoverTags();
   const [url, setUrl] = useState('');
   const [name, setName] = useState('');
-  const [rating, setRating] = useState(DEFAULT_RATING);
+  const [rating, setRating] = useState(NO_RATING);
   const [error, setError] = useState<string | null>(null);
+  const [ratingError, setRatingError] = useState<string | null>(null);
 
   const sources = query.data ?? [];
   const ownFeeds = ownQuery.data ?? [];
@@ -175,11 +177,13 @@ export const useNewsSources = () => {
   const clearForm = () => {
     setUrl('');
     setName('');
-    setRating(DEFAULT_RATING);
+    setRating(NO_RATING);
+    setRatingError(null);
   };
 
   const submit = () => {
     if (addOwn.isPending) return;
+    setRatingError(null);
     const fail = (text: string) => setError(text);
     const link = parseHttpUrl(url);
     if (!link) return fail('Enter a feed URL that starts with http:// or https://.');
@@ -197,6 +201,8 @@ export const useNewsSources = () => {
       return setError(null);
     }
     setError(null);
+    // Only a new feed needs stars: a catalog source above keeps the catalog's rating.
+    if (rating === NO_RATING) return setRatingError('Pick a star rating for the feed.');
     addOwn.mutate(
       { url: link.url, name: name.trim(), rating, host: link.host },
       {
@@ -272,14 +278,20 @@ export const useNewsSources = () => {
       },
       name,
       setName,
+      /** 0 until the user picks stars. */
       rating,
-      setRating,
+      setRating: (value: number) => {
+        setRating(value);
+        setRatingError(null);
+      },
       submit,
       isChecking: addOwn.isPending,
       /** For the polite live region while the feed is checked. What was saved shows as a toast. */
       status: addOwn.isPending ? 'Checking…' : '',
       /** Why the URL was refused or the feed couldn't be read, or null. */
       error,
+      /** Asks for stars when a new feed is added without any, or null. */
+      ratingError,
     },
   } as const;
 };

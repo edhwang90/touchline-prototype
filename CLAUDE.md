@@ -15,7 +15,7 @@ The visual reference is the Claude Design canvas "Touchline — Home screen dire
 * **Settings** (`/settings`):
   * Following
   * News sources, with star ratings and pagination
-  * Journalists & creators
+  * Journalists & creators (hidden for now, to do later: commented out in `SettingsPage` and `SETTINGS_SECTIONS`)
   * Appearance
   * Account: Sign out for everyone, and "Delete my data" for guests
 * **Sign in** (`/sign-in`): "Continue as guest", or "Admin sign in" for a magic link behind Cloudflare Turnstile

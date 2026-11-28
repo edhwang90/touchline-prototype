@@ -18,6 +18,12 @@ describe('StarRating', () => {
     expect(screen.getByRole('radio', { name: '4 stars' })).toBeChecked();
   });
 
+  it('starts with every star empty when nothing is picked', () => {
+    render(<StarRating label="Reliability for the new feed" value={0} onChange={() => {}} />);
+    expect(screen.getByRole('radiogroup')).toHaveTextContent('–/5');
+    for (const star of screen.getAllByRole('radio')) expect(star).not.toBeChecked();
+  });
+
   it('rates on click', async () => {
     render(<Harness />);
     await userEvent.click(screen.getByRole('radio', { name: '1 star' }));

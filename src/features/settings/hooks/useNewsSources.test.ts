@@ -117,7 +117,9 @@ describe('useNewsSources Add feed', () => {
     return result;
   };
 
-  const submit = (result: Awaited<ReturnType<typeof renderSources>>, url: string) => {
+  // Picks `rating` stars (0 picks none), enters the URL and presses Add feed.
+  const submit = (result: Awaited<ReturnType<typeof renderSources>>, url: string, rating = 3) => {
+    act(() => result.current.addFeed.setRating(rating));
     act(() => result.current.addFeed.setUrl(url));
     act(() => result.current.addFeed.submit());
   };
@@ -131,8 +133,7 @@ describe('useNewsSources Add feed', () => {
       }),
     );
     const result = await renderSources();
-    act(() => result.current.addFeed.setRating(4));
-    submit(result, FEED_URL);
+    submit(result, FEED_URL, 4);
 
     await waitFor(() => expect(result.current.addFeed.isChecking).toBe(true));
     expect(result.current.addFeed.status).toBe('Checking…');
@@ -145,7 +146,8 @@ describe('useNewsSources Add feed', () => {
       ),
     );
     expect(result.current.addFeed.status).toBe('');
-    expect(result.current.addFeed).toMatchObject({ url: '', name: '', rating: 3, error: null });
+    // The form empties, stars included, ready for the next feed.
+    expect(result.current.addFeed).toMatchObject({ url: '', name: '', rating: 0, error: null });
     // Seven default sources, then the new feed on page 2.
     await waitFor(() => expect(result.current.pagination).toMatchObject({ page: 1, total: 8 }));
     expect(result.current.sources.at(-1)).toMatchObject({
@@ -210,9 +212,24 @@ describe('useNewsSources Add feed', () => {
     expect(check).not.toHaveBeenCalled();
   });
 
+  it('asks for stars before checking a new feed, until some are picked', async () => {
+    const check = vi.spyOn(customFeedsService, 'check');
+    const result = await renderSources();
+    expect(result.current.addFeed.rating).toBe(0);
+
+    submit(result, FEED_URL, 0);
+    expect(result.current.addFeed.ratingError).toBe('Pick a star rating for the feed.');
+    expect(result.current.addFeed.error).toBeNull();
+    expect(check).not.toHaveBeenCalled();
+
+    act(() => result.current.addFeed.setRating(2));
+    expect(result.current.addFeed.ratingError).toBeNull();
+  });
+
   it('switches on a catalog source with the same URL rather than copying it', async () => {
     const result = await renderSources();
-    submit(result, 'https://regionalpaper.example/sport/rss');
+    // No stars needed: the catalog source keeps the catalog's rating.
+    submit(result, 'https://regionalpaper.example/sport/rss', 0);
 
     await waitFor(() =>
       expect(result.current.sources.at(-1)).toMatchObject({

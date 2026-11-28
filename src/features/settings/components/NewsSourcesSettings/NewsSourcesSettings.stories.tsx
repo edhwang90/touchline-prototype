@@ -58,12 +58,14 @@ const makeSources = (
     setUrl: fn(),
     name: '',
     setName: fn(),
-    rating: 3,
+    // Empty until the user picks stars.
+    rating: 0,
     setRating: fn(),
     submit: fn(),
     isChecking: false,
     status: '',
     error: null,
+    ratingError: null,
     ...addFeed,
   },
   ...overrides,
@@ -95,6 +97,16 @@ export const InvalidUrl: Story = {
     sources: makeSources(
       {},
       { url: 'not a feed', error: 'Enter a feed URL that starts with http:// or https://.' },
+    ),
+  },
+};
+
+/** Add feed pressed with no stars picked: the stars are asked for, not the URL. */
+export const NeedsStars: Story = {
+  args: {
+    sources: makeSources(
+      {},
+      { url: 'https://feeds.example.com/rss', ratingError: 'Pick a star rating for the feed.' },
     ),
   },
 };

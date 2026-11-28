@@ -168,6 +168,11 @@ export const NewsSourcesSettings = ({ sources }: NewsSourcesSettingsProps) => {
           {addFeed.error}
         </p>
       )}
+      {addFeed.ratingError && (
+        <p className="news-sources-settings-error" role="alert">
+          {addFeed.ratingError}
+        </p>
+      )}
     </SettingsSection>
   );
 };

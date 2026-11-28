@@ -7,7 +7,7 @@ const STARS = [1, 2, 3, 4, 5] as const;
 export interface StarRatingProps {
   /** Accessible name of the group, e.g. "Reliability for Official site (Liverpool)". */
   label: string;
-  /** 1–5. */
+  /** 1–5, or 0 while none is picked. */
   value: number;
   onChange: (value: number) => void;
 }
@@ -37,7 +37,7 @@ export const StarRating = ({ label, value, onChange }: StarRatingProps) => {
         </label>
       ))}
       <span className="star-rating-value" aria-hidden="true">
-        {value}/5
+        {value > 0 ? value : '–'}/5
       </span>
     </div>
   );

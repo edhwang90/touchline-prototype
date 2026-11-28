@@ -17,4 +17,7 @@ export const FiveStars: Story = { args: { value: 5 } };
 
 export const OneStar: Story = { args: { value: 1 } };
 
+/** Nothing picked yet: every star empty, and "–/5". */
+export const NoneYet: Story = { args: { value: 0 } };
+
 export const Dark: Story = { globals: { theme: 'dark' } };

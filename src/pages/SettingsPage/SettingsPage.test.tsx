@@ -48,30 +48,31 @@ describe('SettingsPage', () => {
     expect(localStorage.getItem('touchline.guest.feeds')).toBeNull();
   });
 
-  it('shows the admin Add feed and "Have a link?", and Sign out but not Delete my account', async () => {
+  it('shows the admin Add feed and catalog Remove, and Sign out but not Delete my account', async () => {
     renderPage();
     expect(
       screen.getByText('Changes save to your Touchline server as you make them.'),
     ).toBeInTheDocument();
-    // "Have a link?" is admin-only, so once it shows the role has loaded.
-    expect(await screen.findByText('Have a link?')).toBeInTheDocument();
+    // Removing a catalog source is admin-only, so once it shows the role has loaded. (The admin's
+    // "Have a link?" is hidden for now, with Journalists & creators.)
+    expect(
+      await screen.findByRole('button', { name: 'Remove Official site (Liverpool)' }),
+    ).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Add feed' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Sign out' })).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Delete my account' })).not.toBeInTheDocument();
     expect(screen.queryByRole('heading', { name: 'Server & data' })).not.toBeInTheDocument();
   });
 
-  it('shows a guest Add feed for their own feeds, but no "Have a link?"', async () => {
+  it('shows a guest Add feed for their own feeds', async () => {
     vi.spyOn(profileService, 'getMyProfile').mockResolvedValue({ userId: 'g1', role: 'guest' });
     renderPage();
     // Delete my account is guest-only, so once it shows the role has loaded.
     expect(await screen.findByRole('button', { name: 'Delete my account' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Sign out' })).toBeInTheDocument();
     expect(await screen.findByRole('list', { name: 'News sources' })).toBeInTheDocument();
-    await screen.findByRole('searchbox');
     expect(screen.getByRole('textbox', { name: 'RSS feed URL' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Add feed' })).toBeInTheDocument();
-    expect(screen.queryByText('Have a link?')).not.toBeInTheDocument();
     // A guest still runs their own list, but can't remove catalog sources from it.
     expect(
       screen.getByRole('switch', { name: 'Turn off Official site (Liverpool)' }),
@@ -188,6 +189,8 @@ describe('SettingsPage', () => {
   it('refuses a pasted URL that isn’t a feed, is already listed, or can’t be read', async () => {
     renderPage();
     const field = await screen.findByRole('textbox', { name: 'RSS feed URL' });
+    const stars = screen.getByRole('radiogroup', { name: 'Reliability for the new feed' });
+    await userEvent.click(within(stars).getByRole('radio', { name: '3 stars' }));
     const paste = async (url: string) => {
       await userEvent.clear(field);
       await userEvent.paste(url);
@@ -215,6 +218,9 @@ describe('SettingsPage', () => {
   it('checks a pasted feed, saves it as the user’s own, and lists it as "Your feed"', async () => {
     renderPage();
     const field = await screen.findByRole('textbox', { name: 'RSS feed URL' });
+    const stars = screen.getByRole('radiogroup', { name: 'Reliability for the new feed' });
+    expect(stars).toHaveTextContent('–/5');
+    await userEvent.click(within(stars).getByRole('radio', { name: '4 stars' }));
     await userEvent.click(field);
     await userEvent.paste('https://www.newfeed.example/rss');
     await userEvent.click(screen.getByRole('button', { name: 'Add feed' }));
@@ -225,6 +231,7 @@ describe('SettingsPage', () => {
     ).toBeInTheDocument();
     await waitFor(() => expect(list('News sources')).toHaveTextContent('Matchday WireYour feed'));
     expect(field).toHaveValue('');
+    expect(stars).toHaveTextContent('–/5');
     expect(pager('News source pages')).toHaveTextContent('Showing 6–9 of 9');
 
     await userEvent.click(screen.getByRole('button', { name: 'Remove Matchday Wire' }));
@@ -232,7 +239,8 @@ describe('SettingsPage', () => {
     expect(await screen.findByText('Removed Matchday Wire')).toBeInTheDocument();
   });
 
-  it('searches people and shows, with platform counts and a club filter', async () => {
+  // Journalists & creators is hidden for now, to do later: unskip these two with it.
+  it.skip('searches people and shows, with platform counts and a club filter', async () => {
     renderPage();
     await userEvent.type(await screen.findByRole('searchbox'), 'kop{Enter}');
     expect(screen.getByText(/Results for/)).toHaveTextContent('Results for “kop” · 1');
@@ -258,7 +266,7 @@ describe('SettingsPage', () => {
     expect(results[0]).toHaveTextContent('Madrid Tactics LabYouTube');
   });
 
-  it('puts someone followed from search into "You follow"', async () => {
+  it.skip('puts someone followed from search into "You follow"', async () => {
     renderPage();
     expect(
       await screen.findByRole('heading', { level: 3, name: 'You follow · 4' }),
