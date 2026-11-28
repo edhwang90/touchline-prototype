@@ -51,9 +51,11 @@ const toPage = (rows: StoryRow[], total: number, offset: number): FeedPage => {
   return { stories: rows.map(toStory), total, nextOffset: next < total ? next : null };
 };
 
+const EMPTY_PAGE: FeedPage = { stories: [], total: 0, nextOffset: null };
+
 const getMockPage = async (
   filter: FeedFilter,
-  scope: string | null,
+  about: readonly string[],
   offset: number,
 ): Promise<FeedPage> => {
   const sources = await newsSourcesService.getSources();
@@ -63,32 +65,37 @@ const getMockPage = async (
   );
   const matching = toMyStories(newestFirst, sources)
     .filter((row) => filter === 'all' || row.type === filter)
-    .filter((row) => !scope || row.club === scope || row.competition === scope);
+    .filter((row) =>
+      [row.club, row.competition].some((name) => name !== null && about.includes(name)),
+    );
   return toPage(matching.slice(offset, offset + pageSize(offset)), matching.length, offset);
 };
 
-/** A PostgREST or-filter for stories about `scope` or played in it. */
-const scopeFilter = (scope: string) => {
-  // PostgREST or-filters need values with spaces or commas double-quoted.
-  const quoted = `"${scope.replaceAll('"', '\\"')}"`;
-  return `club.eq.${quoted},competition.eq.${quoted}`;
+/** A PostgREST or-filter for stories about any of `about`, or played in any of them. */
+const aboutFilter = (about: readonly string[]) => {
+  // PostgREST needs values with spaces or commas double-quoted.
+  const list = about.map((name) => `"${name.replaceAll('"', '\\"')}"`).join(',');
+  return `club.in.(${list}),competition.in.(${list})`;
 };
 
 /** A guest's feed: what `my_stories` does, with the guest's list from this browser. */
 const getGuestPage = async (
   filter: FeedFilter,
-  scope: string | null,
+  about: readonly string[],
   offset: number,
 ): Promise<FeedPage> => {
   const sources = await newsSourcesService.getSources();
   const ids = sources.filter((s) => s.addedAt && s.enabled).map((s) => s.id);
-  if (ids.length === 0) return { stories: [], total: 0, nextOffset: null };
+  if (ids.length === 0) return EMPTY_PAGE;
 
   // shortcut: the source ids travel in the URL, which tops out around a few hundred ids. Move the
   // filter into an RPC that takes the ids in its body if guests can list that many sources.
-  let query = supabase.from('stories').select('*', { count: 'exact' }).in('source_id', ids);
+  let query = supabase
+    .from('stories')
+    .select('*', { count: 'exact' })
+    .in('source_id', ids)
+    .or(aboutFilter(about));
   if (filter !== 'all') query = query.eq('type', filter);
-  if (scope) query = query.or(scopeFilter(scope));
   const { data, error, count } = await query
     .order('published_at', { ascending: false })
     .range(offset, offset + pageSize(offset) - 1);
@@ -102,16 +109,21 @@ const getGuestPage = async (
  */
 export const feedService = {
   /**
-   * Returns one page of stories, newest first, from the sources the user has on.
-   * `scope` is a club or league name from the Following rail: stories about it or played in it.
+   * Returns one page of stories, newest first, from the sources the user has on, about the clubs
+   * and leagues named in `about` or played in them: the one picked in the Following rail, or
+   * everything the user follows. An empty `about` is an empty feed.
    */
-  async getStories(filter: FeedFilter, scope: string | null, offset: number): Promise<FeedPage> {
-    if (env.useMocks) return getMockPage(filter, scope, offset);
-    if (isGuest()) return getGuestPage(filter, scope, offset);
+  async getStories(
+    filter: FeedFilter,
+    about: readonly string[],
+    offset: number,
+  ): Promise<FeedPage> {
+    if (about.length === 0) return EMPTY_PAGE;
+    if (env.useMocks) return getMockPage(filter, about, offset);
+    if (isGuest()) return getGuestPage(filter, about, offset);
 
-    let query = supabase.from('my_stories').select('*', { count: 'exact' });
+    let query = supabase.from('my_stories').select('*', { count: 'exact' }).or(aboutFilter(about));
     if (filter !== 'all') query = query.eq('type', filter);
-    if (scope) query = query.or(scopeFilter(scope));
     const { data, error, count } = await query
       .order('published_at', { ascending: false })
       .range(offset, offset + pageSize(offset) - 1);

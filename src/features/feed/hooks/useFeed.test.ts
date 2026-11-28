@@ -1,5 +1,7 @@
 import { act, renderHook, waitFor } from '@testing-library/react';
 import { beforeEach, describe, expect, it } from 'vitest';
+import { guestSession } from '@/features/auth';
+import { useFollow } from '@/features/following';
 import { newsSourcesService } from '@/features/settings';
 import { useFeedFiltersStore } from '@/store';
 import { createQueryWrapper } from '@/test/renderWithProviders';
@@ -57,6 +59,19 @@ describe('useFeed', () => {
         (s) => s.club === 'Champions League' || s.competition === 'Champions League',
       ),
     ).toBe(true);
+  });
+
+  it('shows only what the user follows under Everything', async () => {
+    guestSession.start(); // A new guest follows nothing.
+    const { result } = renderHook(() => ({ feed: useFeed(), follow: useFollow() }), {
+      wrapper: createQueryWrapper(),
+    });
+    await waitFor(() => expect(result.current.feed.status).toBe('ready'));
+    expect(result.current.feed.total).toBe(0);
+
+    act(() => result.current.follow.mutate('ft-liverpool'));
+    await waitFor(() => expect(result.current.feed.total).toBeGreaterThan(0));
+    expect(result.current.feed.stories.every((s) => s.club === 'Liverpool')).toBe(true);
   });
 
   it('loads the first page of stories', async () => {

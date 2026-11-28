@@ -3,8 +3,11 @@ import { guestSession } from '@/features/auth';
 import { newsSourcesService } from '@/features/settings';
 import { feedService } from './feedService';
 
+// What the mock admin follows: every mock story is about one of these.
+const MOCK_FOLLOWS = ['Liverpool', 'Real Madrid', 'Premier League', 'La Liga', 'Champions League'];
+
 const rumourSources = async () =>
-  (await feedService.getStories('rumour', null, 0)).stories
+  (await feedService.getStories('rumour', MOCK_FOLLOWS, 0)).stories
     .map((s) => `${s.source.name} ${s.source.rating}`)
     .toSorted();
 
@@ -34,5 +37,18 @@ describe('feedService on mocks', () => {
       'Transfer blog 2',
       'Transfer blog 2',
     ]);
+  });
+
+  it('keeps only stories about the clubs and leagues given, or played in them', async () => {
+    const { stories, total } = await feedService.getStories('all', ['Real Madrid'], 0);
+    expect(total).toBeGreaterThan(0);
+    expect(stories.every((s) => s.club === 'Real Madrid' || s.competition === 'Real Madrid')).toBe(
+      true,
+    );
+    expect(total).toBeLessThan((await feedService.getStories('all', MOCK_FOLLOWS, 0)).total);
+  });
+
+  it('is empty when given nothing to show', async () => {
+    expect((await feedService.getStories('all', [], 0)).total).toBe(0);
   });
 });

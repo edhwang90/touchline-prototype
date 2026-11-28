@@ -27,7 +27,7 @@ const storiesQuery = () => db.queries.findLast((q) => q.table === 'stories');
 describe('feedService for a guest, with mocks off', () => {
   it('asks for stories from the guest’s listed, switched-on sources, and rates them their way', async () => {
     guestSession.start();
-    const page = await feedService.getStories('rumour', 'Liverpool', 0);
+    const page = await feedService.getStories('rumour', ['Liverpool'], 0);
 
     expect(storiesQuery()?.calls).toEqual([
       ['select', '*', { count: 'exact' }],
@@ -44,8 +44,8 @@ describe('feedService for a guest, with mocks off', () => {
           'ns-blog',
         ],
       ],
+      ['or', 'club.in.("Liverpool"),competition.in.("Liverpool")'],
       ['eq', 'type', 'rumour'],
-      ['or', 'club.eq."Liverpool",competition.eq."Liverpool"'],
       ['order', 'published_at', { ascending: false }],
       ['range', 0, 9],
     ]);
@@ -64,11 +64,27 @@ describe('feedService for a guest, with mocks off', () => {
     localStorage.setItem('touchline.guest.sources', '[]');
     const asked = db.queries.length;
 
-    expect(await feedService.getStories('all', null, 0)).toEqual({
+    expect(await feedService.getStories('all', ['Liverpool'], 0)).toEqual({
       stories: [],
       total: 0,
       nextOffset: null,
     });
     expect(db.queries.slice(asked).map((q) => q.table)).toEqual(['news_sources']);
+  });
+
+  it('asks for stories about any club or league followed, quoting each name', async () => {
+    guestSession.start();
+    await feedService.getStories('all', ['Manchester United', 'Premier League'], 0);
+    expect(storiesQuery()?.calls).toContainEqual([
+      'or',
+      'club.in.("Manchester United","Premier League"),competition.in.("Manchester United","Premier League")',
+    ]);
+  });
+
+  it('shows an empty feed, without asking anything, when nothing is followed', async () => {
+    guestSession.start();
+    const asked = db.queries.length;
+    expect((await feedService.getStories('all', [], 0)).total).toBe(0);
+    expect(db.queries.length).toBe(asked);
   });
 });
