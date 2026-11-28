@@ -31,6 +31,7 @@ touchline/
 │   ├── functions/
 │   │   ├── delete-account/        # "Delete my account" (guest-role accounts only)
 │   │   ├── ingest-feeds/          # RSS/Atom, podcast and YouTube feeds → stories, rumour reports
+│   │   ├── read-feed/             # Reads one feed for the app: the Add feed check and own feeds on Home
 │   │   └── poll-scores/           # API-Football → matches (pushed to the app via Realtime)
 │   └── seed.sql
 ├── src/
@@ -232,7 +233,7 @@ Page/Component → query hook (useQuery/useMutation) → service → supabase | 
 * Guest data: localStorage only, never Supabase. It stays in the browser it was made in, with no sync across devices, and clearing browser data deletes it. The shared catalog, stories, rumours and matches are readable without signing in, so guests can load them.
 * Bots: Cloudflare Turnstile on the admin sign-in form, through Supabase Auth's CAPTCHA protection (`options.captchaToken` on `signInWithOtp`). Turnstile loads by script tag with explicit rendering. Mocks skip it.
 * Roles: `admin` (only the owner, set by hand with the SQL in **Data and Security**) and `guest` (everyone else). Nobody can change their own role.
-* Only the admin adds news feeds or creators by URL ("Add feed", "Have a link? Add"). Guests pick from the catalog: switch sources on and off, rate them, remove and re-add suggested ones, follow creators, and search the directory.
+* Anyone, guest or admin, adds their own RSS or Atom feeds ("Add feed") with a name and stars. They're saved in the browser (guests: `touchline.guest.feeds`, erased by Delete my data; accounts: `touchline.account.<userId>.feeds`), checked through `read-feed` before saving, and mixed into Home. The shared catalog is curated by migration only. Only the admin adds creators by link ("Have a link? Add"). `read-feed` is public (publishable key, `verify_jwt` off): it accepts only public http(s) addresses on ports 80/443, refuses private networks after each redirect, allows 10 s and 2 MB, and returns parsed stories only. It has no rate limit.
 * Settings has no Server & data section. The scores provider is fixed (API-Football), and its key is a Supabase secret, set outside the app.
 * Guests delete their data in Settings → Account ("Delete my data"), confirmed by typing DELETE. It removes everything saved in this browser. A guest-role account gets "Delete my account" instead. The admin can't delete themselves there.
 * Privacy: a public `/privacy` page, linked from Sign in and Settings. Its text lives in `src/pages/PrivacyPage/privacyPolicy.ts` and is a marked placeholder until the owner supplies it.
