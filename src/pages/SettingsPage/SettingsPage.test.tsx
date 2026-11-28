@@ -176,34 +176,50 @@ describe('SettingsPage', () => {
     ).toBeInTheDocument();
   });
 
-  it('checks a pasted feed URL before adding it', async () => {
+  it('refuses a pasted URL that isn’t a feed, is already listed, or can’t be read', async () => {
     renderPage();
     const field = await screen.findByRole('textbox', { name: 'RSS feed URL' });
-    const addFeed = screen.getByRole('button', { name: 'Add feed' });
+    const paste = async (url: string) => {
+      await userEvent.clear(field);
+      await userEvent.paste(url);
+      await userEvent.click(screen.getByRole('button', { name: 'Add feed' }));
+    };
 
-    await userEvent.type(field, 'not a feed');
-    await userEvent.click(addFeed);
+    await paste('not a feed');
     expect(screen.getByRole('alert')).toHaveTextContent(
       'Enter a feed URL that starts with http:// or https://.',
     );
     expect(field).toHaveAttribute('aria-invalid', 'true');
 
-    await userEvent.clear(field);
-    await userEvent.type(field, 'https://liverpool.example/news/rss{Enter}');
+    await paste('https://liverpool.example/news/rss');
     expect(screen.getByRole('alert')).toHaveTextContent(
       'Official site (Liverpool) is already in your sources.',
     );
 
-    await userEvent.clear(field);
-    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
-    await userEvent.type(field, 'https://www.newfeed.example/rss');
-    await userEvent.click(addFeed);
-    await waitFor(() => expect(list('News sources')).toHaveTextContent('newfeed.example'));
+    // The mock check fails a URL with "broken" in it, so nothing is saved and the URL stays.
+    await paste('https://broken.example/rss');
+    expect(await screen.findByRole('alert')).toHaveTextContent('The feed answered HTTP 404.');
+    expect(field).toHaveValue('https://broken.example/rss');
+    expect(pager('News source pages')).toHaveTextContent('Showing 1–5 of 8');
+  });
+
+  it('checks a pasted feed, saves it as the user’s own, and lists it as "Your feed"', async () => {
+    renderPage();
+    const field = await screen.findByRole('textbox', { name: 'RSS feed URL' });
+    await userEvent.click(field);
+    await userEvent.paste('https://www.newfeed.example/rss');
+    await userEvent.click(screen.getByRole('button', { name: 'Add feed' }));
+    expect(
+      await screen.findByText(
+        'Saved Matchday Wire. 6 recent stories, 4 about clubs and leagues in the catalog.',
+      ),
+    ).toHaveAttribute('role', 'status');
+    await waitFor(() => expect(list('News sources')).toHaveTextContent('Matchday WireYour feed'));
     expect(field).toHaveValue('');
     expect(pager('News source pages')).toHaveTextContent('Showing 6–9 of 9');
 
-    await userEvent.click(screen.getByRole('button', { name: 'Remove newfeed.example' }));
-    expect(list('News sources')).not.toHaveTextContent('newfeed.example');
+    await userEvent.click(screen.getByRole('button', { name: 'Remove Matchday Wire' }));
+    await waitFor(() => expect(list('News sources')).not.toHaveTextContent('Matchday Wire'));
   });
 
   it('searches people and shows, with platform counts and a club filter', async () => {

@@ -1,6 +1,18 @@
-import { describe, expect, it } from 'vitest';
+import { act, renderHook, waitFor } from '@testing-library/react';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { guestSession } from '@/features/auth';
+import { useSettingsStore } from '@/store';
+import { createQueryWrapper } from '@/test/renderWithProviders';
 import { newsSourceFixtures } from '../mocks/fixtures';
-import { buildNewsSources, sourceActivity, sourceLabel } from './useNewsSources';
+import { customFeedsService } from '../services/customFeedsService';
+import type { CustomFeed, FeedCheck } from '../types/settings.types';
+import {
+  buildNewsSources,
+  savedFeedMessage,
+  sourceActivity,
+  sourceLabel,
+  useNewsSources,
+} from './useNewsSources';
 
 const source = (id: string) => {
   const found = newsSourceFixtures.find((s) => s.id === id);
@@ -10,7 +22,7 @@ const source = (id: string) => {
 
 describe('buildNewsSources', () => {
   it('lists added sources in the order they were added, and suggests the rest with a reason', () => {
-    const { listed, suggestions } = buildNewsSources(newsSourceFixtures.toReversed());
+    const { listed, suggestions } = buildNewsSources(newsSourceFixtures.toReversed(), []);
     expect(listed.map((s) => s.id)).toEqual([
       'ns-official',
       'ns-official-rm',
@@ -31,9 +43,204 @@ describe('buildNewsSources', () => {
 
   it('offers back a removed source that was never a suggestion, after the ones with a reason', () => {
     const removed = { ...source('ns-paper'), addedAt: null };
-    const { listed, suggestions } = buildNewsSources([removed, source('ns-wire')]);
+    const { listed, suggestions } = buildNewsSources([removed, source('ns-wire')], []);
     expect(listed).toEqual([]);
     expect(suggestions.map((s) => s.id)).toEqual(['ns-wire', 'ns-paper']);
+  });
+
+  it('lists the user’s own feeds with the catalog sources, in the order they were added', () => {
+    const own = (id: string, addedAt: string): CustomFeed => ({
+      id,
+      url: `https://${id.slice(7)}.example/rss`,
+      name: id,
+      rating: 3,
+      enabled: true,
+      addedAt,
+    });
+    const { listed, suggestions } = buildNewsSources(
+      [source('ns-official'), source('ns-agg'), source('ns-wire')],
+      [own('custom:late', '2026-11-28T09:00:00.000Z'), own('custom:early', '2026-11-01T10:00:30Z')],
+    );
+    expect(listed.map((s) => `${s.origin} ${s.id}`)).toEqual([
+      'catalog ns-official',
+      'own custom:early',
+      'catalog ns-agg',
+      'own custom:late',
+    ]);
+    expect(suggestions.map((s) => s.id)).toEqual(['ns-wire']);
+  });
+});
+
+describe('savedFeedMessage', () => {
+  it('says how many recent stories a feed has, and how many name a club or league', () => {
+    const story = { headline: 'h', url: 'https://x.example/', club: 'Liverpool' } as const;
+    const check = (stories: number, untagged: number): FeedCheck => ({
+      title: null,
+      stories: Array.from({ length: stories }, () => ({
+        ...story,
+        publishedAt: '2026-11-28T09:00:00Z',
+        type: 'news',
+        competition: 'Premier League',
+      })),
+      skipped: { untagged },
+    });
+    expect(savedFeedMessage('Wire', check(4, 2))).toBe(
+      'Saved Wire. 6 recent stories, 4 about clubs and leagues in the catalog.',
+    );
+    expect(savedFeedMessage('Wire', check(1, 0))).toBe(
+      'Saved Wire. 1 recent story, 1 about clubs and leagues in the catalog.',
+    );
+    expect(savedFeedMessage('Wire', check(0, 9))).toBe(
+      'Saved Wire, but none of its recent stories name a club in the catalog yet.',
+    );
+  });
+});
+
+describe('useNewsSources Add feed', () => {
+  const FEED_URL = 'https://feeds.example.com/rss';
+
+  // A guest, so what's saved in this browser is cleared after each test.
+  beforeEach(() => {
+    guestSession.start();
+    useSettingsStore.setState(useSettingsStore.getInitialState());
+  });
+
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  const renderSources = async () => {
+    const { result } = renderHook(() => useNewsSources(), { wrapper: createQueryWrapper() });
+    await waitFor(() => expect(result.current.status).toBe('ready'));
+    return result;
+  };
+
+  const submit = (result: Awaited<ReturnType<typeof renderSources>>, url: string) => {
+    act(() => result.current.addFeed.setUrl(url));
+    act(() => result.current.addFeed.submit());
+  };
+
+  it('checks a feed before saving it under its title, then says how much of it is usable', async () => {
+    const mockCheck = await customFeedsService.check(FEED_URL);
+    let answer: (check: FeedCheck) => void = () => {};
+    vi.spyOn(customFeedsService, 'check').mockReturnValue(
+      new Promise((resolve) => {
+        answer = resolve;
+      }),
+    );
+    const result = await renderSources();
+    act(() => result.current.addFeed.setRating(4));
+    submit(result, FEED_URL);
+
+    await waitFor(() => expect(result.current.addFeed.isChecking).toBe(true));
+    expect(result.current.addFeed.status).toBe('Checking…');
+    expect(await customFeedsService.list()).toEqual([]);
+
+    act(() => answer(mockCheck));
+    await waitFor(() =>
+      expect(result.current.addFeed.status).toBe(
+        'Saved Matchday Wire. 6 recent stories, 4 about clubs and leagues in the catalog.',
+      ),
+    );
+    expect(result.current.addFeed).toMatchObject({ url: '', name: '', rating: 3, error: null });
+    // Seven default sources, then the new feed on page 2.
+    await waitFor(() => expect(result.current.pagination).toMatchObject({ page: 1, total: 8 }));
+    expect(result.current.sources.at(-1)).toMatchObject({
+      origin: 'own',
+      name: 'Matchday Wire',
+      kindLabel: 'Your feed',
+      url: FEED_URL,
+      rating: 4,
+      enabled: true,
+    });
+  });
+
+  it('saves a feed under the name typed, and says when none of its stories name a club', async () => {
+    vi.spyOn(customFeedsService, 'check').mockResolvedValue({
+      title: 'Quiet feed',
+      stories: [],
+      skipped: { untagged: 3 },
+    });
+    const result = await renderSources();
+    act(() => result.current.addFeed.setName('  My podcast  '));
+    submit(result, FEED_URL);
+
+    await waitFor(() =>
+      expect(result.current.addFeed.status).toBe(
+        'Saved My podcast, but none of its recent stories name a club in the catalog yet.',
+      ),
+    );
+    expect((await customFeedsService.list()).map((f) => f.name)).toEqual(['My podcast']);
+  });
+
+  it('keeps the URL and saves nothing when the feed can’t be read', async () => {
+    const result = await renderSources();
+    submit(result, 'https://broken.example/rss');
+
+    await waitFor(() => expect(result.current.addFeed.error).toBe('The feed answered HTTP 404.'));
+    expect(result.current.addFeed).toMatchObject({
+      url: 'https://broken.example/rss',
+      status: '',
+      isChecking: false,
+    });
+    expect(await customFeedsService.list()).toEqual([]);
+
+    act(() => result.current.addFeed.setUrl('https://broken.example/rss2'));
+    expect(result.current.addFeed.error).toBeNull();
+  });
+
+  it('refuses a URL that isn’t http(s), and a feed already in the user’s sources', async () => {
+    await customFeedsService.add({ url: FEED_URL, name: 'Mine', rating: 3 });
+    const check = vi.spyOn(customFeedsService, 'check');
+    const result = await renderSources();
+
+    submit(result, 'not a feed');
+    expect(result.current.addFeed.error).toBe(
+      'Enter a feed URL that starts with http:// or https://.',
+    );
+    submit(result, 'https://liverpool.example/news/rss');
+    expect(result.current.addFeed.error).toBe(
+      'Official site (Liverpool) is already in your sources.',
+    );
+    submit(result, FEED_URL);
+    expect(result.current.addFeed.error).toBe('Mine is already in your sources.');
+    expect(check).not.toHaveBeenCalled();
+  });
+
+  it('switches on a catalog source with the same URL rather than copying it', async () => {
+    const result = await renderSources();
+    submit(result, 'https://regionalpaper.example/sport/rss');
+
+    expect(result.current.addFeed.status).toBe(
+      'Regional paper (Liverpool) is already in the catalog, so it’s been added from there.',
+    );
+    await waitFor(() =>
+      expect(result.current.sources.at(-1)).toMatchObject({
+        origin: 'catalog',
+        id: 'ns-regional',
+      }),
+    );
+    expect(await customFeedsService.list()).toEqual([]);
+  });
+
+  it('switches, rates and removes the user’s own feed', async () => {
+    const result = await renderSources();
+    // Added after the guest's seven default sources, so it's on page 2.
+    await customFeedsService.add({ url: FEED_URL, name: 'Mine', rating: 3 });
+    act(() => result.current.retry());
+    act(() => result.current.setPage(1));
+    const own = () => result.current.sources.find((s) => s.origin === 'own');
+    await waitFor(() => expect(own()).toMatchObject({ name: 'Mine', activity: '' }));
+
+    act(() => result.current.setEnabled(own()!, false));
+    await waitFor(() => expect(own()).toMatchObject({ enabled: false, activity: 'Paused' }));
+    act(() => result.current.setRating(own()!, 5));
+    await waitFor(() => expect(own()).toMatchObject({ rating: 5 }));
+    expect(await customFeedsService.list()).toMatchObject([{ enabled: false, rating: 5 }]);
+
+    act(() => result.current.remove(own()!));
+    await waitFor(() => expect(own()).toBeUndefined());
+    expect(await customFeedsService.list()).toEqual([]);
   });
 });
 

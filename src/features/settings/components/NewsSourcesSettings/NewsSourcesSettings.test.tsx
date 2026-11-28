@@ -9,18 +9,45 @@ const [official, , , , , , , aggregator] = newsSourceFixtures;
 const rows: SourceRow[] = [
   {
     ...official!,
+    origin: 'catalog',
     label: 'Official site (Liverpool)',
+    kindLabel: 'Club',
     activity: '23 this month',
     tags: [{ name: 'Liverpool', crest: { code: 'LI', kind: 'club' } }],
   },
-  { ...aggregator!, label: 'Aggregator', activity: 'Paused', tags: [] },
+  {
+    ...aggregator!,
+    origin: 'catalog',
+    label: 'Aggregator',
+    kindLabel: 'Aggregator',
+    activity: 'Paused',
+    tags: [],
+  },
+  {
+    origin: 'own',
+    id: 'custom:1',
+    url: 'https://matchday-wire.example/rss',
+    name: 'Matchday Wire',
+    rating: 2,
+    enabled: true,
+    addedAt: '2026-11-28T09:00:00Z',
+    label: 'Matchday Wire',
+    kindLabel: 'Your feed',
+    activity: '',
+    tags: [],
+  },
 ];
 const regional = newsSourceFixtures.find((s) => s.id === 'ns-regional')!;
 
-const makeSources = (overrides: Partial<NewsSourcesState> = {}): NewsSourcesState => ({
+type AddFeed = NewsSourcesState['addFeed'];
+
+const makeSources = (
+  overrides: Partial<NewsSourcesState> = {},
+  addFeed: Partial<AddFeed> = {},
+): NewsSourcesState => ({
   status: 'ready',
   retry: vi.fn(),
-  pagination: { page: 0, pageCount: 2, from: 1, to: 5, total: 8 },
+  pagination: { page: 0, pageCount: 2, from: 1, to: 5, total: 9 },
   setPage: vi.fn(),
   sources: rows,
   suggestions: [regional],
@@ -28,10 +55,19 @@ const makeSources = (overrides: Partial<NewsSourcesState> = {}): NewsSourcesStat
   setRating: vi.fn(),
   remove: vi.fn(),
   add: vi.fn(),
-  url: '',
-  setUrl: vi.fn(),
-  urlError: null,
-  submitUrl: vi.fn(),
+  addFeed: {
+    url: '',
+    setUrl: vi.fn(),
+    name: '',
+    setName: vi.fn(),
+    rating: 3,
+    setRating: vi.fn(),
+    submit: vi.fn(),
+    isChecking: false,
+    status: '',
+    error: null,
+    ...addFeed,
+  },
   canAddByUrl: true,
   ...overrides,
 });
@@ -53,6 +89,23 @@ describe('NewsSourcesSettings', () => {
     ).toHaveTextContent('5/5');
     expect(within(second!).getByRole('switch', { name: 'Turn on Aggregator' })).not.toBeChecked();
     expect(second).toHaveTextContent('Paused');
+  });
+
+  it('labels the user’s own feed "Your feed", with the same switch, stars and remove', async () => {
+    const sources = makeSources();
+    render(<NewsSourcesSettings sources={sources} />);
+    const own = within(screen.getByRole('list', { name: 'News sources' })).getAllByRole(
+      'listitem',
+    )[2]!;
+    expect(own).toHaveTextContent('Matchday WireYour feed');
+    expect(own).toHaveTextContent('https://matchday-wire.example/rss');
+
+    await userEvent.click(within(own).getByRole('switch', { name: 'Turn off Matchday Wire' }));
+    await userEvent.click(within(own).getByRole('radio', { name: '4 stars' }));
+    await userEvent.click(within(own).getByRole('button', { name: 'Remove Matchday Wire' }));
+    expect(sources.setEnabled).toHaveBeenCalledWith(rows[2], false);
+    expect(sources.setRating).toHaveBeenCalledWith(rows[2], 4);
+    expect(sources.remove).toHaveBeenCalledWith(rows[2]);
   });
 
   it('switches, rates and removes a source', async () => {
@@ -78,16 +131,48 @@ describe('NewsSourcesSettings', () => {
     expect(sources.add).toHaveBeenCalledWith(regional);
   });
 
-  it('adds a pasted feed, and shows why one was refused', async () => {
-    const sources = makeSources({ url: 'nope', urlError: 'Enter a feed URL.' });
+  it('takes a feed URL, a name and stars, and submits them', async () => {
+    const sources = makeSources({}, { url: 'https://feeds.example.com/rs', name: 'Pod' });
     render(<NewsSourcesSettings sources={sources} />);
-    const field = screen.getByRole('textbox', { name: 'RSS feed URL' });
-    expect(field).toHaveAccessibleDescription('Enter a feed URL.');
-    expect(field).toHaveAttribute('aria-invalid', 'true');
-    await userEvent.type(field, 's');
-    expect(sources.setUrl).toHaveBeenLastCalledWith('nopes');
+    await userEvent.type(screen.getByRole('textbox', { name: 'RSS feed URL' }), 's');
+    expect(sources.addFeed.setUrl).toHaveBeenLastCalledWith('https://feeds.example.com/rss');
+    await userEvent.type(screen.getByRole('textbox', { name: 'Feed name (optional)' }), 's');
+    expect(sources.addFeed.setName).toHaveBeenLastCalledWith('Pods');
+    const stars = screen.getByRole('radiogroup', { name: 'Reliability for the new feed' });
+    expect(stars).toHaveTextContent('3/5');
+    await userEvent.click(within(stars).getByRole('radio', { name: '5 stars' }));
+    expect(sources.addFeed.setRating).toHaveBeenCalledWith(5);
     await userEvent.click(screen.getByRole('button', { name: 'Add feed' }));
-    expect(sources.submitUrl).toHaveBeenCalledOnce();
+    expect(sources.addFeed.submit).toHaveBeenCalledOnce();
+  });
+
+  it('says it is checking, with Add feed off, then what was saved', () => {
+    const { rerender } = render(
+      <NewsSourcesSettings sources={makeSources({}, { isChecking: true, status: 'Checking…' })} />,
+    );
+    expect(screen.getByRole('status')).toHaveTextContent('Checking…');
+    expect(screen.getByRole('button', { name: 'Add feed' })).toBeDisabled();
+
+    const saved =
+      'Saved Matchday Wire. 6 recent stories, 4 about clubs and leagues in the catalog.';
+    rerender(<NewsSourcesSettings sources={makeSources({}, { status: saved })} />);
+    expect(screen.getByRole('status')).toHaveTextContent(saved);
+    expect(screen.getByRole('button', { name: 'Add feed' })).toBeEnabled();
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+  });
+
+  it('shows why a feed was refused or failed, against the URL field', () => {
+    const error = 'The feed answered HTTP 404.';
+    render(
+      <NewsSourcesSettings
+        sources={makeSources({}, { url: 'https://broken.example/rss', error })}
+      />,
+    );
+    expect(screen.getByRole('alert')).toHaveTextContent(error);
+    const field = screen.getByRole('textbox', { name: 'RSS feed URL' });
+    expect(field).toHaveValue('https://broken.example/rss');
+    expect(field).toHaveAccessibleDescription(error);
+    expect(field).toHaveAttribute('aria-invalid', 'true');
   });
 
   it('has no Add feed for a guest, who picks from the suggestions', () => {
@@ -112,7 +197,7 @@ describe('NewsSourcesSettings', () => {
     const { rerender } = render(
       <NewsSourcesSettings sources={makeSources({ status: 'loading' })} />,
     );
-    expect(screen.getByRole('status')).toHaveTextContent('Loading news sources…');
+    expect(screen.getByText('Loading news sources…')).toHaveAttribute('role', 'status');
     const sources = makeSources({ status: 'error' });
     rerender(<NewsSourcesSettings sources={sources} />);
     await userEvent.click(screen.getByRole('button', { name: 'Try again' }));

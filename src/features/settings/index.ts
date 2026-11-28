@@ -47,12 +47,14 @@ export {
 export type { FollowingRow, FollowingSettingsState } from './hooks/useFollowingSettings';
 export {
   buildNewsSources,
+  customFeedsKeys,
   newsSourcesKeys,
+  savedFeedMessage,
   sourceActivity,
   sourceLabel,
   useNewsSources,
 } from './hooks/useNewsSources';
-export type { NewsSourcesState, SourceRow } from './hooks/useNewsSources';
+export type { ListedSource, NewsSourcesState, SourceRow } from './hooks/useNewsSources';
 export { paginate, PER_PAGE, usePager } from './hooks/usePager';
 export type { Pagination } from './hooks/usePager';
 export { CREATOR_PLATFORMS, PLATFORM } from './schemas/creator.schema';

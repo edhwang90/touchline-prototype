@@ -12,10 +12,14 @@ export interface NewsSourcesSettingsProps {
   sources: NewsSourcesState;
 }
 
-/** News sources: each feed with its switch, rating and activity, suggestions, and Add feed. */
+/**
+ * News sources: each catalog source and each of the user's own feeds with its switch, rating and
+ * activity, suggestions, and Add feed with its check.
+ */
 export const NewsSourcesSettings = ({ sources }: NewsSourcesSettingsProps) => {
   const errorId = useId();
   const isReady = sources.status === 'ready';
+  const { addFeed } = sources;
 
   return (
     <SettingsSection
@@ -65,8 +69,8 @@ export const NewsSourcesSettings = ({ sources }: NewsSourcesSettingsProps) => {
                     >
                       {source.name}
                     </span>
-                    {source.kind && (
-                      <span className="news-sources-settings-kind">{source.kind}</span>
+                    {source.kindLabel && (
+                      <span className="news-sources-settings-kind">{source.kindLabel}</span>
                     )}
                     <CoverTags tags={source.tags} />
                   </span>
@@ -110,35 +114,60 @@ export const NewsSourcesSettings = ({ sources }: NewsSourcesSettingsProps) => {
       )}
 
       {sources.canAddByUrl && (
-        <form
-          className="news-sources-settings-add"
-          noValidate
-          onSubmit={(event) => {
-            event.preventDefault();
-            sources.submitUrl();
-          }}
-        >
-          <label className="news-sources-settings-field">
-            <span className="visually-hidden">RSS feed URL</span>
-            <input
-              type="url"
-              className="news-sources-settings-input"
-              placeholder="Paste an RSS or Atom feed URL"
-              value={sources.url}
-              onChange={(event) => sources.setUrl(event.target.value)}
-              aria-invalid={sources.urlError !== null}
-              aria-describedby={sources.urlError ? errorId : undefined}
+        <>
+          <form
+            className="news-sources-settings-add"
+            noValidate
+            onSubmit={(event) => {
+              event.preventDefault();
+              addFeed.submit();
+            }}
+          >
+            <label className="news-sources-settings-field">
+              <span className="visually-hidden">RSS feed URL</span>
+              <input
+                type="url"
+                className="news-sources-settings-input"
+                placeholder="Paste an RSS or Atom feed URL"
+                value={addFeed.url}
+                onChange={(event) => addFeed.setUrl(event.target.value)}
+                aria-invalid={addFeed.error !== null}
+                aria-describedby={addFeed.error ? errorId : undefined}
+              />
+            </label>
+            <label className="news-sources-settings-field news-sources-settings-field-name">
+              <span className="visually-hidden">Feed name (optional)</span>
+              <input
+                type="text"
+                className="news-sources-settings-input news-sources-settings-input-name"
+                placeholder="Name (optional)"
+                value={addFeed.name}
+                onChange={(event) => addFeed.setName(event.target.value)}
+              />
+            </label>
+            <StarRating
+              label="Reliability for the new feed"
+              value={addFeed.rating}
+              onChange={addFeed.setRating}
             />
-          </label>
-          <Button type="submit" variant="primary" className="news-sources-settings-submit">
-            Add feed
-          </Button>
-        </form>
-      )}
-      {sources.canAddByUrl && sources.urlError && (
-        <p id={errorId} className="news-sources-settings-error" role="alert">
-          {sources.urlError}
-        </p>
+            <Button
+              type="submit"
+              variant="primary"
+              className="news-sources-settings-submit"
+              disabled={addFeed.isChecking}
+            >
+              Add feed
+            </Button>
+          </form>
+          <p className="news-sources-settings-status" role="status">
+            {addFeed.status}
+          </p>
+          {addFeed.error && (
+            <p id={errorId} className="news-sources-settings-error" role="alert">
+              {addFeed.error}
+            </p>
+          )}
+        </>
       )}
     </SettingsSection>
   );

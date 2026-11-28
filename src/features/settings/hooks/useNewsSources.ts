@@ -2,8 +2,16 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 import { useRole } from '@/features/auth';
 import { parseHttpUrl } from '@/utils';
+import { customFeedsService } from '../services/customFeedsService';
 import { newsSourcesService } from '../services/newsSourcesService';
-import type { CoverTag, NewsSource, NewsSourcePatch } from '../types/settings.types';
+import type {
+  CoverTag,
+  CustomFeed,
+  CustomFeedPatch,
+  FeedCheck,
+  NewsSource,
+  NewsSourcePatch,
+} from '../types/settings.types';
 import { useCoverTags } from './useCoverTags';
 import { PER_PAGE, usePager } from './usePager';
 import { usePatchRow } from './usePatchRow';
@@ -13,14 +21,24 @@ export const newsSourcesKeys = {
   all: ['settings', 'news-sources'] as const,
 };
 
-/** A listed news source, with everything its row shows. */
-export interface SourceRow extends NewsSource {
+/** Query keys for the user's own feeds. Home reads them too. */
+export const customFeedsKeys = {
+  all: ['settings', 'custom-feeds'] as const,
+};
+
+/** A source in the user's list: a catalog source they list, or one of their own feeds. */
+export type ListedSource = (NewsSource & { origin: 'catalog' }) | (CustomFeed & { origin: 'own' });
+
+/** A listed source, with everything its row shows. */
+export type SourceRow = ListedSource & {
   /** e.g. "Official site (Liverpool)": tells same-named sources apart in control names. */
   label: string;
-  /** "23 this month", "Just added" or "Paused". */
+  /** The catalog's kind ("Club"), "Your feed" for the user's own, or null. */
+  kindLabel: string | null;
+  /** "23 this month", "Just added" or "Paused". Empty for the user's own feed while it's on. */
   activity: string;
   tags: CoverTag[];
-}
+};
 
 /** "Official site (Liverpool)", or just the name when it covers nothing in particular. */
 export const sourceLabel = (source: NewsSource): string =>
@@ -34,41 +52,85 @@ export const sourceActivity = (source: NewsSource): string => {
 };
 
 /**
- * Splits sources into the user's list, in the order they were added, and the suggestions: every
- * catalog source they don't list, ones with a reason first. So a removed source can always come
- * back, and feeds the admin adds reach guests.
+ * Splits sources into the user's list, the catalog sources they list and their own feeds in the
+ * order they were added, and the suggestions: every catalog source they don't list, ones with a
+ * reason first. So a removed source can always come back, and feeds the admin adds reach guests.
  */
-export const buildNewsSources = (sources: NewsSource[]) => ({
-  listed: sources
-    .filter((s) => s.addedAt !== null)
-    .sort((a, b) => (a.addedAt ?? '').localeCompare(b.addedAt ?? '')),
-  suggestions: sources
-    .filter((s) => s.addedAt === null)
-    .sort((a, b) => Number(b.suggestionReason !== null) - Number(a.suggestionReason !== null)),
-});
+export const buildNewsSources = (sources: NewsSource[], own: CustomFeed[]) => {
+  const listed: ListedSource[] = [
+    ...sources.filter((s) => s.addedAt !== null).map((s) => ({ ...s, origin: 'catalog' as const })),
+    ...own.map((feed) => ({ ...feed, origin: 'own' as const })),
+  ];
+  return {
+    listed: listed.sort((a, b) => Date.parse(a.addedAt ?? '') - Date.parse(b.addedAt ?? '')),
+    suggestions: sources
+      .filter((s) => s.addedAt === null)
+      .sort((a, b) => Number(b.suggestionReason !== null) - Number(a.suggestionReason !== null)),
+  };
+};
 
-/** News sources: the list five at a time, switches, ratings, remove, suggestions and Add feed. */
+/** What Add feed says once a feed is saved: how much of it Touchline can use. */
+export const savedFeedMessage = (name: string, check: FeedCheck): string => {
+  const tagged = check.stories.length;
+  if (tagged === 0) {
+    return `Saved ${name}, but none of its recent stories name a club in the catalog yet.`;
+  }
+  const recent = tagged + check.skipped.untagged;
+  return `Saved ${name}. ${recent} recent ${recent === 1 ? 'story' : 'stories'}, ${tagged} about clubs and leagues in the catalog.`;
+};
+
+const DEFAULT_RATING = 3;
+
+/**
+ * News sources: the list five at a time (catalog sources and the user's own feeds), switches,
+ * ratings, remove, suggestions, and Add feed, which checks a feed before saving it.
+ */
 export const useNewsSources = () => {
   const query = useQuery({
     queryKey: newsSourcesKeys.all,
     queryFn: newsSourcesService.getSources,
+  });
+  const ownQuery = useQuery({
+    queryKey: customFeedsKeys.all,
+    queryFn: customFeedsService.list,
   });
   const queryClient = useQueryClient();
   const patch = usePatchRow<NewsSource, NewsSourcePatch>(
     newsSourcesKeys.all,
     newsSourcesService.update,
   );
-  const addByUrl = useMutation({
-    mutationFn: newsSourcesService.addByUrl,
-    onSettled: () => queryClient.invalidateQueries({ queryKey: newsSourcesKeys.all }),
+  const patchOwn = usePatchRow<CustomFeed, CustomFeedPatch>(
+    customFeedsKeys.all,
+    customFeedsService.update,
+  );
+  const refetchOwn = () => queryClient.invalidateQueries({ queryKey: customFeedsKeys.all });
+  const removeOwn = useMutation({
+    mutationFn: customFeedsService.remove,
+    onSettled: refetchOwn,
+  });
+  // Check first, and save only a feed read-feed could read.
+  const addOwn = useMutation({
+    mutationFn: async (feed: { url: string; name: string; rating: number; host: string }) => {
+      const check = await customFeedsService.check(feed.url);
+      const saved = await customFeedsService.add({
+        url: feed.url,
+        name: feed.name || check.title || feed.host,
+        rating: feed.rating,
+      });
+      return savedFeedMessage(saved.name, check);
+    },
+    onSettled: refetchOwn,
   });
   const coverTags = useCoverTags();
   const isAdmin = useRole() === 'admin';
   const [url, setUrl] = useState('');
-  const [urlError, setUrlError] = useState<string | null>(null);
+  const [name, setName] = useState('');
+  const [rating, setRating] = useState(DEFAULT_RATING);
+  const [notice, setNotice] = useState<{ kind: 'status' | 'error'; text: string } | null>(null);
 
   const sources = query.data ?? [];
-  const { listed, suggestions } = buildNewsSources(sources);
+  const ownFeeds = ownQuery.data ?? [];
+  const { listed, suggestions } = buildNewsSources(sources, ownFeeds);
   const pager = usePager('sources', listed);
 
   const change = (source: NewsSource, changes: Partial<NewsSourcePatch>) =>
@@ -95,49 +157,104 @@ export const useNewsSources = () => {
     showNewest();
   };
 
-  const submitUrl = () => {
-    const link = parseHttpUrl(url);
-    const existing = link && sources.find((s) => s.url === link.url);
-    if (!link) {
-      setUrlError('Enter a feed URL that starts with http:// or https://.');
-    } else if (existing?.addedAt) {
-      setUrlError(`${sourceLabel(existing)} is already in your sources.`);
-    } else if (existing) {
-      // A suggestion or a removed source: add the row that's already there.
-      add(existing);
-      setUrl('');
-    } else {
-      addByUrl.mutate(
-        { name: link.host, url: link.url },
-        { onSuccess: () => setUrl(''), onError: (error) => setUrlError(error.message) },
-      );
-      showNewest();
-    }
+  const clearForm = () => {
+    setUrl('');
+    setName('');
+    setRating(DEFAULT_RATING);
   };
 
+  const submit = () => {
+    if (addOwn.isPending) return;
+    const fail = (text: string) => setNotice({ kind: 'error', text });
+    const link = parseHttpUrl(url);
+    if (!link) return fail('Enter a feed URL that starts with http:// or https://.');
+    const inCatalog = sources.find((s) => s.url === link.url);
+    if (inCatalog?.addedAt) return fail(`${sourceLabel(inCatalog)} is already in your sources.`);
+    const mine = ownFeeds.find((f) => f.url === link.url);
+    if (mine) return fail(`${mine.name} is already in your sources.`);
+    if (inCatalog) {
+      // A suggestion or a removed source: switch on the catalog's row rather than a copy of it.
+      add(inCatalog);
+      clearForm();
+      return setNotice({
+        kind: 'status',
+        text: `${sourceLabel(inCatalog)} is already in the catalog, so it’s been added from there.`,
+      });
+    }
+    setNotice(null);
+    addOwn.mutate(
+      { url: link.url, name: name.trim(), rating, host: link.host },
+      {
+        onSuccess: (message) => {
+          clearForm();
+          setNotice({ kind: 'status', text: message });
+          showNewest();
+        },
+        // The URL stays so it can be fixed.
+        onError: (error) => fail(error.message),
+      },
+    );
+  };
+
+  const toRow = (source: ListedSource): SourceRow =>
+    source.origin === 'own'
+      ? {
+          ...source,
+          label: source.name,
+          kindLabel: 'Your feed',
+          activity: source.enabled ? '' : 'Paused',
+          tags: [],
+        }
+      : {
+          ...source,
+          label: sourceLabel(source),
+          kindLabel: source.kind,
+          activity: sourceActivity(source),
+          tags: coverTags(source.covers),
+        };
+
+  const failed = query.isError || ownQuery.isError;
+  const loading = query.isPending || ownQuery.isPending;
+
   return {
-    status: query.isPending ? 'loading' : query.isError ? 'error' : 'ready',
-    retry: () => void query.refetch(),
+    status: failed ? 'error' : loading ? 'loading' : 'ready',
+    retry: () => {
+      void query.refetch();
+      void ownQuery.refetch();
+    },
     pagination: pager.pagination,
     setPage: pager.setPage,
-    sources: pager.rows.map((s): SourceRow => ({
-      ...s,
-      label: sourceLabel(s),
-      activity: sourceActivity(s),
-      tags: coverTags(s.covers),
-    })),
+    sources: pager.rows.map(toRow),
     suggestions,
-    setEnabled: (source: NewsSource, enabled: boolean) => change(source, { enabled }),
-    setRating: (source: NewsSource, rating: number) => change(source, { rating }),
-    remove: (source: NewsSource) => change(source, { addedAt: null }),
+    setEnabled: (source: ListedSource, enabled: boolean) =>
+      source.origin === 'own'
+        ? patchOwn.mutate({ id: source.id, patch: { enabled } })
+        : change(source, { enabled }),
+    setRating: (source: ListedSource, value: number) =>
+      source.origin === 'own'
+        ? patchOwn.mutate({ id: source.id, patch: { rating: value } })
+        : change(source, { rating: value }),
+    remove: (source: ListedSource) =>
+      source.origin === 'own' ? removeOwn.mutate(source.id) : change(source, { addedAt: null }),
     add,
-    url,
-    setUrl: (value: string) => {
-      setUrl(value);
-      setUrlError(null);
+    /** The Add feed form: a feed's URL, an optional name and its stars. */
+    addFeed: {
+      url,
+      setUrl: (value: string) => {
+        setUrl(value);
+        setNotice(null);
+      },
+      name,
+      setName,
+      rating,
+      setRating,
+      submit,
+      isChecking: addOwn.isPending,
+      /** For the polite live region: "Checking…", then what was saved. Empty otherwise. */
+      status: addOwn.isPending ? 'Checking…' : notice?.kind === 'status' ? notice.text : '',
+      /** Why the URL was refused or the feed couldn't be read, or null. */
+      error: notice?.kind === 'error' ? notice.text : null,
     },
-    urlError,
-    submitUrl,
     /** Only the admin adds feeds by URL. Everyone else picks from the catalog. */
     canAddByUrl: isAdmin,
   } as const;

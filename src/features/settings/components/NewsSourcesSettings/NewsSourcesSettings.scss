@@ -91,6 +91,7 @@
 
 .news-sources-settings-add {
   display: flex;
+  align-items: center;
   gap: var(--space-sm);
   margin-top: 0.75rem;
 }
@@ -112,6 +113,10 @@
   }
 }
 
+.news-sources-settings-field-name {
+  flex: 0 0 180px;
+}
+
 .news-sources-settings-input {
   @include mono;
   flex: 1;
@@ -120,6 +125,21 @@
   background: transparent;
   font-size: var(--text-sm);
   outline: none;
+}
+
+.news-sources-settings-input-name {
+  font-family: inherit;
+}
+
+// Always rendered, so screen readers announce what goes into it. Empty, it takes no space.
+.news-sources-settings-status {
+  margin-top: var(--space-xs);
+  font-size: var(--text-sm);
+  color: var(--color-text-secondary);
+
+  &:empty {
+    margin-top: 0;
+  }
 }
 
 .news-sources-settings-error {
