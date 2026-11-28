@@ -96,10 +96,16 @@ const firstText = (...nodes: unknown[]): string | null => {
   return null;
 };
 
+// Aggregators such as Google News end each title with " - <publisher>" and name it in <source>.
+const withoutPublisher = (title: string, publisher: string): string =>
+  publisher && title.endsWith(` - ${publisher}`)
+    ? title.slice(0, -(publisher.length + 3)).trim()
+    : title;
+
 const toItem = (node: unknown, summaryKey: 'description' | 'summary'): FeedItem => {
   const item = isRecord(node) ? node : {};
   return {
-    title: toText(textOf(item.title)),
+    title: withoutPublisher(toText(textOf(item.title)), toText(textOf(item.source))),
     url: linkOf(item.link),
     publishedAt: firstText(item.pubDate, item['dc:date'], item.published, item.updated),
     summary: toText(textOf(item[summaryKey])),

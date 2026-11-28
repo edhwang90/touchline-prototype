@@ -80,3 +80,18 @@ Deno.test(
 Deno.test('parseFeed throws on XML that is not a feed', () => {
   throws(() => parseFeed('<html><body>Not found</body></html>'));
 });
+
+Deno.test('parseFeed drops the " - publisher" an aggregator adds to a title', () => {
+  const titles = parseFeed(`<rss version="2.0"><channel><title>News</title>
+    <item><title>Arsenal win again - ESPN</title><link>https://example.com/a</link>
+      <source url="https://www.espn.com">ESPN</source></item>
+    <item><title>Inter - Milan: the derby report</title><link>https://example.com/b</link>
+      <source url="https://example.com">The Athletic</source></item>
+    <item><title>Chelsea - Forest</title><link>https://example.com/c</link></item>
+  </channel></rss>`).map((item) => item.title);
+  deepStrictEqual(titles, [
+    'Arsenal win again',
+    'Inter - Milan: the derby report',
+    'Chelsea - Forest',
+  ]);
+});

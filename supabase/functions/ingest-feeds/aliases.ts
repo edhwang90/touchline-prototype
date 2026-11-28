@@ -78,6 +78,8 @@ export const NOT_CLUBS: string[] = [
   'Atlético Mineiro',
   'Atlético Nacional',
   'Forest Green',
+  // A US college; Google News carries its games.
+  'Wake Forest',
   'Newcastle Jets',
   'Juve Stabia',
 ];

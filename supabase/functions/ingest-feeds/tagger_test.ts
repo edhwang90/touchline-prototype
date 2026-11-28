@@ -62,6 +62,7 @@ Deno.test('the longer name wins at the same position', () => {
   equal(tag(item('Inter Milan beat Napoli'))?.club, 'Inter Milan');
   equal(tag(item('Milan beat Napoli'))?.club, 'AC Milan');
   equal(tag(item('Inter Miami sign a striker from Napoli'))?.club, 'Napoli');
+  equal(tag(item('Billikens fall at Wake Forest in NCAA second round')), null);
 });
 
 Deno.test('matching keeps case, so ordinary words are not clubs', () => {
