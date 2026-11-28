@@ -14,6 +14,7 @@ const rows: SourceRow[] = [
     kindLabel: 'Club',
     activity: '23 this month',
     tags: [{ name: 'Liverpool', crest: { code: 'LI', kind: 'club' } }],
+    removable: false,
   },
   {
     ...aggregator!,
@@ -22,6 +23,7 @@ const rows: SourceRow[] = [
     kindLabel: 'Aggregator',
     activity: 'Paused',
     tags: [],
+    removable: true,
   },
   {
     origin: 'own',
@@ -35,6 +37,7 @@ const rows: SourceRow[] = [
     kindLabel: 'Your feed',
     activity: '',
     tags: [],
+    removable: true,
   },
 ];
 const regional = newsSourceFixtures.find((s) => s.id === 'ns-regional')!;
@@ -107,7 +110,7 @@ describe('NewsSourcesSettings', () => {
     expect(sources.remove).toHaveBeenCalledWith(rows[2]);
   });
 
-  it('switches, rates and removes a source', async () => {
+  it('switches and rates sources, and shows Remove only on removable rows', async () => {
     const sources = makeSources();
     render(<NewsSourcesSettings sources={sources} />);
     await userEvent.click(
@@ -115,9 +118,13 @@ describe('NewsSourcesSettings', () => {
     );
     const rating = screen.getByRole('radiogroup', { name: 'Reliability for Aggregator' });
     await userEvent.click(within(rating).getByRole('radio', { name: '3 stars' }));
-    await userEvent.click(screen.getByRole('button', { name: 'Remove Aggregator' }));
     expect(sources.setEnabled).toHaveBeenCalledWith(rows[0], false);
     expect(sources.setRating).toHaveBeenCalledWith(rows[1], 3);
+
+    expect(
+      screen.queryByRole('button', { name: 'Remove Official site (Liverpool)' }),
+    ).not.toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: 'Remove Aggregator' }));
     expect(sources.remove).toHaveBeenCalledWith(rows[1]);
   });
 

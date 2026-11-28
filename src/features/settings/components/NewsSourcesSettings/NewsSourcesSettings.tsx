@@ -80,15 +80,20 @@ export const NewsSourcesSettings = ({ sources }: NewsSourcesSettingsProps) => {
                   onChange={(rating) => sources.setRating(source, rating)}
                 />
                 <span className="news-sources-settings-activity">{source.activity}</span>
-                <button
-                  type="button"
-                  className="news-sources-settings-remove"
-                  aria-label={`Remove ${source.label}`}
-                  title="Remove source"
-                  onClick={() => sources.remove(source)}
-                >
-                  <Trash2 size={14} aria-hidden="true" />
-                </button>
+                {source.removable ? (
+                  <button
+                    type="button"
+                    className="news-sources-settings-remove"
+                    aria-label={`Remove ${source.label}`}
+                    title="Remove source"
+                    onClick={() => sources.remove(source)}
+                  >
+                    <Trash2 size={14} aria-hidden="true" />
+                  </button>
+                ) : (
+                  // Guests can only switch catalog sources off; this keeps the columns lined up.
+                  <span className="news-sources-settings-remove-spacer" aria-hidden="true" />
+                )}
               </li>
             ))}
           </ul>

@@ -73,10 +73,13 @@ describe('SettingsPage', () => {
     expect(screen.getByRole('textbox', { name: 'RSS feed URL' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Add feed' })).toBeInTheDocument();
     expect(screen.queryByText('Have a link?')).not.toBeInTheDocument();
-    // A guest still runs their own list.
+    // A guest still runs their own list, but can't remove catalog sources from it.
     expect(
       screen.getByRole('switch', { name: 'Turn off Official site (Liverpool)' }),
     ).toBeInTheDocument();
+    expect(
+      screen.queryByRole('button', { name: 'Remove Official site (Liverpool)' }),
+    ).not.toBeInTheDocument();
   });
 
   it('signs out from Account', async () => {
@@ -171,6 +174,7 @@ describe('SettingsPage', () => {
       screen.queryByRole('button', { name: 'Add Regional paper as a news source' }),
     ).not.toBeInTheDocument();
 
+    // The admin can take a catalog source off their list again.
     await userEvent.click(
       screen.getByRole('button', { name: 'Remove Regional paper (Liverpool)' }),
     );

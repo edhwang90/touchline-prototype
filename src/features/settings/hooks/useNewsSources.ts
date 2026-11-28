@@ -1,5 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
+import { useRole } from '@/features/auth';
 import { parseHttpUrl } from '@/utils';
 import { customFeedsService } from '../services/customFeedsService';
 import { newsSourcesService } from '../services/newsSourcesService';
@@ -37,6 +38,8 @@ export type SourceRow = ListedSource & {
   /** "23 this month", "Just added" or "Paused". Empty for the user's own feed while it's on. */
   activity: string;
   tags: CoverTag[];
+  /** The user's own feeds can always be removed; catalog sources only by the admin. */
+  removable: boolean;
 };
 
 /** "Official site (Liverpool)", or just the name when it covers nothing in particular. */
@@ -86,6 +89,7 @@ const DEFAULT_RATING = 3;
  * ratings, remove, suggestions, and Add feed, which checks a feed before saving it.
  */
 export const useNewsSources = () => {
+  const isAdmin = useRole() === 'admin';
   const query = useQuery({
     queryKey: newsSourcesKeys.all,
     queryFn: newsSourcesService.getSources,
@@ -203,6 +207,7 @@ export const useNewsSources = () => {
           kindLabel: 'Your feed',
           activity: source.enabled ? '' : 'Paused',
           tags: [],
+          removable: true,
         }
       : {
           ...source,
@@ -210,6 +215,7 @@ export const useNewsSources = () => {
           kindLabel: source.kind,
           activity: sourceActivity(source),
           tags: coverTags(source.covers),
+          removable: isAdmin,
         };
 
   const failed = query.isError || ownQuery.isError;
@@ -233,6 +239,7 @@ export const useNewsSources = () => {
       source.origin === 'own'
         ? patchOwn.mutate({ id: source.id, patch: { rating: value } })
         : change(source, { rating: value }),
+    /** Deletes one of the user's own feeds, or takes a catalog source off the admin's list. */
     remove: (source: ListedSource) =>
       source.origin === 'own' ? removeOwn.mutate(source.id) : change(source, { addedAt: null }),
     add,

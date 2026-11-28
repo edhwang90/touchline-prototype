@@ -28,13 +28,15 @@ const crestFor = (name: string) => {
 };
 const toRow = (s: (typeof listed)[number]): SourceRow =>
   s.origin === 'own'
-    ? { ...s, label: s.name, kindLabel: 'Your feed', activity: '', tags: [] }
+    ? { ...s, label: s.name, kindLabel: 'Your feed', activity: '', tags: [], removable: true }
     : {
         ...s,
         label: sourceLabel(s),
         kindLabel: s.kind,
         activity: sourceActivity(s),
         tags: s.covers.map((name) => ({ name, crest: crestFor(name) })),
+        // The admin's view: catalog sources can be removed too. A guest's rows set this false.
+        removable: true,
       };
 
 const makeSources = (
