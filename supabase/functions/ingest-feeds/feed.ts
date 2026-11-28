@@ -114,16 +114,33 @@ const toItem = (node: unknown, summaryKey: 'description' | 'summary'): FeedItem 
 
 const asArray = (value: unknown): unknown[] => (Array.isArray(value) ? value : []);
 
+/** A parsed feed: its title and its items. */
+export interface Feed {
+  /** The RSS channel's or Atom feed's title as plain text, or null when it has none. */
+  title: string | null;
+  /** In feed order. */
+  items: FeedItem[];
+}
+
 /**
- * Parses an RSS 2.0 or Atom feed into items, in feed order.
+ * Parses an RSS 2.0 or Atom feed into its title and items.
  * Throws when the XML is neither, so the caller can record the feed as failed.
  */
-export const parseFeed = (xml: string): FeedItem[] => {
+export const parseFeed = (xml: string): Feed => {
   const doc: unknown = parser.parse(xml);
   if (!isRecord(doc)) throw new Error('Not an RSS or Atom feed');
   if (isRecord(doc.rss) && isRecord(doc.rss.channel)) {
-    return asArray(doc.rss.channel.item).map((item) => toItem(item, 'description'));
+    const channel = doc.rss.channel;
+    return {
+      title: toText(textOf(channel.title)) || null,
+      items: asArray(channel.item).map((item) => toItem(item, 'description')),
+    };
   }
-  if (isRecord(doc.feed)) return asArray(doc.feed.entry).map((entry) => toItem(entry, 'summary'));
+  if (isRecord(doc.feed)) {
+    return {
+      title: toText(textOf(doc.feed.title)) || null,
+      items: asArray(doc.feed.entry).map((entry) => toItem(entry, 'summary')),
+    };
+  }
   throw new Error('Not an RSS or Atom feed');
 };

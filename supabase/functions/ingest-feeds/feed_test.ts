@@ -1,4 +1,4 @@
-import { deepStrictEqual, throws } from 'node:assert/strict';
+import { deepStrictEqual, equal, throws } from 'node:assert/strict';
 import { parseFeed } from './feed.ts';
 
 const RSS = `<?xml version="1.0" encoding="UTF-8"?>
@@ -45,7 +45,7 @@ const ATOM = `<?xml version="1.0" encoding="utf-8"?>
 </feed>`;
 
 Deno.test('parseFeed reads RSS items as plain text', () => {
-  deepStrictEqual(parseFeed(RSS), [
+  deepStrictEqual(parseFeed(RSS).items, [
     {
       title: "Saka's late goal lifts Arsenal & Rice",
       url: 'https://example.com/news/saka?ref=rss&page=1',
@@ -60,7 +60,7 @@ Deno.test('parseFeed reads RSS items as plain text', () => {
 Deno.test(
   'parseFeed reads Atom entries, preferring the alternate link and the published date',
   () => {
-    deepStrictEqual(parseFeed(ATOM), [
+    deepStrictEqual(parseFeed(ATOM).items, [
       {
         title: 'Derby ends level at San Siro',
         url: 'https://example.com/derby',
@@ -77,6 +77,16 @@ Deno.test(
   },
 );
 
+Deno.test('parseFeed returns the title as plain text, or null when the feed has none', () => {
+  equal(parseFeed(RSS).title, 'Fixture FC News');
+  equal(parseFeed(ATOM).title, 'Fixture Atom');
+  equal(
+    parseFeed('<rss><channel><title><![CDATA[ Kop &amp; Co ]]></title></channel></rss>').title,
+    'Kop & Co',
+  );
+  equal(parseFeed('<feed><entry><title>An entry</title></entry></feed>').title, null);
+});
+
 Deno.test('parseFeed throws on XML that is not a feed', () => {
   throws(() => parseFeed('<html><body>Not found</body></html>'));
 });
@@ -88,7 +98,7 @@ Deno.test('parseFeed drops the " - publisher" an aggregator adds to a title', ()
     <item><title>Inter - Milan: the derby report</title><link>https://example.com/b</link>
       <source url="https://example.com">The Athletic</source></item>
     <item><title>Chelsea - Forest</title><link>https://example.com/c</link></item>
-  </channel></rss>`).map((item) => item.title);
+  </channel></rss>`).items.map((item) => item.title);
   deepStrictEqual(titles, [
     'Arsenal win again',
     'Inter - Milan: the derby report',

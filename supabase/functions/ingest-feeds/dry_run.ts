@@ -49,7 +49,7 @@ const results = await Promise.all(
     try {
       const xml = await fetchFeedText(source.url);
       const start = performance.now();
-      const items = parseFeed(xml);
+      const { items } = parseFeed(xml);
       const stories = toStoryRows(items, source, tag, now);
       return {
         source,

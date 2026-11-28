@@ -25,7 +25,7 @@ const fetchFeed = async (url: string): Promise<FeedItem[]> => {
     signal: AbortSignal.timeout(15_000),
   });
   if (!res.ok) throw new Error(`HTTP ${res.status}`);
-  return parseFeed(await res.text());
+  return parseFeed(await res.text()).items;
 };
 
 // No CORS: browsers never call this.
