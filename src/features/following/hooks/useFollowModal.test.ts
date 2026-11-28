@@ -12,14 +12,48 @@ describe('useFollowModal', () => {
     useUiStore.setState({ followModalOpen: false });
   });
 
-  it('suggests up to five clubs and leagues you don’t follow yet', async () => {
+  it('lists every league before a search, followed ones marked', async () => {
     const { result } = renderHook(useFollowModal, { wrapper: createQueryWrapper() });
-    await waitFor(() => expect(result.current.suggestions).toHaveLength(5));
+    await waitFor(() => expect(result.current.suggestions.length).toBeGreaterThan(0));
+    expect(result.current.suggestions.map((s) => s.name)).toEqual([
+      'Premier League',
+      'La Liga',
+      'Champions League',
+      'Serie A',
+      'Bundesliga',
+      'Ligue 1',
+    ]);
     expect(result.current.suggestions[0]).toEqual({
-      id: 'ft-chelsea',
-      name: 'Chelsea',
-      kindLabel: 'Club · Premier League',
+      id: 'ft-premier-league',
+      name: 'Premier League',
+      kindLabel: 'League · England',
+      followed: true,
     });
+  });
+
+  it('searches clubs too, up to five, followed ones marked', async () => {
+    const { result } = renderHook(useFollowModal, { wrapper: createQueryWrapper() });
+    await waitFor(() => expect(result.current.suggestions.length).toBeGreaterThan(0));
+    act(() => result.current.setQuery('chelsea'));
+    expect(result.current.suggestions[0]).toMatchObject({ name: 'Chelsea', followed: false });
+    act(() => result.current.setQuery('liverpool'));
+    expect(result.current.suggestions[0]).toMatchObject({ name: 'Liverpool', followed: true });
+    act(() => result.current.setQuery('premier league'));
+    expect(result.current.suggestions.length).toBeLessThanOrEqual(5);
+  });
+
+  it('follows and unfollows from the list', async () => {
+    const { result } = renderHook(useFollowModal, { wrapper: createQueryWrapper() });
+    const serieA = () => result.current.suggestions.find((s) => s.id === 'ft-serie-a');
+    await waitFor(() => expect(result.current.suggestions.length).toBeGreaterThan(0));
+    act(() => result.current.setQuery('serie a'));
+    expect(serieA()?.followed).toBe(false);
+
+    act(() => result.current.follow('ft-serie-a'));
+    act(() => result.current.setQuery('serie a'));
+    await waitFor(() => expect(serieA()?.followed).toBe(true));
+    act(() => result.current.unfollow('ft-serie-a'));
+    await waitFor(() => expect(serieA()?.followed).toBe(false));
   });
 
   it('filters suggestions by name or kind', async () => {

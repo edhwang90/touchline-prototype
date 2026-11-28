@@ -11,13 +11,14 @@ const meta = {
     query: '',
     setQuery: fn(),
     suggestions: [
-      { id: 'ft-chelsea', name: 'Chelsea', kindLabel: 'Club · Premier League' },
-      { id: 'ft-arsenal', name: 'Arsenal', kindLabel: 'Club · Premier League' },
-      { id: 'ft-napoli', name: 'Napoli', kindLabel: 'Club · Serie A' },
-      { id: 'ft-bayern', name: 'Bayern', kindLabel: 'Club · Bundesliga' },
-      { id: 'ft-serie-a', name: 'Serie A', kindLabel: 'League · Italy' },
+      { id: 'ft-chelsea', name: 'Chelsea', kindLabel: 'Club · Premier League', followed: false },
+      { id: 'ft-arsenal', name: 'Arsenal', kindLabel: 'Club · Premier League', followed: false },
+      { id: 'ft-napoli', name: 'Napoli', kindLabel: 'Club · Serie A', followed: false },
+      { id: 'ft-bayern', name: 'Bayern', kindLabel: 'Club · Bundesliga', followed: false },
+      { id: 'ft-serie-a', name: 'Serie A', kindLabel: 'League · Italy', followed: false },
     ],
     follow: fn(),
+    unfollow: fn(),
   },
 } satisfies Meta<typeof FollowModal>;
 
@@ -29,7 +30,18 @@ export const Default: Story = {};
 export const Searching: Story = {
   args: {
     query: 'bund',
-    suggestions: [{ id: 'ft-bundesliga', name: 'Bundesliga', kindLabel: 'League · Germany' }],
+    suggestions: [
+      { id: 'ft-bundesliga', name: 'Bundesliga', kindLabel: 'League · Germany', followed: false },
+    ],
+  },
+};
+
+export const WithFollowed: Story = {
+  args: {
+    query: 'liv',
+    suggestions: [
+      { id: 'ft-liverpool', name: 'Liverpool', kindLabel: 'Club · Premier League', followed: true },
+    ],
   },
 };
 

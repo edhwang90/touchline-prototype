@@ -26,27 +26,36 @@ export const useUnfollow = () => {
   });
 };
 
-/** The Follow modal: open state, the search text, matching suggestions and the follow action. */
+/**
+ * The Follow modal: open state, the search text, and following or unfollowing. Before a search it
+ * lists every league; a search lists matching clubs and leagues. Followed ones are included, so
+ * they can be unfollowed here.
+ */
 export const useFollowModal = () => {
   const isOpen = useUiStore((state) => state.followModalOpen);
   const setOpen = useUiStore((state) => state.setFollowModalOpen);
   const [query, setQuery] = useState('');
   const { targets } = useFollowTargets();
   const followMutation = useFollow();
+  const unfollowMutation = useUnfollow();
 
   const needle = query.trim().toLowerCase();
   const nameMatches = (s: FollowSuggestion) => s.name.toLowerCase().includes(needle);
-  const suggestions: FollowSuggestion[] = targets
-    .filter((t) => t.followedAt === null)
-    .map((t) => ({
-      id: t.id,
-      name: t.name,
-      kindLabel: `${t.kind === 'club' ? 'Club' : 'League'} · ${t.detail}`,
-    }))
-    .filter((s) => !needle || `${s.name} ${s.kindLabel}`.toLowerCase().includes(needle))
-    // Name matches first, so searching a league's name finds the league before its clubs.
-    .toSorted((a, b) => Number(nameMatches(b)) - Number(nameMatches(a)))
-    .slice(0, MAX_SUGGESTIONS);
+  const toSuggestion = (t: (typeof targets)[number]): FollowSuggestion => ({
+    id: t.id,
+    name: t.name,
+    kindLabel: `${t.kind === 'club' ? 'Club' : 'League'} · ${t.detail}`,
+    followed: t.followedAt !== null,
+  });
+  const suggestions: FollowSuggestion[] = needle
+    ? targets
+        .map(toSuggestion)
+        .filter((s) => `${s.name} ${s.kindLabel}`.toLowerCase().includes(needle))
+        // Name matches first, so searching a league's name finds the league before its clubs.
+        .toSorted((a, b) => Number(nameMatches(b)) - Number(nameMatches(a)))
+        .slice(0, MAX_SUGGESTIONS)
+    : // Before a search: every league in the catalog.
+      targets.filter((t) => t.kind === 'league').map(toSuggestion);
 
   return {
     isOpen,
@@ -62,5 +71,6 @@ export const useFollowModal = () => {
       followMutation.mutate(id);
       setQuery('');
     },
+    unfollow: (id: string) => unfollowMutation.mutate(id),
   };
 };

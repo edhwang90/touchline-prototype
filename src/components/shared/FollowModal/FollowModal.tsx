@@ -2,12 +2,14 @@ import { Search } from 'lucide-react';
 import { Modal } from '@/components/ui';
 import './FollowModal.scss';
 
-/** One club or league the user can follow. */
+/** One club or league in the list, followed or not. */
 export interface FollowModalSuggestion {
   id: string;
   name: string;
   /** e.g. "Club · Premier League". */
   kindLabel: string;
+  /** Already followed: offers Unfollow instead of Follow. */
+  followed: boolean;
 }
 
 /** Props for FollowModal. */
@@ -18,9 +20,13 @@ export interface FollowModalProps {
   setQuery: (query: string) => void;
   suggestions: FollowModalSuggestion[];
   follow: (id: string) => void;
+  unfollow: (id: string) => void;
 }
 
-/** Search for a club or league and follow it. Usually spread from `useFollowModal()`. */
+/**
+ * Search for a club or league to follow; ones already followed show Unfollow instead.
+ * Usually spread from `useFollowModal()`.
+ */
 export const FollowModal = ({
   isOpen,
   close,
@@ -28,6 +34,7 @@ export const FollowModal = ({
   setQuery,
   suggestions,
   follow,
+  unfollow,
 }: FollowModalProps) => {
   return (
     <Modal
@@ -55,14 +62,25 @@ export const FollowModal = ({
                 <span className="follow-modal-name">{s.name}</span>
                 <span className="follow-modal-kind">{s.kindLabel}</span>
               </span>
-              <button
-                type="button"
-                className="follow-modal-follow"
-                aria-label={`Follow ${s.name}`}
-                onClick={() => follow(s.id)}
-              >
-                + Follow
-              </button>
+              {s.followed ? (
+                <button
+                  type="button"
+                  className="follow-modal-unfollow"
+                  aria-label={`Unfollow ${s.name}`}
+                  onClick={() => unfollow(s.id)}
+                >
+                  Unfollow
+                </button>
+              ) : (
+                <button
+                  type="button"
+                  className="follow-modal-follow"
+                  aria-label={`Follow ${s.name}`}
+                  onClick={() => follow(s.id)}
+                >
+                  + Follow
+                </button>
+              )}
             </li>
           ))}
         </ul>

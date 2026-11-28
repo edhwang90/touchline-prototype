@@ -25,7 +25,7 @@ const EVERYTHING: FollowingRailItem = {
   crest: { code: 'ALL', kind: 'league', tone: 'strong' },
 };
 
-/** The left rail on Home: Everything, then each followed club and league, then Follow a club or league. */
+/** The left rail on Home: Follow a club or league, then Everything and each followed club and league. */
 export const FollowingRail = ({ items, selected, onSelect, onAddClick }: FollowingRailProps) => {
   const headingId = useId();
   const rows = [EVERYTHING, ...items];
@@ -35,6 +35,17 @@ export const FollowingRail = ({ items, selected, onSelect, onAddClick }: Followi
       <h2 id={headingId} className="following-rail-label">
         Following
       </h2>
+      <button
+        type="button"
+        className="following-rail-add"
+        aria-haspopup="dialog"
+        onClick={onAddClick}
+      >
+        <span className="following-rail-add-icon" aria-hidden="true">
+          +
+        </span>
+        Follow a club or league
+      </button>
       <ul className="following-rail-list">
         {rows.map((item) => {
           const value = item === EVERYTHING ? null : item.name;
@@ -59,17 +70,6 @@ export const FollowingRail = ({ items, selected, onSelect, onAddClick }: Followi
           );
         })}
       </ul>
-      <button
-        type="button"
-        className="following-rail-add"
-        aria-haspopup="dialog"
-        onClick={onAddClick}
-      >
-        <span className="following-rail-add-icon" aria-hidden="true">
-          +
-        </span>
-        Follow a club or league
-      </button>
     </aside>
   );
 };

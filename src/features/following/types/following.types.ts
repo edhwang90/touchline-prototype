@@ -22,4 +22,6 @@ export interface FollowSuggestion {
   name: string;
   /** e.g. "Club · Premier League" or "League · Italy". */
   kindLabel: string;
+  /** Already followed: the modal offers Unfollow instead of Follow. */
+  followed: boolean;
 }
