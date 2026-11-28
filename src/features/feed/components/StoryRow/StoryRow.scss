@@ -88,6 +88,14 @@
   inset: 0;
 }
 
+// Right after the headline's last word, so it wraps with the title. The link's hidden text says
+// "opens in a new tab" to screen readers.
+.story-row-new-tab {
+  margin-left: var(--space-xs);
+  vertical-align: -2px;
+  color: var(--color-text-muted);
+}
+
 .story-row-meta {
   display: flex;
   flex-wrap: wrap;

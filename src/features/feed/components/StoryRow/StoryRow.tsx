@@ -1,3 +1,4 @@
+import { ExternalLink } from 'lucide-react';
 import { Link } from 'react-router';
 import { ClubCrest } from '@/components/shared/ClubCrest';
 import { PATHS } from '@/config/paths';
@@ -44,6 +45,8 @@ export const StoryRow = ({ story, fresh = false }: StoryRowProps) => {
               rel="noopener noreferrer"
             >
               {story.headline}
+              <ExternalLink className="story-row-new-tab" size={14} aria-hidden="true" />
+              <span className="visually-hidden"> (opens in a new tab)</span>
             </a>
           ) : (
             <span className="story-row-headline">{story.headline}</span>

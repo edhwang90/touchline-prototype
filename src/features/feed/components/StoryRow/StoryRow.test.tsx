@@ -25,7 +25,9 @@ describe('StoryRow', () => {
   it('describes the source rating for screen readers', () => {
     const story = renderRow('transfer');
     expect(
-      screen.getByRole('img', { name: `Source reliability: ${story.source.rating} out of 5 stars` }),
+      screen.getByRole('img', {
+        name: `Source reliability: ${story.source.rating} out of 5 stars`,
+      }),
     ).toBeInTheDocument();
   });
 
@@ -34,9 +36,9 @@ describe('StoryRow', () => {
     expect(screen.getByRole('link', { name: 'Track rumor →' })).toHaveAttribute('href', '/rumors');
   });
 
-  it('opens the story in a new tab from its headline', () => {
+  it('opens the story in a new tab from its headline, and says so', () => {
     const story = renderRow('news');
-    const link = screen.getByRole('link', { name: story.headline });
+    const link = screen.getByRole('link', { name: `${story.headline} (opens in a new tab)` });
     expect(link).toHaveAttribute('href', 'https://www.google.com');
     expect(link).toHaveAttribute('target', '_blank');
     expect(link).toHaveAttribute('rel', 'noopener noreferrer');
@@ -51,6 +53,7 @@ describe('StoryRow', () => {
     );
     expect(screen.getByText(story.headline)).toBeInTheDocument();
     expect(screen.queryByRole('link', { name: story.headline })).not.toBeInTheDocument();
+    expect(screen.queryByText(/opens in a new tab/)).not.toBeInTheDocument();
   });
 
   it('has no tracker link for news', () => {
