@@ -11,10 +11,7 @@ describe('AppHeader', () => {
     const nav = screen.getByRole('navigation', { name: 'Main' });
     expect(nav).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Home' })).toHaveAttribute('href', '/');
-    expect(screen.getByRole('link', { name: 'Rumour tracker' })).toHaveAttribute(
-      'href',
-      '/rumours',
-    );
+    expect(screen.getByRole('link', { name: 'Rumor tracker' })).toHaveAttribute('href', '/rumors');
     expect(screen.getByRole('link', { name: 'Settings' })).toHaveAttribute('href', '/settings');
   });
 
@@ -25,8 +22,8 @@ describe('AppHeader', () => {
   });
 
   it('marks the current page', () => {
-    renderWithProviders(<AppHeader updated={UPDATED} />, { route: '/rumours' });
-    expect(screen.getByRole('link', { name: 'Rumour tracker' })).toHaveAttribute(
+    renderWithProviders(<AppHeader updated={UPDATED} />, { route: '/rumors' });
+    expect(screen.getByRole('link', { name: 'Rumor tracker' })).toHaveAttribute(
       'aria-current',
       'page',
     );

@@ -4,7 +4,7 @@ import './AppHeader.scss';
 
 const NAV_ITEMS = [
   { to: PATHS.home, label: 'Home', end: true },
-  { to: PATHS.rumours, label: 'Rumour tracker', end: false },
+  { to: PATHS.rumors, label: 'Rumor tracker', end: false },
   { to: PATHS.settings, label: 'Settings', end: false },
 ] as const;
 

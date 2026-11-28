@@ -32,8 +32,8 @@
   --color-transfer-border: #C9C2EC;
   --color-on-transfer: #FFFFFF;
   --color-indigo-tint: #E6E4F5;
-  --color-rumour: #6D3FC0;
-  --color-rumour-border: #C9B5EE;
+  --color-rumor: #6D3FC0;
+  --color-rumor-border: #C9B5EE;
   --color-red-tint: #F7E1E3;
   --color-red-text: #8A1C26;
   --color-red-border: #E8B4BA;
@@ -70,8 +70,8 @@
   --color-transfer-border: #3E4778;
   --color-on-transfer: #1A1F3D;
   --color-indigo-tint: #25283F;
-  --color-rumour: #C9A7FF;
-  --color-rumour-border: #5A3F8F;
+  --color-rumor: #C9A7FF;
+  --color-rumor-border: #5A3F8F;
   --color-red-tint: #3A1C1F;
   --color-red-text: #F2B8BD;
   --color-red-border: #6B2A31;
@@ -95,7 +95,7 @@ button,input,select{font:inherit}
     <span style="font-weight: 700; font-size: 17px; letter-spacing: -0.01em; display: flex; align-items: center; gap: 10px"><span style="width: 14px; height: 14px; border: 2px solid #26FF67; background: #26FF67; border-radius: 3px"></span>Touchline</span>
     <nav aria-label="Main" style="display: flex; gap: 4px; font-size: 13px">
       <a href="home.html" style="padding: 8px 12px; border-radius: 6px; color: var(--color-text-muted)">Home</a>
-      <a href="rumours.html" style="padding: 8px 12px; border-radius: 6px; color: var(--color-text-muted)">Rumour tracker</a>
+      <a href="rumors.html" style="padding: 8px 12px; border-radius: 6px; color: var(--color-text-muted)">Rumor tracker</a>
       <a href="settings.html" aria-current="page" style="padding: 8px 12px; border-radius: 6px 6px 0 0; background: var(--color-active); box-shadow: inset 0 -3px 0 #26FF67">Settings</a>
     </nav>
     <span style="margin-left: auto; display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--color-text-muted)"><span style="width: 8px; height: 8px; border-radius: 50%; background: #26FF67; box-shadow: 0 0 0 3px var(--color-accent-halo)"></span>Connected · updated 12s ago</span>
@@ -119,13 +119,13 @@ button,input,select{font:inherit}
 
       <!-- Following -->
       <div style="display: flex; gap: 10px; align-items: flex-start; padding: 10px 12px; margin: 0; border-radius: 8px; background: var(--color-sunken); border: 1px solid var(--color-border); font-size: 12px; color: var(--color-text-secondary); line-height: 1.5">
-        <span aria-hidden="true" style="color: var(--color-rumour); font-weight: 700">i</span>
+        <span aria-hidden="true" style="color: var(--color-rumor); font-weight: 700">i</span>
         <span>Changes save to your Touchline server as you make them. Nothing is sent anywhere else.</span>
       </div>
 
       <section id="following" aria-labelledby="h-following">
         <h2 id="h-following" style="margin: 0; font-size: 20px; font-weight: 700">Following</h2>
-        <p style="margin: 4px 0 16px; font-size: 13px; color: var(--color-text-muted)">Everything on Home, the scores panel and the rumour tracker is filtered to these.</p>
+        <p style="margin: 4px 0 16px; font-size: 13px; color: var(--color-text-muted)">Everything on Home, the scores panel and the rumor tracker is filtered to these.</p>
         <label style="display: flex; align-items: center; gap: 8px; background: var(--color-surface); border: 1px solid var(--color-border-strong); border-radius: 8px; padding: 9px 12px">
           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" style="color: var(--color-text-muted)"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path></svg>
           <span style="position: absolute; left: -9999px">Add a club or competition</span>
@@ -204,7 +204,7 @@ button,input,select{font:inherit}
       <!-- News sources -->
       <section id="sources" aria-labelledby="h-sources">
         <h2 id="h-sources" style="margin: 0; font-size: 20px; font-weight: 700">News sources</h2>
-        <p style="margin: 4px 0 16px; font-size: 13px; color: var(--color-text-muted)">RSS feeds Touchline reads for news, transfers and rumours. Your star rating shows on every story and weights rumour confidence.</p>
+        <p style="margin: 4px 0 16px; font-size: 13px; color: var(--color-text-muted)">RSS feeds Touchline reads for news, transfers and rumors. Your star rating shows on every story and weights rumor confidence.</p>
         <ul style="list-style: none; margin: 0; padding: 0; background: var(--color-surface); border: 1px solid var(--color-border); border-radius: 10px; overflow: hidden">
           
             <li style="display: grid; grid-template-columns: 36px 1fr auto 96px 32px; align-items: center; gap: 14px; padding: 12px 14px; ">
@@ -369,7 +369,7 @@ button,input,select{font:inherit}
         <h2 id="h-people" style="margin: 0; font-size: 20px; font-weight: 700">Journalists &amp; creators</h2>
         <p style="margin: 4px 0 12px; font-size: 13px; color: var(--color-text-muted)">Follow individual reporters, insiders and creators. Their posts appear in your feed tagged with their name and your rating.</p>
         <div style="display: flex; gap: 10px; align-items: flex-start; padding: 10px 12px; margin-bottom: 12px; border-radius: 8px; background: var(--color-sunken); border: 1px solid var(--color-border); font-size: 12px; color: var(--color-text-secondary); line-height: 1.5">
-          <span aria-hidden="true" style="color: var(--color-rumour); font-weight: 700">i</span>
+          <span aria-hidden="true" style="color: var(--color-rumor); font-weight: 700">i</span>
           <span>Bluesky, Mastodon, YouTube, podcasts and newsletters work through their public feeds. X (Twitter) needs a paid API key on your server, so it's off until you add one in Server &amp; data.</span>
         </div>
         <div style="background: var(--color-sunken); border: 1px solid var(--color-border); border-radius: 12px; padding: 16px; margin-bottom: 18px">
@@ -435,7 +435,7 @@ button,input,select{font:inherit}
                 <span style="display: block; font-weight: 600">Weekly football podcast</span>
                 <span style="display: block; font-size: 12px; color: var(--color-text-muted)">The Touchline Pod</span>
                 <span style="display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 6px; font-size: 11px">
-                  <span style="font-size: 11px; font-weight: 700; padding: 1px 7px; border-radius: 4px; color: var(--color-rumour); border: 1px solid var(--color-rumour-border)">Podcast</span><span style="display: inline-flex; align-items: center; gap: 5px; padding: 1px 8px 1px 2px; border-radius: 999px; font-size: 11px; font-weight: 500; white-space: nowrap; border: 1px solid var(--color-border); color: var(--color-text-secondary)"><span style="width: 16px; height: 16px; display: inline-grid; place-items: center; font-size: 7px; font-weight: 700; border-radius: 4px; background: var(--color-accent-tint); color: var(--color-accent-tint-text)">PL</span>Premier League</span>
+                  <span style="font-size: 11px; font-weight: 700; padding: 1px 7px; border-radius: 4px; color: var(--color-rumor); border: 1px solid var(--color-rumor-border)">Podcast</span><span style="display: inline-flex; align-items: center; gap: 5px; padding: 1px 8px 1px 2px; border-radius: 999px; font-size: 11px; font-weight: 500; white-space: nowrap; border: 1px solid var(--color-border); color: var(--color-text-secondary)"><span style="width: 16px; height: 16px; display: inline-grid; place-items: center; font-size: 7px; font-weight: 700; border-radius: 4px; background: var(--color-accent-tint); color: var(--color-accent-tint-text)">PL</span>Premier League</span>
                   <span style="color: var(--color-text-muted)">via RSS</span>
                 </span>
               </span>
@@ -448,7 +448,7 @@ button,input,select{font:inherit}
                 <span style="display: block; font-weight: 600">Kop End Weekly</span>
                 <span style="display: block; font-size: 12px; color: var(--color-text-muted)">312 episodes</span>
                 <span style="display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 6px; font-size: 11px">
-                  <span style="font-size: 11px; font-weight: 700; padding: 1px 7px; border-radius: 4px; color: var(--color-rumour); border: 1px solid var(--color-rumour-border)">Podcast</span><span style="display: inline-flex; align-items: center; gap: 5px; padding: 1px 8px 1px 2px; border-radius: 999px; font-size: 11px; font-weight: 500; white-space: nowrap; border: 1px solid var(--color-border); color: var(--color-text-secondary)"><span style="width: 16px; height: 16px; display: inline-grid; place-items: center; font-size: 7px; font-weight: 700; border-radius: 50%; background: var(--color-red-tint); color: var(--color-red-text)">LI</span>Liverpool</span>
+                  <span style="font-size: 11px; font-weight: 700; padding: 1px 7px; border-radius: 4px; color: var(--color-rumor); border: 1px solid var(--color-rumor-border)">Podcast</span><span style="display: inline-flex; align-items: center; gap: 5px; padding: 1px 8px 1px 2px; border-radius: 999px; font-size: 11px; font-weight: 500; white-space: nowrap; border: 1px solid var(--color-border); color: var(--color-text-secondary)"><span style="width: 16px; height: 16px; display: inline-grid; place-items: center; font-size: 7px; font-weight: 700; border-radius: 50%; background: var(--color-red-tint); color: var(--color-red-text)">LI</span>Liverpool</span>
                   <span style="color: var(--color-text-muted)">added from search</span>
                 </span>
               </span>

@@ -25,7 +25,7 @@ export const NewsSourcesSettings = ({ sources }: NewsSourcesSettingsProps) => {
     <SettingsSection
       id="sources"
       title="News sources"
-      intro="RSS feeds Touchline reads for news, transfers and rumours. Your star rating shows on every story and weights rumour confidence."
+      intro="RSS feeds Touchline reads for news, transfers and rumors. Your star rating shows on every story and weights rumor confidence."
     >
       {sources.status === 'loading' && (
         <p className="news-sources-settings-message" role="status">

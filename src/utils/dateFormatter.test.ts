@@ -40,7 +40,7 @@ describe('formatKickoff', () => {
   });
 });
 
-describe('rumour dates', () => {
+describe('rumor dates', () => {
   const now = new Date('2026-11-28T17:30:00Z');
 
   it('shows the last report as a time today, a weekday this week, then a date', () => {

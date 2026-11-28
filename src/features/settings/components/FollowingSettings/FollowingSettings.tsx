@@ -53,7 +53,7 @@ export const FollowingSettings = ({ following, onAddClick }: FollowingSettingsPr
     <SettingsSection
       id="following"
       title="Following"
-      intro="Everything on Home, the scores panel and the rumour tracker is filtered to these."
+      intro="Everything on Home, the scores panel and the rumor tracker is filtered to these."
     >
       <button
         type="button"

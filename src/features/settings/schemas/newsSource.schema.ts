@@ -64,7 +64,7 @@ export const feedCheckSchema = z
     stories: z.array(
       z.object({
         published_at: z.iso.datetime({ offset: true }),
-        type: z.enum(['news', 'transfer', 'rumour']),
+        type: z.enum(['news', 'transfer', 'rumor']),
         headline: z.string().min(1),
         url: z.url({ protocol: /^https?$/ }),
         club: z.string().min(1),

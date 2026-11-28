@@ -2,7 +2,7 @@
 
 ## Overview
 
-Touchline lets users track their favorite soccer clubs and leagues. It provides comprehensive coverage of news, transfers, rumours, and live game data. It is a desktop optimized experience, with the smallest width being 1080px. Screens are designed at 1440px.
+Touchline lets users track their favorite soccer clubs and leagues. It provides comprehensive coverage of news, transfers, rumors, and live game data. It is a desktop optimized experience, with the smallest width being 1080px. Screens are designed at 1440px.
 
 Anyone can use Touchline as a guest, with no account and no email. Each user follows their own clubs and leagues, pins their own matches, and keeps their own news sources, ratings and creators, and everything in the app is filtered to what they follow. A guest's choices are saved in their browser. There are two roles: `admin` (only the owner, who signs in with a magic link) and `guest` (everyone else). The admin also curates the shared catalog.
 
@@ -10,8 +10,8 @@ Anyone can use Touchline as a guest, with no account and no email. Each user fol
 
 The visual reference is the Claude Design canvas "Touchline — Home screen directions", Page 2. Every screen has a light and a dark version. If a screen or state isn't in the designs, ask before inventing one.
 
-* **Home** (`/`): the Following rail on the left, with the Follow modal. The news feed in the middle, with All / News / Transfers / Rumours filters and Load more. The live panel on the right, with pinned matches, matches grouped by league, Next up, and Results.
-* **Rumour tracker** (`/rumours`): rumour threads on the left, newest activity first, each card naming its club, with club filters and Show more. The selected thread on the right shows the deal stage, confidence, weekly reports, first reported, and the report timeline.
+* **Home** (`/`): the Following rail on the left, with the Follow modal. The news feed in the middle, with All / News / Transfers / Rumors filters and Load more. The live panel on the right, with pinned matches, matches grouped by league, Next up, and Results.
+* **Rumor tracker** (`/rumors`): rumor threads on the left, newest activity first, each card naming its club, with club filters and Show more. The selected thread on the right shows the deal stage, confidence, weekly reports, first reported, and the report timeline.
 * **Settings** (`/settings`):
   * Following
   * News sources, with star ratings and pagination
@@ -30,7 +30,7 @@ touchline/
 │   ├── migrations/
 │   ├── functions/
 │   │   ├── delete-account/        # "Delete my account" (guest-role accounts only)
-│   │   ├── ingest-feeds/          # RSS/Atom, podcast and YouTube feeds → stories, rumour reports
+│   │   ├── ingest-feeds/          # RSS/Atom, podcast and YouTube feeds → stories, rumor reports
 │   │   ├── read-feed/             # Reads one feed for the app: the Add feed check and own feeds on Home
 │   │   └── poll-scores/           # API-Football → matches (pushed to the app via Realtime)
 │   └── seed.sql
@@ -54,7 +54,7 @@ touchline/
 │   │   ├── auth/
 │   │   ├── feed/
 │   │   ├── live-scores/
-│   │   ├── rumours/
+│   │   ├── rumors/
 │   │   ├── following/
 │   │   └── settings/
 │   │       ├── components/
@@ -71,7 +71,7 @@ touchline/
 │   │   ├── supabase.ts            # the one Supabase client
 │   │   ├── axios.ts               # the one axios instance, for Edge Functions
 │   │   └── queryClient.ts
-│   ├── pages/                     # HomePage, RumoursPage, SettingsPage, SignInPage, PrivacyPage, NotFoundPage
+│   ├── pages/                     # HomePage, RumorsPage, SettingsPage, SignInPage, PrivacyPage, NotFoundPage
 │   ├── routes/                    # router config, ProtectedRoute
 │   ├── store/                     # feedFiltersStore.ts, uiStore.ts
 │   ├── types/
@@ -128,15 +128,15 @@ Do not add a dependency without asking first, and explain why it's needed.
 
 ## Data and Security
 
-* **News and rumours**: the `ingest-feeds` Edge Function runs every 15 minutes. pg_cron calls it through pg_net, with the project URL and the project's "cron" secret key read from the Vault secrets `project_url` and `secret_key`. It reads every `news_sources` feed (RSS/Atom) and tags each item with a catalog club and competition, matching catalog names plus the nicknames in `aliases.ts`. It classifies each item as news, transfer or rumour by keywords, and writes `stories`, which are unique on `url` so reruns add nothing twice.
-  * It doesn't write `rumour_reports` or `rumour_threads` yet. Grouping reports into threads needs player names from API-Football squad lists.
+* **News and rumors**: the `ingest-feeds` Edge Function runs every 15 minutes. pg_cron calls it through pg_net, with the project URL and the project's "cron" secret key read from the Vault secrets `project_url` and `secret_key`. It reads every `news_sources` feed (RSS/Atom) and tags each item with a catalog club and competition, matching catalog names plus the nicknames in `aliases.ts`. It classifies each item as news, transfer or rumor by keywords, and writes `stories`, which are unique on `url` so reruns add nothing twice.
+  * It doesn't write `rumor_reports` or `rumor_threads` yet. Grouping reports into threads needs player names from API-Football squad lists.
   * It doesn't read creators: the `creators` table has no feed URL.
 * **Scores**: the `poll-scores` Edge Function calls API-Football every 15 minutes while any user's followed match is live, then writes `matches`. The app receives live changes through Realtime.
 * **Shared and per-user data**: every table has RLS on.
-  * Shared, readable by anyone, signed in or not (`anon` and `authenticated`): `follow_targets`, `news_sources`, `creators`, `stories`, `rumour_threads`, `rumour_reports`, `matches`. Only Edge Functions (service role) write them, except that the admin adds sources and creators by URL.
+  * Shared, readable by anyone, signed in or not (`anon` and `authenticated`): `follow_targets`, `news_sources`, `creators`, `stories`, `rumor_threads`, `rumor_reports`, `matches`. Only Edge Functions (service role) write them, except that the admin adds sources and creators by URL.
   * Per user: `user_follows`, `user_pins`, `user_sources`, `user_creators`. Each has `user_id` (default `auth.uid()`, deleted with its `auth.users` row) and one policy: a user reads and writes only rows where `user_id = auth.uid()`.
   * Guests have no account, so their per-user rows live in their browser's localStorage under `touchline.guest.*` keys, in the same shapes without `user_id`. Services read and write them through `localUserTable` (in `features/auth`), which keeps the mock admin's rows in memory instead. Signing out keeps a guest's rows. Delete my data removes them.
-  * The views `my_stories` (stories from sources the user lists and has on, at their rating) and `my_rumour_reports` (every report, at the user's rating or else the catalog's `default_rating`) use `security_invoker`, so the policies above apply. Guests get the same rules in the browser, through `toMyStories` and `withUserRatings`.
+  * The views `my_stories` (stories from sources the user lists and has on, at their rating) and `my_rumor_reports` (every report, at the user's rating or else the catalog's `default_rating`) use `security_invoker`, so the policies above apply. Guests get the same rules in the browser, through `toMyStories` and `withUserRatings`.
 * **Roles**: `profiles` holds each account's role (`admin` or `guest`). Guests have no account or profile, and the app treats them as `guest`. Sign-ups are off in Supabase Auth, so accounts are made by hand in the dashboard (Authentication → Users → Add user). The `handle_new_user` trigger gives each new account a guest profile and the default sources. The app can't insert or change profiles, so nobody can change their own role, and at most one profile can be admin. `is_admin()` gates catalog writes. It also gates `app_settings`, which nothing reads since Server & data was removed. Make the owner admin once, in the SQL editor:
   `update public.profiles set role = 'admin' where user_id = (select id from auth.users where email = 'owner@example.com');`
 * **Service-role functions**: `delete-account` reads `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY` from its own env, checks the caller's JWT and role, and never returns a key. The app calls it through `lib/axios.ts`.
@@ -154,9 +154,9 @@ Do not add a dependency without asking first, and explain why it's needed.
 
 ### State: what goes where
 
-* **TanStack Query** holds all server data: stories, matches, rumour threads and reports, follows, sources, creators, and settings. Never copy server data into Zustand. A guest's rows in localStorage count as server data: only services read and write them.
+* **TanStack Query** holds all server data: stories, matches, rumor threads and reports, follows, sources, creators, and settings. Never copy server data into Zustand. A guest's rows in localStorage count as server data: only services read and write them.
 * **Zustand** holds client-only state: UI state and in-progress form state before it's first saved.
-  * UI state includes feed filters, the selected rumour thread, pinned matches before they are saved, open modals, and pager pages.
+  * UI state includes feed filters, the selected rumor thread, pinned matches before they are saved, open modals, and pager pages.
 * **Realtime**: subscriptions live in hooks (e.g. `useLiveMatches`). They update the TanStack Query cache with `queryClient.setQueryData` and never write to Zustand.
 * **Auth session**: the Supabase client owns the session and its tokens. Never store tokens in Zustand. An app-level `useAuth` hook subscribes to `onAuthStateChange` and to `guestSession`, and exposes the status (`loading`, `signed-out`, `guest` or `signed-in`) and, when signed in, the user id. `useRole` reads the user's role, and admin-only UI renders only once it says `admin`.
 
@@ -177,7 +177,7 @@ Page/Component → query hook (useQuery/useMutation) → service → supabase | 
 
 * Functional components only. No class components, except the error boundary if a library doesn't provide one.
 * Write components, hooks, services, and utils as arrow functions assigned to a `const` (`export const Button = (props: ButtonProps) => { … };`), not `function` declarations. The exception is a function that needs its own `this`, such as a prototype polyfill.
-* Put all business logic in **custom hooks** (`useFeed`, `useFollowClub`, `useRumourThread`, `useAuth`). Components handle rendering only.
+* Put all business logic in **custom hooks** (`useFeed`, `useFollowClub`, `useRumorThread`, `useAuth`). Components handle rendering only.
 * React Compiler handles memoization. Don't hand-write `useMemo`, `useCallback`, or `React.memo`.
 * Every feature folder has a barrel export (`index.ts`). Import from the barrel, not from deep paths.
 * TypeScript strict mode. No `any`. Use `unknown` and narrow it.
@@ -187,12 +187,12 @@ Page/Component → query hook (useQuery/useMutation) → service → supabase | 
 
 ### Naming
 
-* Components and pages: PascalCase (`RumourCard.tsx`, `RumoursPage.tsx`)
+* Components and pages: PascalCase (`RumorCard.tsx`, `RumorsPage.tsx`)
 * Hooks: camelCase with a `use` prefix (`useFollowClub.ts`)
 * Services: camelCase with a `Service` suffix (`feedService.ts`)
 * Stores: camelCase with a `Store` suffix (`feedFiltersStore.ts`)
 * Constants: `SCREAMING_SNAKE_CASE` for primitives, camelCase for objects
-* Database: snake_case tables (plural) and columns (`rumour_threads`, `first_seen_at`). Postgres functions are snake_case verbs (`follow_club`).
+* Database: snake_case tables (plural) and columns (`rumor_threads`, `first_seen_at`). Postgres functions are snake_case verbs (`follow_club`).
 
 ## Styling
 
@@ -200,7 +200,7 @@ Page/Component → query hook (useQuery/useMutation) → service → supabase | 
 * Each component imports its own colocated `.scss` file.
 * Class names are kebab-case and start with the component's block name:
   `modal` → `modal-top`, `modal-content`, `modal-bottom`
-* **Colors**: semantically named CSS variables in `theme.scss` (`--color-surface`, `--color-text-muted`, `--color-accent`, `--color-live`, `--color-rumour`, …).
+* **Colors**: semantically named CSS variables in `theme.scss` (`--color-surface`, `--color-text-muted`, `--color-accent`, `--color-live`, `--color-rumor`, …).
   * Light and dark values are set under `[data-theme='light']` and `[data-theme='dark']` on `<html>`. The System setting follows `prefers-color-scheme`.
   * Components use `var(--color-…)` only. No hex values outside `theme.scss`.
 * **Spacing**: CSS variables on a 4-pt scale in rem: `--space-xs` 4px, `--space-sm` 8px, `--space-md` 16px, `--space-lg` 24px, `--space-xl` 32px.
@@ -219,7 +219,7 @@ Page/Component → query hook (useQuery/useMutation) → service → supabase | 
 
 ## Testing
 
-* **Unit and component tests**: Vitest + React Testing Library, colocated (`RumourCard.test.tsx` next to `RumourCard.tsx`).
+* **Unit and component tests**: Vitest + React Testing Library, colocated (`RumorCard.test.tsx` next to `RumorCard.tsx`).
   * Query by role, label, or text, the way a user would find things. Avoid `data-testid` unless nothing else works.
   * Use `user-event` for interactions.
   * Test hooks with `renderHook` inside a fresh `QueryClientProvider` per test, using the mock services.
@@ -230,7 +230,7 @@ Page/Component → query hook (useQuery/useMutation) → service → supabase | 
 ## Decisions
 
 * Sign-in: guests choose "Continue as guest" and give no email. The admin uses "Admin sign in", a magic link. Sign-in calls pass `shouldCreateUser: false`, and sign-ups are off in Supabase Auth, so only accounts made in the dashboard can sign in.
-* Guest data: localStorage only, never Supabase. It stays in the browser it was made in, with no sync across devices, and clearing browser data deletes it. The shared catalog, stories, rumours and matches are readable without signing in, so guests can load them.
+* Guest data: localStorage only, never Supabase. It stays in the browser it was made in, with no sync across devices, and clearing browser data deletes it. The shared catalog, stories, rumors and matches are readable without signing in, so guests can load them.
 * Bots: Cloudflare Turnstile on the admin sign-in form, through Supabase Auth's CAPTCHA protection (`options.captchaToken` on `signInWithOtp`). Turnstile loads by script tag with explicit rendering. Mocks skip it.
 * Roles: `admin` (only the owner, set by hand with the SQL in **Data and Security**) and `guest` (everyone else). Nobody can change their own role.
 * Anyone, guest or admin, adds their own RSS or Atom feeds ("Add feed") with a name and stars. They're saved in the browser (guests: `touchline.guest.feeds`, erased by Delete my data; accounts: `touchline.account.<userId>.feeds`), checked through `read-feed` before saving, and mixed into Home. The shared catalog is curated by migration only. Only the admin adds creators by link ("Have a link? Add"). `read-feed` is public (publishable key, `verify_jwt` off): it accepts only public http(s) addresses on ports 80/443, refuses private networks after each redirect, allows 10 s and 2 MB, and returns parsed stories only. It has no rate limit.
@@ -240,11 +240,11 @@ Page/Component → query hook (useQuery/useMutation) → service → supabase | 
 * Appearance (theme, time zone, clock) belongs to the device, in `uiStore`, not to the account.
 * Hosting: the frontend is hosted on Google Firebase Hosting. Supabase hosts the backend.
 * Scores provider: API-Football, on the free plan (100 requests a day). `poll-scores` refreshes live scores every 15 minutes, and only while a followed match is live.
-* `ingest-feeds` runs every 15 minutes. It skips feed items that name no club in `follow_targets`, because every story needs a club and a competition. It writes stories only until rumour threads are built on API-Football squads. Two libraries are imported only inside the function, never in the app: its RSS parser, fast-xml-parser (through the function's `deno.json`), and `@supabase/server`, Supabase's helper for checking the cron key.
+* `ingest-feeds` runs every 15 minutes. It skips feed items that name no club in `follow_targets`, because every story needs a club and a competition. It writes stories only until rumor threads are built on API-Football squads. Two libraries are imported only inside the function, never in the app: its RSS parser, fast-xml-parser (through the function's `deno.json`), and `@supabase/server`, Supabase's helper for checking the cron key.
 * The catalog of clubs and leagues is the big five leagues and the Champions League for the current season, with every club in them, including Champions League clubs from other leagues. It's loaded by migration, from each competition's Wikipedia season page.
 * Crests: every club's crest is indigo and every league's is green. The colour comes from the kind, so no club or league has its own. The Everything item in the Following rail stays grey.
 * Settings banner copy: "Changes save to your Touchline server as you make them." for an account, and "Changes save in this browser as you make them." for a guest (the "Nothing is sent anywhere else" promise was dropped).
-* Rumour threads: name matching, no third-party text processing. `ingest-feeds` looks for known player names (squad lists cached from API-Football) and followed club names in each rumour item. A report joins the thread with the same player, club and transfer window; otherwise it opens a new thread.
+* Rumor threads: name matching, no third-party text processing. `ingest-feeds` looks for known player names (squad lists cached from API-Football) and followed club names in each rumor item. A report joins the thread with the same player, club and transfer window; otherwise it opens a new thread.
 
 ## Open Decisions
 

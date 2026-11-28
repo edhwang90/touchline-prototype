@@ -65,8 +65,8 @@ describe('mergeStories', () => {
   });
 });
 
-const loadRumours = async () => {
-  useFeedFiltersStore.setState({ type: 'rumour' });
+const loadRumors = async () => {
+  useFeedFiltersStore.setState({ type: 'rumor' });
   const { result } = renderHook(() => useFeed(), { wrapper: createQueryWrapper() });
   await waitFor(() => expect(result.current.status).toBe('ready'));
   return result.current.stories.map((s) => `${s.source.name} ${s.source.rating}`);
@@ -82,7 +82,7 @@ describe('useFeed', () => {
     const blog = sources.find((s) => s.id === 'ns-blog');
     const paper = sources.find((s) => s.id === 'ns-paper');
     if (!blog || !paper) throw new Error('Missing mock sources');
-    expect((await loadRumours()).toSorted()).toEqual([
+    expect((await loadRumors()).toSorted()).toEqual([
       'National paper 4',
       'National paper 4',
       'National paper 4',
@@ -93,7 +93,7 @@ describe('useFeed', () => {
 
     await newsSourcesService.update('ns-blog', { ...blog, enabled: false });
     await newsSourcesService.update('ns-paper', { ...paper, rating: 1 });
-    expect(await loadRumours()).toEqual([
+    expect(await loadRumors()).toEqual([
       'National paper 1',
       'National paper 1',
       'National paper 1',
@@ -101,7 +101,7 @@ describe('useFeed', () => {
 
     // Removed from the list is hidden too.
     await newsSourcesService.update('ns-paper', { ...paper, addedAt: null });
-    expect(await loadRumours()).toEqual([]);
+    expect(await loadRumors()).toEqual([]);
 
     await newsSourcesService.update('ns-blog', blog);
     await newsSourcesService.update('ns-paper', paper);
@@ -162,16 +162,16 @@ describe('useFeed', () => {
     await waitFor(() => expect(result.current.status).toBe('ready'));
     act(() => result.current.loadMore());
     await waitFor(() => expect(result.current.freshFrom).toBe(10));
-    act(() => useFeedFiltersStore.setState({ type: 'rumour' }));
+    act(() => useFeedFiltersStore.setState({ type: 'rumor' }));
     expect(result.current.freshFrom).toBeNull();
   });
 
   it('only returns stories of the selected type', async () => {
-    useFeedFiltersStore.setState({ type: 'rumour' });
+    useFeedFiltersStore.setState({ type: 'rumor' });
     const { result } = renderHook(() => useFeed(), { wrapper: createQueryWrapper() });
     await waitFor(() => expect(result.current.status).toBe('ready'));
     expect(result.current.total).toBe(6);
-    expect(result.current.stories.every((story) => story.type === 'rumour')).toBe(true);
+    expect(result.current.stories.every((story) => story.type === 'rumor')).toBe(true);
   });
 
   it('mixes in the user’s own feeds’ stories about what they follow, named and rated their way', async () => {

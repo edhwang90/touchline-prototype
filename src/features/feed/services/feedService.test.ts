@@ -6,8 +6,8 @@ import { feedService, toOwnStories } from './feedService';
 // What the mock admin follows: every mock story is about one of these.
 const MOCK_FOLLOWS = ['Liverpool', 'Real Madrid', 'Premier League', 'La Liga', 'Champions League'];
 
-const rumourSources = async () =>
-  (await feedService.getStories('rumour', MOCK_FOLLOWS, 0)).stories
+const rumorSources = async () =>
+  (await feedService.getStories('rumor', MOCK_FOLLOWS, 0)).stories
     .map((s) => `${s.source.name} ${s.source.rating}`)
     .toSorted();
 
@@ -22,14 +22,10 @@ describe('feedService on mocks', () => {
     guestSession.start();
     await newsSourcesService.update('ns-blog', { ...(await source('ns-blog')), rating: 5 });
     await newsSourcesService.update('ns-paper', { ...(await source('ns-paper')), enabled: false });
-    expect(await rumourSources()).toEqual([
-      'Transfer blog 5',
-      'Transfer blog 5',
-      'Transfer blog 5',
-    ]);
+    expect(await rumorSources()).toEqual(['Transfer blog 5', 'Transfer blog 5', 'Transfer blog 5']);
 
     guestSession.stop();
-    expect(await rumourSources()).toEqual([
+    expect(await rumorSources()).toEqual([
       'National paper 4',
       'National paper 4',
       'National paper 4',
@@ -64,11 +60,11 @@ describe('toOwnStories', () => {
       addedAt: '2026-11-28T09:00:00Z',
     };
     const rows = await customFeedsService.getStories(feed.url);
-    expect(toOwnStories(feed, rows, 'rumour', MOCK_FOLLOWS)).toEqual([
+    expect(toOwnStories(feed, rows, 'rumor', MOCK_FOLLOWS)).toEqual([
       {
         id: 'custom:1:https://matchday-wire.example/real-madrid-full-back',
         publishedAt: '2026-11-28T10:20:00Z',
-        type: 'rumour',
+        type: 'rumor',
         headline: 'Real Madrid weigh a January move for a Serie A full-back',
         url: 'https://matchday-wire.example/real-madrid-full-back',
         club: 'Real Madrid',

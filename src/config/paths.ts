@@ -1,7 +1,7 @@
 /** URL paths for every page. Use these instead of writing paths by hand. */
 export const PATHS = {
   home: '/',
-  rumours: '/rumours',
+  rumors: '/rumors',
   settings: '/settings',
   signIn: '/sign-in',
   privacy: '/privacy',

@@ -12,7 +12,7 @@ describe('FeedFilters', () => {
   it('starts with All selected', () => {
     render(<FeedFilters />);
     expect(screen.getByRole('button', { name: 'All' })).toHaveAttribute('aria-pressed', 'true');
-    expect(screen.getByRole('button', { name: 'Rumours' })).toHaveAttribute('aria-pressed', 'false');
+    expect(screen.getByRole('button', { name: 'Rumors' })).toHaveAttribute('aria-pressed', 'false');
   });
 
   it('selects a type when clicked', async () => {

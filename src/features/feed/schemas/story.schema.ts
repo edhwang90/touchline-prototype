@@ -4,7 +4,7 @@ import { z } from 'zod';
 export const storySchema = z.object({
   id: z.string().min(1),
   publishedAt: z.iso.datetime({ offset: true }),
-  type: z.enum(['news', 'transfer', 'rumour']),
+  type: z.enum(['news', 'transfer', 'rumor']),
   headline: z.string().min(1),
   url: z.string().nullable(),
   club: z.string().min(1),

@@ -71,10 +71,10 @@
   color: var(--color-transfer);
 }
 
-.story-row-tag-rumour {
+.story-row-tag-rumor {
   border-style: dashed;
-  border-color: var(--color-rumour);
-  color: var(--color-rumour);
+  border-color: var(--color-rumor);
+  color: var(--color-rumor);
 }
 
 .story-row-headline {
@@ -127,5 +127,5 @@
   position: relative; // sits above the stretched headline link so it stays clickable
   margin-left: var(--space-xs);
   font-weight: 600;
-  color: var(--color-rumour);
+  color: var(--color-rumor);
 }

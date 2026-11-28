@@ -13,9 +13,9 @@ vi.mock('@/lib/supabase', async () => {
   const stories = await import('../mocks/stories.json');
   const fake = createFakeSupabase({
     news_sources: sources.default,
-    // What Supabase would answer: the rumours from the guest's sources, sorted newest first.
+    // What Supabase would answer: the rumors from the guest's sources, sorted newest first.
     stories: stories.default
-      .filter((s) => s.type === 'rumour')
+      .filter((s) => s.type === 'rumor')
       .toSorted((a, b) => b.published_at.localeCompare(a.published_at)),
   });
   db.queries = fake.queries;
@@ -27,7 +27,7 @@ const storiesQuery = () => db.queries.findLast((q) => q.table === 'stories');
 describe('feedService for a guest, with mocks off', () => {
   it('asks for stories from the guest’s listed, switched-on sources, and rates them their way', async () => {
     guestSession.start();
-    const page = await feedService.getStories('rumour', ['Liverpool'], 0);
+    const page = await feedService.getStories('rumor', ['Liverpool'], 0);
 
     expect(storiesQuery()?.calls).toEqual([
       ['select', '*', { count: 'exact' }],
@@ -45,7 +45,7 @@ describe('feedService for a guest, with mocks off', () => {
         ],
       ],
       ['or', 'club.in.("Liverpool"),competition.in.("Liverpool")'],
-      ['eq', 'type', 'rumour'],
+      ['eq', 'type', 'rumor'],
       ['order', 'published_at', { ascending: false }],
       ['range', 0, 9],
     ]);

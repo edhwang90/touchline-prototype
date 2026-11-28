@@ -244,7 +244,7 @@ export type Database = {
         }
         Relationships: []
       }
-      rumour_reports: {
+      rumor_reports: {
         Row: {
           claim: string
           created_at: string
@@ -277,22 +277,22 @@ export type Database = {
         }
         Relationships: [
           {
-            foreignKeyName: "rumour_reports_source_id_fkey"
+            foreignKeyName: "rumor_reports_source_id_fkey"
             columns: ["source_id"]
             isOneToOne: false
             referencedRelation: "news_sources"
             referencedColumns: ["id"]
           },
           {
-            foreignKeyName: "rumour_reports_thread_id_fkey"
+            foreignKeyName: "rumor_reports_thread_id_fkey"
             columns: ["thread_id"]
             isOneToOne: false
-            referencedRelation: "rumour_threads"
+            referencedRelation: "rumor_threads"
             referencedColumns: ["id"]
           },
         ]
       }
-      rumour_threads: {
+      rumor_threads: {
         Row: {
           club: string
           created_at: string
@@ -478,7 +478,7 @@ export type Database = {
       }
     }
     Views: {
-      my_rumour_reports: {
+      my_rumor_reports: {
         Row: {
           claim: string | null
           created_at: string | null
@@ -493,17 +493,17 @@ export type Database = {
         }
         Relationships: [
           {
-            foreignKeyName: "rumour_reports_source_id_fkey"
+            foreignKeyName: "rumor_reports_source_id_fkey"
             columns: ["source_id"]
             isOneToOne: false
             referencedRelation: "news_sources"
             referencedColumns: ["id"]
           },
           {
-            foreignKeyName: "rumour_reports_thread_id_fkey"
+            foreignKeyName: "rumor_reports_thread_id_fkey"
             columns: ["thread_id"]
             isOneToOne: false
-            referencedRelation: "rumour_threads"
+            referencedRelation: "rumor_threads"
             referencedColumns: ["id"]
           },
         ]
@@ -544,7 +544,7 @@ export type Database = {
         | "podcast"
         | "newsletter"
         | "x"
-      deal_stage: "rumour" | "interest" | "talks" | "fee_agreed" | "signed"
+      deal_stage: "rumor" | "interest" | "talks" | "fee_agreed" | "signed"
       follow_kind: "club" | "league"
       match_status: "scheduled" | "live" | "half_time" | "finished"
       report_stance:
@@ -560,7 +560,7 @@ export type Database = {
         | "api_football"
         | "sportmonks"
         | "thesportsdb"
-      story_type: "news" | "transfer" | "rumour"
+      story_type: "news" | "transfer" | "rumor"
       transfer_direction: "inbound" | "outbound"
       transfer_window: "january" | "summer"
       user_role: "admin" | "guest"
@@ -702,7 +702,7 @@ export const Constants = {
         "newsletter",
         "x",
       ],
-      deal_stage: ["rumour", "interest", "talks", "fee_agreed", "signed"],
+      deal_stage: ["rumor", "interest", "talks", "fee_agreed", "signed"],
       follow_kind: ["club", "league"],
       match_status: ["scheduled", "live", "half_time", "finished"],
       report_stance: [
@@ -720,7 +720,7 @@ export const Constants = {
         "sportmonks",
         "thesportsdb",
       ],
-      story_type: ["news", "transfer", "rumour"],
+      story_type: ["news", "transfer", "rumor"],
       transfer_direction: ["inbound", "outbound"],
       transfer_window: ["january", "summer"],
       user_role: ["admin", "guest"],

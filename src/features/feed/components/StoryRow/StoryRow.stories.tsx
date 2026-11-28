@@ -24,8 +24,8 @@ export const Transfer: Story = {
   args: { story: fixtureOfType('transfer') },
 };
 
-export const Rumour: Story = {
-  args: { story: fixtureOfType('rumour') },
+export const Rumor: Story = {
+  args: { story: fixtureOfType('rumor') },
 };
 
 export const LongHeadline: Story = {

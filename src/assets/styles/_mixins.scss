@@ -51,7 +51,7 @@
 }
 
 @mixin info-note-icon {
-  color: var(--color-rumour);
+  color: var(--color-rumor);
   font-weight: 700;
 }
 
@@ -116,7 +116,7 @@
   }
 
   &-podcast {
-    border-color: var(--color-rumour-border);
-    color: var(--color-rumour);
+    border-color: var(--color-rumor-border);
+    color: var(--color-rumor);
   }
 }

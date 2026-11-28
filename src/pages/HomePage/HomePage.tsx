@@ -1,7 +1,7 @@
 import { FollowingRail, FollowModal } from '@/components/shared';
 import { FeedFilters, FeedList, useFeed } from '@/features/feed';
 import { useFollowingRail, useFollowModal } from '@/features/following';
-// Live panel hidden for now; uncomment these three lines once rumours are done.
+// Live panel hidden for now; uncomment these three lines once rumors are done.
 // import { LivePanel, useLivePanel } from '@/features/live-scores';
 import './HomePage.scss';
 

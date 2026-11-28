@@ -1,14 +1,7 @@
 import { createBrowserRouter, type RouteObject } from 'react-router';
 import { PATHS } from '@/config/paths';
 import { MainLayout } from '@/layout/MainLayout';
-import {
-  HomePage,
-  NotFoundPage,
-  PrivacyPage,
-  RumoursPage,
-  SettingsPage,
-  SignInPage,
-} from '@/pages';
+import { HomePage, NotFoundPage, PrivacyPage, RumorsPage, SettingsPage, SignInPage } from '@/pages';
 import { ProtectedRoute } from './ProtectedRoute';
 
 /**
@@ -25,7 +18,7 @@ export const routes: RouteObject[] = [
         element: <MainLayout />,
         children: [
           { index: true, element: <HomePage /> },
-          { path: PATHS.rumours, element: <RumoursPage /> },
+          { path: PATHS.rumors, element: <RumorsPage /> },
           { path: PATHS.settings, element: <SettingsPage /> },
         ],
       },

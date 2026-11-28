@@ -1,5 +1,5 @@
 export { useFeedFiltersStore } from './feedFiltersStore';
-export { useRumoursStore } from './rumoursStore';
+export { useRumorsStore } from './rumorsStore';
 export { useSettingsStore } from './settingsStore';
 export type { DeleteConfirm, SettingsList } from './settingsStore';
 export { useUiStore } from './uiStore';

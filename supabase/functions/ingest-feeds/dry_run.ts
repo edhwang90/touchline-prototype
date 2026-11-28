@@ -77,10 +77,10 @@ for (const { source, items, rows, skipped, ms, error } of results) {
 }
 
 const rows = results.flatMap((result) => result.rows);
-const byType: Record<StoryType, number> = { news: 0, transfer: 0, rumour: 0 };
+const byType: Record<StoryType, number> = { news: 0, transfer: 0, rumor: 0 };
 for (const row of rows) byType[row.type]++;
 console.log(
-  `\nBy type: news ${byType.news}, transfer ${byType.transfer}, rumour ${byType.rumour} (${rows.length} stories)`,
+  `\nBy type: news ${byType.news}, transfer ${byType.transfer}, rumor ${byType.rumor} (${rows.length} stories)`,
 );
 
 const itemCount = results.reduce((sum, result) => sum + result.items, 0);

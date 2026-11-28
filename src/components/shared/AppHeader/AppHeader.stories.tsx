@@ -13,8 +13,8 @@ type Story = StoryObj<typeof meta>;
 
 export const OnHome: Story = {};
 
-export const OnRumourTracker: Story = {
-  parameters: { route: '/rumours' },
+export const OnRumorTracker: Story = {
+  parameters: { route: '/rumors' },
 };
 
 export const OnSettings: Story = {

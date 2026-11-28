@@ -1,0 +1,472 @@
+[
+  {
+    "id": "rt-winger",
+    "club": "Liverpool",
+    "direction": "inbound",
+    "transfer_window": "january",
+    "title": "Young winger from the Eredivisie",
+    "summary": "Liverpool scouts have watched him twice this month. Talks reported, no bid yet.",
+    "created_at": "2026-11-12T20:00:00Z",
+    "rumor_reports": [
+      {
+        "id": "rr-winger-5",
+        "thread_id": "rt-winger",
+        "published_at": "2026-11-28T14:05:00Z",
+        "source_id": "ns-blog",
+        "stance": "supports",
+        "stage": null,
+        "claim": "Scouts reportedly watched the winger again in a midweek cup tie.",
+        "created_at": "2026-11-28T14:05:00Z"
+      },
+      {
+        "id": "rr-winger-4",
+        "thread_id": "rt-winger",
+        "published_at": "2026-11-26T09:30:00Z",
+        "source_id": "ns-paper",
+        "stance": "new_detail",
+        "stage": "talks",
+        "claim": "Initial talks held with the player’s agent; club yet to make a formal offer.",
+        "created_at": "2026-11-26T09:30:00Z"
+      },
+      {
+        "id": "rr-winger-3",
+        "thread_id": "rt-winger",
+        "published_at": "2026-11-23T18:10:00Z",
+        "source_id": "ns-agg",
+        "stance": "denies",
+        "stage": null,
+        "claim": "Selling club says no approach has been made.",
+        "created_at": "2026-11-23T18:10:00Z"
+      },
+      {
+        "id": "rr-winger-2",
+        "thread_id": "rt-winger",
+        "published_at": "2026-11-18T11:45:00Z",
+        "source_id": "ns-beat",
+        "stance": "supports",
+        "stage": "interest",
+        "claim": "Recruitment staff have the winger on a January shortlist.",
+        "created_at": "2026-11-18T11:45:00Z"
+      },
+      {
+        "id": "rr-winger-1",
+        "thread_id": "rt-winger",
+        "published_at": "2026-11-12T20:00:00Z",
+        "source_id": "ns-blog",
+        "stance": "supports",
+        "stage": null,
+        "claim": "First mention: Liverpool “monitoring” the winger.",
+        "created_at": "2026-11-12T20:00:00Z"
+      }
+    ]
+  },
+  {
+    "id": "rt-fullback",
+    "club": "Real Madrid",
+    "direction": "outbound",
+    "transfer_window": "summer",
+    "title": "Full-back linked with a summer move",
+    "summary": "Contract talks have stalled. Two clubs reportedly interested.",
+    "created_at": "2026-11-20T08:15:00Z",
+    "rumor_reports": [
+      {
+        "id": "rr-fullback-3",
+        "thread_id": "rt-fullback",
+        "published_at": "2026-11-27T22:10:00Z",
+        "source_id": "ns-paper",
+        "stance": "supports",
+        "stage": null,
+        "claim": "Contract talks have stalled over length of the new deal.",
+        "created_at": "2026-11-27T22:10:00Z"
+      },
+      {
+        "id": "rr-fullback-2",
+        "thread_id": "rt-fullback",
+        "published_at": "2026-11-24T13:20:00Z",
+        "source_id": "ns-beat",
+        "stance": "supports",
+        "stage": "interest",
+        "claim": "Two clubs have asked to be kept informed.",
+        "created_at": "2026-11-24T13:20:00Z"
+      },
+      {
+        "id": "rr-fullback-1",
+        "thread_id": "rt-fullback",
+        "published_at": "2026-11-20T08:15:00Z",
+        "source_id": "ns-blog",
+        "stance": "supports",
+        "stage": null,
+        "claim": "First mention: player open to a move next summer.",
+        "created_at": "2026-11-20T08:15:00Z"
+      }
+    ]
+  },
+  {
+    "id": "rt-midfielder",
+    "club": "Liverpool",
+    "direction": "inbound",
+    "transfer_window": "january",
+    "title": "Midfielder ahead of January",
+    "summary": "Confirmed by the club: fee agreed, medical next week. This rumor became a transfer.",
+    "created_at": "2026-11-02T21:30:00Z",
+    "rumor_reports": [
+      {
+        "id": "rr-midfielder-9",
+        "thread_id": "rt-midfielder",
+        "published_at": "2026-11-28T16:58:00Z",
+        "source_id": "ns-official",
+        "stance": "fee_agreed",
+        "stage": "fee_agreed",
+        "claim": "Club statement: fee agreed with the selling club. Personal terms and a medical to follow.",
+        "created_at": "2026-11-28T16:58:00Z"
+      },
+      {
+        "id": "rr-midfielder-8",
+        "thread_id": "rt-midfielder",
+        "published_at": "2026-11-27T13:10:00Z",
+        "source_id": "ns-official",
+        "stance": "confirms",
+        "stage": null,
+        "claim": "Manager confirms in his press conference that an offer has been made.",
+        "created_at": "2026-11-27T13:10:00Z"
+      },
+      {
+        "id": "rr-midfielder-7",
+        "thread_id": "rt-midfielder",
+        "published_at": "2026-11-25T19:40:00Z",
+        "source_id": "ns-beat",
+        "stance": "supports",
+        "stage": "talks",
+        "claim": "Clubs in advanced talks over a fee.",
+        "created_at": "2026-11-25T19:40:00Z"
+      },
+      {
+        "id": "rr-midfielder-6",
+        "thread_id": "rt-midfielder",
+        "published_at": "2026-11-22T19:15:00Z",
+        "source_id": "ns-agg",
+        "stance": "disputes",
+        "stage": null,
+        "claim": "Claims the player would prefer a move to Spain.",
+        "created_at": "2026-11-22T19:15:00Z"
+      },
+      {
+        "id": "rr-midfielder-5",
+        "thread_id": "rt-midfielder",
+        "published_at": "2026-11-20T09:00:00Z",
+        "source_id": "ns-blog",
+        "stance": "new_detail",
+        "stage": null,
+        "claim": "Asking price said to be around €40m, add-ons included.",
+        "created_at": "2026-11-20T09:00:00Z"
+      },
+      {
+        "id": "rr-midfielder-4",
+        "thread_id": "rt-midfielder",
+        "published_at": "2026-11-16T10:05:00Z",
+        "source_id": "ns-paper",
+        "stance": "supports",
+        "stage": "interest",
+        "claim": "Midfielder is the club’s top January target.",
+        "created_at": "2026-11-16T10:05:00Z"
+      },
+      {
+        "id": "rr-midfielder-3",
+        "thread_id": "rt-midfielder",
+        "published_at": "2026-11-09T18:20:00Z",
+        "source_id": "ns-paper",
+        "stance": "denies",
+        "stage": null,
+        "claim": "Selling club’s coach: “He is not for sale in January.”",
+        "created_at": "2026-11-09T18:20:00Z"
+      },
+      {
+        "id": "rr-midfielder-2",
+        "thread_id": "rt-midfielder",
+        "published_at": "2026-11-05T14:00:00Z",
+        "source_id": "ns-blog",
+        "stance": "supports",
+        "stage": null,
+        "claim": "Liverpool scouts have watched him in his last two games.",
+        "created_at": "2026-11-05T14:00:00Z"
+      },
+      {
+        "id": "rr-midfielder-1",
+        "thread_id": "rt-midfielder",
+        "published_at": "2026-11-02T21:30:00Z",
+        "source_id": "ns-agg",
+        "stance": "first_report",
+        "stage": null,
+        "claim": "Interest from Liverpool.",
+        "created_at": "2026-11-02T21:30:00Z"
+      }
+    ]
+  },
+  {
+    "id": "rt-striker",
+    "club": "Real Madrid",
+    "direction": "inbound",
+    "transfer_window": "summer",
+    "title": "Striker search back on",
+    "summary": "Low-confidence reports that the club is weighing a summer striker signing.",
+    "created_at": "2026-11-25T12:00:00Z",
+    "rumor_reports": [
+      {
+        "id": "rr-striker-2",
+        "thread_id": "rt-striker",
+        "published_at": "2026-11-26T16:00:00Z",
+        "source_id": "ns-agg",
+        "stance": "supports",
+        "stage": null,
+        "claim": "Club said to be compiling a striker shortlist.",
+        "created_at": "2026-11-26T16:00:00Z"
+      },
+      {
+        "id": "rr-striker-1",
+        "thread_id": "rt-striker",
+        "published_at": "2026-11-25T12:00:00Z",
+        "source_id": "ns-blog",
+        "stance": "supports",
+        "stage": null,
+        "claim": "First mention: summer striker search.",
+        "created_at": "2026-11-25T12:00:00Z"
+      }
+    ]
+  },
+  {
+    "id": "rt-brazil",
+    "club": "Real Madrid",
+    "direction": "inbound",
+    "transfer_window": "summer",
+    "title": "Teenage Brazilian midfielder",
+    "summary": "Talks held with his club ahead of a summer move, once he turns 18.",
+    "created_at": "2026-11-10T13:00:00Z",
+    "rumor_reports": [
+      {
+        "id": "rr-brazil-4",
+        "thread_id": "rt-brazil",
+        "published_at": "2026-11-28T11:15:00Z",
+        "source_id": "ns-paper",
+        "stance": "supports",
+        "stage": "talks",
+        "claim": "Talks held with his club over a summer move.",
+        "created_at": "2026-11-28T11:15:00Z"
+      },
+      {
+        "id": "rr-brazil-3",
+        "thread_id": "rt-brazil",
+        "published_at": "2026-11-23T16:40:00Z",
+        "source_id": "ns-blog",
+        "stance": "new_detail",
+        "stage": null,
+        "claim": "Release clause reported at €60m.",
+        "created_at": "2026-11-23T16:40:00Z"
+      },
+      {
+        "id": "rr-brazil-2",
+        "thread_id": "rt-brazil",
+        "published_at": "2026-11-16T19:05:00Z",
+        "source_id": "ns-beat",
+        "stance": "supports",
+        "stage": "interest",
+        "claim": "Scouts watched him at the under-20 tournament.",
+        "created_at": "2026-11-16T19:05:00Z"
+      },
+      {
+        "id": "rr-brazil-1",
+        "thread_id": "rt-brazil",
+        "published_at": "2026-11-10T13:00:00Z",
+        "source_id": "ns-agg",
+        "stance": "first_report",
+        "stage": null,
+        "claim": "Real Madrid interested in the teenage midfielder.",
+        "created_at": "2026-11-10T13:00:00Z"
+      }
+    ]
+  },
+  {
+    "id": "rt-cb",
+    "club": "Liverpool",
+    "direction": "inbound",
+    "transfer_window": "january",
+    "title": "Bundesliga centre-back",
+    "summary": "Liverpool among several clubs tracking him. No contact reported yet.",
+    "created_at": "2026-11-19T08:45:00Z",
+    "rumor_reports": [
+      {
+        "id": "rr-cb-3",
+        "thread_id": "rt-cb",
+        "published_at": "2026-11-26T15:50:00Z",
+        "source_id": "ns-paper",
+        "stance": "supports",
+        "stage": "interest",
+        "claim": "Liverpool among the clubs tracking the centre-back.",
+        "created_at": "2026-11-26T15:50:00Z"
+      },
+      {
+        "id": "rr-cb-2",
+        "thread_id": "rt-cb",
+        "published_at": "2026-11-21T10:20:00Z",
+        "source_id": "ns-agg",
+        "stance": "disputes",
+        "stage": null,
+        "claim": "Player’s camp says he is happy in Germany.",
+        "created_at": "2026-11-21T10:20:00Z"
+      },
+      {
+        "id": "rr-cb-1",
+        "thread_id": "rt-cb",
+        "published_at": "2026-11-19T08:45:00Z",
+        "source_id": "ns-blog",
+        "stance": "first_report",
+        "stage": null,
+        "claim": "Liverpool scouts at his last two games.",
+        "created_at": "2026-11-19T08:45:00Z"
+      }
+    ]
+  },
+  {
+    "id": "rt-rmcb",
+    "club": "Real Madrid",
+    "direction": "inbound",
+    "transfer_window": "summer",
+    "title": "Premier League centre-back",
+    "summary": "Agent meeting reported. No bid yet.",
+    "created_at": "2026-11-14T10:30:00Z",
+    "rumor_reports": [
+      {
+        "id": "rr-rmcb-3",
+        "thread_id": "rt-rmcb",
+        "published_at": "2026-11-24T22:15:00Z",
+        "source_id": "ns-beat",
+        "stance": "supports",
+        "stage": "interest",
+        "claim": "Centre-back is on the summer shortlist.",
+        "created_at": "2026-11-24T22:15:00Z"
+      },
+      {
+        "id": "rr-rmcb-2",
+        "thread_id": "rt-rmcb",
+        "published_at": "2026-11-18T17:00:00Z",
+        "source_id": "ns-paper",
+        "stance": "new_detail",
+        "stage": null,
+        "claim": "His agent met club officials in Madrid.",
+        "created_at": "2026-11-18T17:00:00Z"
+      },
+      {
+        "id": "rr-rmcb-1",
+        "thread_id": "rt-rmcb",
+        "published_at": "2026-11-14T10:30:00Z",
+        "source_id": "ns-blog",
+        "stance": "first_report",
+        "stage": null,
+        "claim": "Real Madrid monitoring the defender.",
+        "created_at": "2026-11-14T10:30:00Z"
+      }
+    ]
+  },
+  {
+    "id": "rt-keeper",
+    "club": "Liverpool",
+    "direction": "outbound",
+    "transfer_window": "january",
+    "title": "Academy goalkeeper loan",
+    "summary": "Done: joins a second-tier side on loan until the end of the season.",
+    "created_at": "2026-11-17T09:10:00Z",
+    "rumor_reports": [
+      {
+        "id": "rr-keeper-3",
+        "thread_id": "rt-keeper",
+        "published_at": "2026-11-27T18:45:00Z",
+        "source_id": "ns-official",
+        "stance": "confirms",
+        "stage": "signed",
+        "claim": "Club statement: loan agreed until the end of the season.",
+        "created_at": "2026-11-27T18:45:00Z"
+      },
+      {
+        "id": "rr-keeper-2",
+        "thread_id": "rt-keeper",
+        "published_at": "2026-11-23T12:30:00Z",
+        "source_id": "ns-beat",
+        "stance": "supports",
+        "stage": "talks",
+        "claim": "Two second-tier clubs in talks over a loan.",
+        "created_at": "2026-11-23T12:30:00Z"
+      },
+      {
+        "id": "rr-keeper-1",
+        "thread_id": "rt-keeper",
+        "published_at": "2026-11-17T09:10:00Z",
+        "source_id": "ns-blog",
+        "stance": "first_report",
+        "stage": null,
+        "claim": "Academy goalkeeper could go out on loan in January.",
+        "created_at": "2026-11-17T09:10:00Z"
+      }
+    ]
+  },
+  {
+    "id": "rt-rmloan",
+    "club": "Real Madrid",
+    "direction": "outbound",
+    "transfer_window": "january",
+    "title": "Young winger loan",
+    "summary": "Talk of a mid-season loan. The club says he stays.",
+    "created_at": "2026-11-21T14:00:00Z",
+    "rumor_reports": [
+      {
+        "id": "rr-rmloan-2",
+        "thread_id": "rt-rmloan",
+        "published_at": "2026-11-26T19:20:00Z",
+        "source_id": "ns-official-rm",
+        "stance": "denies",
+        "stage": null,
+        "claim": "Manager: “He stays. He is part of our plans.”",
+        "created_at": "2026-11-26T19:20:00Z"
+      },
+      {
+        "id": "rr-rmloan-1",
+        "thread_id": "rt-rmloan",
+        "published_at": "2026-11-21T14:00:00Z",
+        "source_id": "ns-blog",
+        "stance": "first_report",
+        "stage": null,
+        "claim": "Winger could go on loan in January for more minutes.",
+        "created_at": "2026-11-21T14:00:00Z"
+      }
+    ]
+  },
+  {
+    "id": "rt-fwdexit",
+    "club": "Liverpool",
+    "direction": "outbound",
+    "transfer_window": "summer",
+    "title": "Veteran forward could leave",
+    "summary": "Early reports of a summer exit as his contract runs down.",
+    "created_at": "2026-11-24T21:00:00Z",
+    "rumor_reports": [
+      {
+        "id": "rr-fwdexit-2",
+        "thread_id": "rt-fwdexit",
+        "published_at": "2026-11-25T08:30:00Z",
+        "source_id": "ns-agg",
+        "stance": "supports",
+        "stage": null,
+        "claim": "Forward said to be weighing offers from abroad.",
+        "created_at": "2026-11-25T08:30:00Z"
+      },
+      {
+        "id": "rr-fwdexit-1",
+        "thread_id": "rt-fwdexit",
+        "published_at": "2026-11-24T21:00:00Z",
+        "source_id": "ns-blog",
+        "stance": "first_report",
+        "stage": null,
+        "claim": "Contract talks yet to begin. An exit next summer is possible.",
+        "created_at": "2026-11-24T21:00:00Z"
+      }
+    ]
+  }
+]

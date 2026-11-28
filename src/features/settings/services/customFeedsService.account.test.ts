@@ -66,7 +66,7 @@ describe('customFeedsService for an account, with mocks off', () => {
         stories: [
           {
             published_at: '2026-11-28T08:00:34.000Z',
-            type: 'rumour',
+            type: 'rumor',
             headline: 'Liverpool track a winger',
             url: 'https://feeds.example.com/winger',
             club: 'Liverpool',
@@ -81,7 +81,7 @@ describe('customFeedsService for an account, with mocks off', () => {
       stories: [
         {
           publishedAt: '2026-11-28T08:00:34.000Z',
-          type: 'rumour',
+          type: 'rumor',
           headline: 'Liverpool track a winger',
           url: 'https://feeds.example.com/winger',
           club: 'Liverpool',

@@ -1,8 +1,8 @@
-// Classifies a feed item as news, a transfer or a rumour, from the words in it.
+// Classifies a feed item as news, a transfer or a rumor, from the words in it.
 import type { FeedItem } from './feed.ts';
 
 /** A story's kind, as the `story_type` enum names it. */
-export type StoryType = 'news' | 'transfer' | 'rumour';
+export type StoryType = 'news' | 'transfer' | 'rumor';
 
 // Case-insensitive, whole words. A space matches any run of whitespace.
 const anyOf = (phrases: string[]): RegExp =>
@@ -13,7 +13,7 @@ const anyOf = (phrases: string[]): RegExp =>
 
 // Hedged or intent words: a move that may or may not happen. "Could", "set to" and the like
 // count only before a move verb, so "could hand them the title" stays news.
-const RUMOUR = anyOf([
+const RUMOR = anyOf([
   'linked',
   'links',
   'interest',
@@ -48,6 +48,9 @@ const RUMOUR = anyOf([
   'plotting',
   'race for',
   'battle for',
+  // Feeds write both spellings: British sources say "rumour".
+  'rumor',
+  'rumors',
   'rumour',
   'rumours',
   'gossip',
@@ -94,12 +97,12 @@ const TRANSFER = anyOf([
 ]);
 
 /**
- * Classifies an item from its title: rumour words win over transfer words, so "Chelsea want to
- * sign X" is a rumour. When the title has neither, rumour words in the summary still make it a
- * rumour. Transfer words in a summary don't count: summaries recall old moves ("joined in 2025").
+ * Classifies an item from its title: rumor words win over transfer words, so "Chelsea want to
+ * sign X" is a rumor. When the title has neither, rumor words in the summary still make it a
+ * rumor. Transfer words in a summary don't count: summaries recall old moves ("joined in 2025").
  */
 export const classify = (item: FeedItem): StoryType => {
-  if (RUMOUR.test(item.title)) return 'rumour';
+  if (RUMOR.test(item.title)) return 'rumor';
   if (TRANSFER.test(item.title)) return 'transfer';
-  return RUMOUR.test(item.summary) ? 'rumour' : 'news';
+  return RUMOR.test(item.summary) ? 'rumor' : 'news';
 };

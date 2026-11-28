@@ -117,7 +117,7 @@
     {
       "date": "Sat 28 Nov",
       "time": "14:05",
-      "type": "Rumour",
+      "type": "Rumor",
       "headline": "Scouts reportedly watched young winger in midweek cup tie",
       "club": "Liverpool",
       "comp": "Premier League",
@@ -135,7 +135,7 @@
     {
       "date": "Fri 27 Nov",
       "time": "22:10",
-      "type": "Rumour",
+      "type": "Rumor",
       "headline": "Full-back linked with summer move as contract talks stall",
       "club": "Real Madrid",
       "comp": "La Liga",
@@ -171,7 +171,7 @@
     {
       "date": "Fri 27 Nov",
       "time": "09:40",
-      "type": "Rumour",
+      "type": "Rumor",
       "headline": "Striker's agent in Madrid for early talks, reports claim",
       "club": "Real Madrid",
       "comp": "La Liga",
@@ -198,7 +198,7 @@
     {
       "date": "Thu 26 Nov",
       "time": "15:50",
-      "type": "Rumour",
+      "type": "Rumor",
       "headline": "Liverpool among clubs tracking Bundesliga centre-back",
       "club": "Liverpool",
       "comp": "Premier League",
@@ -234,7 +234,7 @@
     {
       "date": "Wed 25 Nov",
       "time": "17:30",
-      "type": "Rumour",
+      "type": "Rumor",
       "headline": "Former midfielder open to a return next summer",
       "club": "Real Madrid",
       "comp": "La Liga",
@@ -270,7 +270,7 @@
     {
       "date": "Tue 24 Nov",
       "time": "09:05",
-      "type": "Rumour",
+      "type": "Rumor",
       "headline": "Scouts spotted at the Brazilian cup final",
       "club": "Real Madrid",
       "comp": "La Liga",
@@ -288,13 +288,13 @@
   "typeOf": {
     "News": "News",
     "Transfers": "Transfer",
-    "Rumours": "Rumour"
+    "Rumors": "Rumor"
   },
   "typeFilters": [
     "All",
     "News",
     "Transfers",
-    "Rumours"
+    "Rumors"
   ],
   "otherLeagues": [
     {

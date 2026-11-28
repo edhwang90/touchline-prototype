@@ -4,7 +4,7 @@ import { renderWithProviders } from '@/test/renderWithProviders';
 import { fixtureOfType } from '../../mocks/fixtures';
 import { StoryRow } from './StoryRow';
 
-const renderRow = (type: 'news' | 'transfer' | 'rumour') => {
+const renderRow = (type: 'news' | 'transfer' | 'rumor') => {
   const story = fixtureOfType(type);
   renderWithProviders(
     <ol>
@@ -29,9 +29,9 @@ describe('StoryRow', () => {
     ).toBeInTheDocument();
   });
 
-  it('links rumours to the rumour tracker', () => {
-    renderRow('rumour');
-    expect(screen.getByRole('link', { name: 'Track rumour →' })).toHaveAttribute('href', '/rumours');
+  it('links rumors to the rumor tracker', () => {
+    renderRow('rumor');
+    expect(screen.getByRole('link', { name: 'Track rumor →' })).toHaveAttribute('href', '/rumors');
   });
 
   it('opens the story in a new tab from its headline', () => {
@@ -55,6 +55,6 @@ describe('StoryRow', () => {
 
   it('has no tracker link for news', () => {
     renderRow('news');
-    expect(screen.queryByRole('link', { name: 'Track rumour →' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: 'Track rumor →' })).not.toBeInTheDocument();
   });
 });

@@ -9,7 +9,7 @@ import './StoryRow.scss';
 const TYPE_LABEL: Record<StoryType, string> = {
   news: 'News',
   transfer: 'Transfer',
-  rumour: 'Rumour',
+  rumor: 'Rumor',
 };
 
 /** Props for StoryRow. */
@@ -69,9 +69,9 @@ export const StoryRow = ({ story, fresh = false }: StoryRowProps) => {
           <span className="story-row-rating" aria-hidden="true">
             {rating}/5
           </span>
-          {story.type === 'rumour' && (
-            <Link className="story-row-track" to={PATHS.rumours}>
-              Track rumour →
+          {story.type === 'rumor' && (
+            <Link className="story-row-track" to={PATHS.rumors}>
+              Track rumor →
             </Link>
           )}
         </p>

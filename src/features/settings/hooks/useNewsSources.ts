@@ -151,7 +151,7 @@ export const useNewsSources = () => {
       },
       {
         onSuccess: () => toast.success(done),
-        // The feed and rumours filter and rate by this list: refetch them when next shown.
+        // The feed and rumors filter and rate by this list: refetch them when next shown.
         onSettled: () => void queryClient.invalidateQueries({ refetchType: 'none' }),
       },
     );

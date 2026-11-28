@@ -16,8 +16,8 @@ export const AllSelected: Story = {
   },
 };
 
-export const RumoursSelected: Story = {
+export const RumorsSelected: Story = {
   beforeEach: () => {
-    useFeedFiltersStore.setState({ type: 'rumour' });
+    useFeedFiltersStore.setState({ type: 'rumor' });
   },
 };

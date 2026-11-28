@@ -1,4 +1,4 @@
--- Local seed data: the shared catalog, stories, matches and rumours. Mirrors the mock JSON in
+-- Local seed data: the shared catalog, stories, matches and rumors. Mirrors the mock JSON in
 -- each feature's mocks/ folder. Keep them in step when the shape of data changes (see Working
 -- Rules in CLAUDE.md). Per-user rows (profiles, follows, pins, sources, creators) aren't seeded:
 -- handle_new_user makes a user's profile and default sources when they sign up.
@@ -25,7 +25,7 @@ from (values
   ('2026-11-28T17:21:00Z', 'news', 'Chelsea level at Anfield: how the equaliser came about', 'Liverpool', 'Premier League', 'https://localpaper.example/football/rss'),
   ('2026-11-28T16:58:00Z', 'transfer', 'Liverpool agree fee for midfielder ahead of January window', 'Liverpool', 'Premier League', 'https://liverpool.example/news/rss'),
   ('2026-11-28T15:40:00Z', 'news', 'Manager confirms two starters back in training before Napoli', 'Real Madrid', 'La Liga', 'https://localpaper.example/football/rss'),
-  ('2026-11-28T14:05:00Z', 'rumour', 'Scouts reportedly watched young winger in midweek cup tie', 'Liverpool', 'Premier League', 'https://transferblog.example/rss'),
+  ('2026-11-28T14:05:00Z', 'rumor', 'Scouts reportedly watched young winger in midweek cup tie', 'Liverpool', 'Premier League', 'https://transferblog.example/rss'),
   ('2026-11-28T11:30:00Z', 'news', 'What each league-phase result means for the knockout draw', 'Champions League', 'Champions League', 'https://premierleague.example/feed.xml')
 ) as s (published_at, type, headline, club, competition, source_url)
 join public.news_sources ns on ns.url = s.source_url;
@@ -58,14 +58,14 @@ insert into public.matches (competition, round, venue, kickoff_at, status, minut
   ('La Liga', 'Matchday 13', 'Bernabéu', '2026-11-22T17:30:00Z', 'finished', null, 'Real Madrid', 'Getafe', 'RMA', 'GET', 3, 0, '{10,52,88}', 'Full time');
 
 
--- Mirrors src/features/rumours/mocks/rumourThreads.json. Each thread is inserted with its reports.
+-- Mirrors src/features/rumors/mocks/rumorThreads.json. Each thread is inserted with its reports.
 
 with thread as (
-  insert into public.rumour_threads (club, direction, transfer_window, title, summary) values
+  insert into public.rumor_threads (club, direction, transfer_window, title, summary) values
     ('Liverpool', 'inbound', 'january', 'Young winger from the Eredivisie', 'Liverpool scouts have watched him twice this month. Talks reported, no bid yet.')
   returning id
 )
-insert into public.rumour_reports (thread_id, published_at, source_id, stance, stage, claim)
+insert into public.rumor_reports (thread_id, published_at, source_id, stance, stage, claim)
 select thread.id, r.published_at::timestamptz, ns.id, r.stance::public.report_stance, r.stage::public.deal_stage, r.claim
 from thread, (values
   ('2026-11-28T14:05:00Z', 'https://transferblog.example/rss', 'supports', null, 'Scouts reportedly watched the winger again in a midweek cup tie.'),
@@ -77,11 +77,11 @@ from thread, (values
 join public.news_sources ns on ns.url = r.source_url;
 
 with thread as (
-  insert into public.rumour_threads (club, direction, transfer_window, title, summary) values
+  insert into public.rumor_threads (club, direction, transfer_window, title, summary) values
     ('Real Madrid', 'outbound', 'summer', 'Full-back linked with a summer move', 'Contract talks have stalled. Two clubs reportedly interested.')
   returning id
 )
-insert into public.rumour_reports (thread_id, published_at, source_id, stance, stage, claim)
+insert into public.rumor_reports (thread_id, published_at, source_id, stance, stage, claim)
 select thread.id, r.published_at::timestamptz, ns.id, r.stance::public.report_stance, r.stage::public.deal_stage, r.claim
 from thread, (values
   ('2026-11-27T22:10:00Z', 'https://nationalpaper.example/sport/rss', 'supports', null, 'Contract talks have stalled over length of the new deal.'),
@@ -91,11 +91,11 @@ from thread, (values
 join public.news_sources ns on ns.url = r.source_url;
 
 with thread as (
-  insert into public.rumour_threads (club, direction, transfer_window, title, summary) values
-    ('Liverpool', 'inbound', 'january', 'Midfielder ahead of January', 'Confirmed by the club: fee agreed, medical next week. This rumour became a transfer.')
+  insert into public.rumor_threads (club, direction, transfer_window, title, summary) values
+    ('Liverpool', 'inbound', 'january', 'Midfielder ahead of January', 'Confirmed by the club: fee agreed, medical next week. This rumor became a transfer.')
   returning id
 )
-insert into public.rumour_reports (thread_id, published_at, source_id, stance, stage, claim)
+insert into public.rumor_reports (thread_id, published_at, source_id, stance, stage, claim)
 select thread.id, r.published_at::timestamptz, ns.id, r.stance::public.report_stance, r.stage::public.deal_stage, r.claim
 from thread, (values
   ('2026-11-28T16:58:00Z', 'https://liverpool.example/news/rss', 'fee_agreed', 'fee_agreed', 'Club statement: fee agreed with the selling club. Personal terms and a medical to follow.'),
@@ -111,11 +111,11 @@ from thread, (values
 join public.news_sources ns on ns.url = r.source_url;
 
 with thread as (
-  insert into public.rumour_threads (club, direction, transfer_window, title, summary) values
+  insert into public.rumor_threads (club, direction, transfer_window, title, summary) values
     ('Real Madrid', 'inbound', 'summer', 'Striker search back on', 'Low-confidence reports that the club is weighing a summer striker signing.')
   returning id
 )
-insert into public.rumour_reports (thread_id, published_at, source_id, stance, stage, claim)
+insert into public.rumor_reports (thread_id, published_at, source_id, stance, stage, claim)
 select thread.id, r.published_at::timestamptz, ns.id, r.stance::public.report_stance, r.stage::public.deal_stage, r.claim
 from thread, (values
   ('2026-11-26T16:00:00Z', 'https://aggregator.example/all.rss', 'supports', null, 'Club said to be compiling a striker shortlist.'),
@@ -124,11 +124,11 @@ from thread, (values
 join public.news_sources ns on ns.url = r.source_url;
 
 with thread as (
-  insert into public.rumour_threads (club, direction, transfer_window, title, summary) values
+  insert into public.rumor_threads (club, direction, transfer_window, title, summary) values
     ('Real Madrid', 'inbound', 'summer', 'Teenage Brazilian midfielder', 'Talks held with his club ahead of a summer move, once he turns 18.')
   returning id
 )
-insert into public.rumour_reports (thread_id, published_at, source_id, stance, stage, claim)
+insert into public.rumor_reports (thread_id, published_at, source_id, stance, stage, claim)
 select thread.id, r.published_at::timestamptz, ns.id, r.stance::public.report_stance, r.stage::public.deal_stage, r.claim
 from thread, (values
   ('2026-11-28T11:15:00Z', 'https://nationalpaper.example/sport/rss', 'supports', 'talks', 'Talks held with his club over a summer move.'),
@@ -139,11 +139,11 @@ from thread, (values
 join public.news_sources ns on ns.url = r.source_url;
 
 with thread as (
-  insert into public.rumour_threads (club, direction, transfer_window, title, summary) values
+  insert into public.rumor_threads (club, direction, transfer_window, title, summary) values
     ('Liverpool', 'inbound', 'january', 'Bundesliga centre-back', 'Liverpool among several clubs tracking him. No contact reported yet.')
   returning id
 )
-insert into public.rumour_reports (thread_id, published_at, source_id, stance, stage, claim)
+insert into public.rumor_reports (thread_id, published_at, source_id, stance, stage, claim)
 select thread.id, r.published_at::timestamptz, ns.id, r.stance::public.report_stance, r.stage::public.deal_stage, r.claim
 from thread, (values
   ('2026-11-26T15:50:00Z', 'https://nationalpaper.example/sport/rss', 'supports', 'interest', 'Liverpool among the clubs tracking the centre-back.'),
@@ -153,11 +153,11 @@ from thread, (values
 join public.news_sources ns on ns.url = r.source_url;
 
 with thread as (
-  insert into public.rumour_threads (club, direction, transfer_window, title, summary) values
+  insert into public.rumor_threads (club, direction, transfer_window, title, summary) values
     ('Real Madrid', 'inbound', 'summer', 'Premier League centre-back', 'Agent meeting reported. No bid yet.')
   returning id
 )
-insert into public.rumour_reports (thread_id, published_at, source_id, stance, stage, claim)
+insert into public.rumor_reports (thread_id, published_at, source_id, stance, stage, claim)
 select thread.id, r.published_at::timestamptz, ns.id, r.stance::public.report_stance, r.stage::public.deal_stage, r.claim
 from thread, (values
   ('2026-11-24T22:15:00Z', 'https://localpaper.example/football/rss', 'supports', 'interest', 'Centre-back is on the summer shortlist.'),
@@ -167,11 +167,11 @@ from thread, (values
 join public.news_sources ns on ns.url = r.source_url;
 
 with thread as (
-  insert into public.rumour_threads (club, direction, transfer_window, title, summary) values
+  insert into public.rumor_threads (club, direction, transfer_window, title, summary) values
     ('Liverpool', 'outbound', 'january', 'Academy goalkeeper loan', 'Done: joins a second-tier side on loan until the end of the season.')
   returning id
 )
-insert into public.rumour_reports (thread_id, published_at, source_id, stance, stage, claim)
+insert into public.rumor_reports (thread_id, published_at, source_id, stance, stage, claim)
 select thread.id, r.published_at::timestamptz, ns.id, r.stance::public.report_stance, r.stage::public.deal_stage, r.claim
 from thread, (values
   ('2026-11-27T18:45:00Z', 'https://liverpool.example/news/rss', 'confirms', 'signed', 'Club statement: loan agreed until the end of the season.'),
@@ -181,11 +181,11 @@ from thread, (values
 join public.news_sources ns on ns.url = r.source_url;
 
 with thread as (
-  insert into public.rumour_threads (club, direction, transfer_window, title, summary) values
+  insert into public.rumor_threads (club, direction, transfer_window, title, summary) values
     ('Real Madrid', 'outbound', 'january', 'Young winger loan', 'Talk of a mid-season loan. The club says he stays.')
   returning id
 )
-insert into public.rumour_reports (thread_id, published_at, source_id, stance, stage, claim)
+insert into public.rumor_reports (thread_id, published_at, source_id, stance, stage, claim)
 select thread.id, r.published_at::timestamptz, ns.id, r.stance::public.report_stance, r.stage::public.deal_stage, r.claim
 from thread, (values
   ('2026-11-26T19:20:00Z', 'https://realmadrid.example/news/rss', 'denies', null, 'Manager: “He stays. He is part of our plans.”'),
@@ -194,11 +194,11 @@ from thread, (values
 join public.news_sources ns on ns.url = r.source_url;
 
 with thread as (
-  insert into public.rumour_threads (club, direction, transfer_window, title, summary) values
+  insert into public.rumor_threads (club, direction, transfer_window, title, summary) values
     ('Liverpool', 'outbound', 'summer', 'Veteran forward could leave', 'Early reports of a summer exit as his contract runs down.')
   returning id
 )
-insert into public.rumour_reports (thread_id, published_at, source_id, stance, stage, claim)
+insert into public.rumor_reports (thread_id, published_at, source_id, stance, stage, claim)
 select thread.id, r.published_at::timestamptz, ns.id, r.stance::public.report_stance, r.stage::public.deal_stage, r.claim
 from thread, (values
   ('2026-11-25T08:30:00Z', 'https://aggregator.example/all.rss', 'supports', null, 'Forward said to be weighing offers from abroad.'),

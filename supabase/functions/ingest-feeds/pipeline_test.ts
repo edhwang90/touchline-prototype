@@ -31,7 +31,7 @@ Deno.test('a tagged item becomes a stories row', () => {
   deepStrictEqual(rows, [
     {
       published_at: '2026-11-26T20:00:00.000Z',
-      type: 'rumour',
+      type: 'rumor',
       headline: 'Arsenal linked with a Champions League winger',
       url: 'https://example.com/arsenal-win',
       club: 'Arsenal',

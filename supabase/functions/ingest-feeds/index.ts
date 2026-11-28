@@ -1,6 +1,6 @@
 // Reads every news_sources feed, tags each item with a club and competition from follow_targets,
 // classifies it, and writes stories. pg_cron calls it every 15 minutes (see the ingest_feeds
-// migration). Stories only: rumour threads come later.
+// migration). Stories only: rumor threads come later.
 // Only the cron job can run it: withSupabase refuses any call without the project's "cron" secret
 // key in its apikey header (Supabase's documented setup for scheduled functions).
 import { withSupabase } from 'npm:@supabase/server@1';
@@ -98,7 +98,7 @@ export default {
     const countError = countErrors.find((error) => error !== null);
     if (countError) return json({ error: countError.message }, 500);
 
-    const byType: Record<StoryType, number> = { news: 0, transfer: 0, rumour: 0 };
+    const byType: Record<StoryType, number> = { news: 0, transfer: 0, rumor: 0 };
     for (const row of rows) if (insertedUrls.has(row.url)) byType[row.type]++;
 
     return json({

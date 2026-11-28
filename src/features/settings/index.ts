@@ -72,7 +72,7 @@ export type {
   NewsSourcePatch,
 } from './types/settings.types';
 export { creatorFixtures, newsSourceFixtures } from './mocks/fixtures';
-// The feed reads the user's own feeds through this, and the feed and rumours read the user's
+// The feed reads the user's own feeds through this, and the feed and rumors read the user's
 // sources through newsSourcesService on mocks (see their services).
 export { customFeedsService } from './services/customFeedsService';
 export { newsSourcesService } from './services/newsSourcesService';

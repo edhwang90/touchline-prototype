@@ -1,7 +1,7 @@
 import type { z } from 'zod';
 import type { storySchema } from '../schemas/story.schema';
 
-/** A feed story: news, a transfer or a rumour. */
+/** A feed story: news, a transfer or a rumor. */
 export type Story = z.infer<typeof storySchema>;
 
 /** Kind of story. */
