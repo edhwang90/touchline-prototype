@@ -30,6 +30,8 @@ export interface FeedState {
   /** How many stories the next Load more adds. */
   nextCount: number;
   isLoadingMore: boolean;
+  /** Index of the first story the last Load more added, so those can be highlighted; null before one. */
+  freshFrom: number | null;
   loadMore: () => void;
   retry: () => void;
 }

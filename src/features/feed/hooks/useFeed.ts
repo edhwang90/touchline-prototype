@@ -1,4 +1,5 @@
 import { useInfiniteQuery, useQueries, useQuery } from '@tanstack/react-query';
+import { useState } from 'react';
 import { useFollowTargets } from '@/features/following';
 import { customFeedsKeys, customFeedsService } from '@/features/settings';
 import { useFeedFiltersStore } from '@/store';
@@ -57,6 +58,9 @@ export const useFeed = (): FeedState => {
   const about = scope
     ? [scope]
     : follows.targets.filter((t) => t.followedAt !== null).map((t) => t.name);
+  // Where the last Load more started, for this filter and selection only.
+  const listKey = `${filter}|${about.join('|')}`;
+  const [fresh, setFresh] = useState<{ listKey: string; from: number } | null>(null);
   const query = useInfiniteQuery({
     queryKey: feedKeys.list(filter, about),
     queryFn: ({ pageParam }) => feedService.getStories(filter, about, pageParam),
@@ -96,7 +100,11 @@ export const useFeed = (): FeedState => {
     hasMore: query.hasNextPage,
     nextCount: Math.min(FEED_MORE_SIZE, total - stories.length),
     isLoadingMore: query.isFetchingNextPage,
-    loadMore: () => void query.fetchNextPage(),
+    freshFrom: fresh?.listKey === listKey ? fresh.from : null,
+    loadMore: () => {
+      setFresh({ listKey, from: stories.length });
+      void query.fetchNextPage();
+    },
     retry: () => (follows.status === 'error' ? follows.retry() : void query.refetch()),
   };
 };

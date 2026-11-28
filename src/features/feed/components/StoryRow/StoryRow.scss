@@ -11,6 +11,21 @@
   }
 }
 
+// A story Load more just added lights up, then fades back. A colour fade, not movement.
+.story-row-fresh {
+  animation: story-row-fresh 2.4s ease-out;
+}
+
+@keyframes story-row-fresh {
+  from {
+    background-color: var(--color-accent-tint);
+  }
+
+  to {
+    background-color: transparent;
+  }
+}
+
 .story-row-time {
   @include mono;
   flex: 0 0 84px;

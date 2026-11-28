@@ -144,13 +144,26 @@ describe('useFeed', () => {
     const { result } = renderHook(() => useFeed(), { wrapper: createQueryWrapper() });
     await waitFor(() => expect(result.current.status).toBe('ready'));
     expect(result.current.nextCount).toBe(8);
+    expect(result.current.freshFrom).toBeNull();
 
     act(() => result.current.loadMore());
     await waitFor(() => expect(result.current.stories).toHaveLength(18));
     expect(result.current.nextCount).toBe(3);
+    // The 8 just added start where the first 10 ended.
+    expect(result.current.freshFrom).toBe(10);
     act(() => result.current.loadMore());
     await waitFor(() => expect(result.current.stories).toHaveLength(21));
+    expect(result.current.freshFrom).toBe(18);
     expect(result.current.hasMore).toBe(false);
+  });
+
+  it('forgets which stories are new when the filter changes', async () => {
+    const { result } = renderHook(() => useFeed(), { wrapper: createQueryWrapper() });
+    await waitFor(() => expect(result.current.status).toBe('ready'));
+    act(() => result.current.loadMore());
+    await waitFor(() => expect(result.current.freshFrom).toBe(10));
+    act(() => useFeedFiltersStore.setState({ type: 'rumour' }));
+    expect(result.current.freshFrom).toBeNull();
   });
 
   it('only returns stories of the selected type', async () => {

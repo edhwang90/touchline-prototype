@@ -14,6 +14,7 @@ const feed = (overrides: Partial<FeedState> = {}): FeedState => ({
   hasMore: true,
   nextCount: 8,
   isLoadingMore: false,
+  freshFrom: null,
   loadMore: vi.fn(),
   retry: vi.fn(),
   ...overrides,
@@ -24,6 +25,16 @@ describe('FeedList', () => {
     renderWithProviders(<FeedList feed={feed()} />);
     expect(screen.getAllByRole('listitem')).toHaveLength(10);
     expect(screen.getByText('Showing 10 of 21')).toBeInTheDocument();
+  });
+
+  it('highlights only the stories the last Load more added', () => {
+    renderWithProviders(
+      <FeedList feed={feed({ stories: storyFixtures.slice(0, 18), freshFrom: 10 })} />,
+    );
+    const rows = screen.getAllByRole('listitem');
+    const fresh = rows.map((row) => row.classList.contains('story-row-fresh'));
+    expect(fresh.indexOf(true)).toBe(10);
+    expect(fresh.filter(Boolean)).toHaveLength(8);
   });
 
   it('asks for more stories', async () => {

@@ -15,6 +15,7 @@ const meta = {
       hasMore: true,
       nextCount: 8,
       isLoadingMore: false,
+      freshFrom: null,
       loadMore: fn(),
       retry: fn(),
     },
@@ -28,6 +29,13 @@ export const Default: Story = {};
 
 export const AllLoaded: Story = {
   args: { feed: { ...meta.args.feed, stories: storyFixtures, hasMore: false } },
+};
+
+/** Right after Load more: the stories it added light up, then fade back. */
+export const JustLoadedMore: Story = {
+  args: {
+    feed: { ...meta.args.feed, stories: storyFixtures.slice(0, 18), freshFrom: 10 },
+  },
 };
 
 export const LoadingMore: Story = {

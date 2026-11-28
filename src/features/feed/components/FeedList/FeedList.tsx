@@ -40,8 +40,12 @@ export const FeedList = ({ feed }: FeedListProps) => {
   return (
     <>
       <ol className="feed-list">
-        {feed.stories.map((story) => (
-          <StoryRow key={story.id} story={story} />
+        {feed.stories.map((story, index) => (
+          <StoryRow
+            key={story.id}
+            story={story}
+            fresh={feed.freshFrom !== null && index >= feed.freshFrom}
+          />
         ))}
       </ol>
       <div className="feed-list-footer">

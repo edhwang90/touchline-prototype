@@ -15,16 +15,18 @@ const TYPE_LABEL: Record<StoryType, string> = {
 /** Props for StoryRow. */
 export interface StoryRowProps {
   story: Story;
+  /** Just added by Load more: the row lights up briefly. */
+  fresh?: boolean;
 }
 
 /** One story in the feed: time, type tag, headline, club, league, source and its rating. */
-export const StoryRow = ({ story }: StoryRowProps) => {
+export const StoryRow = ({ story, fresh = false }: StoryRowProps) => {
   const { day, time } = formatStoryDate(story.publishedAt);
   const rating = story.source.rating;
   const crest = useCrest(story.club);
 
   return (
-    <li className="story-row">
+    <li className={fresh ? 'story-row story-row-fresh' : 'story-row'}>
       <time className="story-row-time" dateTime={story.publishedAt}>
         <span>{day}</span>
         <span className="story-row-clock">{time}</span>
