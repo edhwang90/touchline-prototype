@@ -8,11 +8,12 @@ describe('SettingsNav', () => {
     renderWithProviders(<SettingsNav />, { route: '/settings' });
     expect(screen.getByRole('heading', { level: 1, name: 'Settings' })).toBeInTheDocument();
     const nav = screen.getByRole('navigation', { name: 'Settings' });
+    // #people (Journalists & creators) is hidden for now, with its section.
     expect(
       within(nav)
         .getAllByRole('link')
         .map((link) => link.getAttribute('href')),
-    ).toEqual(['#following', '#sources', '#people', '#appearance', '#account']);
+    ).toEqual(['#following', '#sources', '#appearance', '#account']);
     expect(within(nav).getByRole('link', { name: 'Following' })).toHaveAttribute(
       'aria-current',
       'location',
@@ -34,8 +35,8 @@ describe('SettingsNav', () => {
   });
 
   it('marks the section in the URL', () => {
-    renderWithProviders(<SettingsNav />, { route: '/settings#people' });
-    expect(screen.getByRole('link', { name: 'Journalists & creators' })).toHaveAttribute(
+    renderWithProviders(<SettingsNav />, { route: '/settings#appearance' });
+    expect(screen.getByRole('link', { name: 'Appearance' })).toHaveAttribute(
       'aria-current',
       'location',
     );
