@@ -7,23 +7,14 @@
   border-bottom: 1px solid var(--color-border);
 }
 
-.app-header-theme {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 32px;
-  height: 32px;
+.app-header-updated {
   margin-left: auto;
-  border: 1px solid var(--color-border-strong);
+  padding: 2px var(--space-sm);
   border-radius: var(--radius-md);
-  background: transparent;
-  color: var(--color-text-secondary);
-  cursor: pointer;
-
-  &:hover {
-    border-color: var(--color-accent);
-    color: var(--color-text);
-  }
+  background: var(--color-yellow-tint);
+  color: var(--color-yellow-text);
+  font-size: var(--text-xs);
+  font-weight: 600;
 }
 
 .app-header-brand {

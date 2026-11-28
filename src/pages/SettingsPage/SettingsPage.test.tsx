@@ -1,7 +1,6 @@
 import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { AppHeader } from '@/components/shared';
 import { guestSession } from '@/features/auth';
 // Deep imports so a test can sign in as a guest (the mock user is the admin) and stand in for
 // signing out.
@@ -280,23 +279,14 @@ describe('SettingsPage', () => {
     ).toBeInTheDocument();
   });
 
-  it('switches the theme, and the header agrees', async () => {
-    renderWithProviders(
-      <>
-        <AppHeader />
-        <SettingsPage />
-      </>,
-      { route: '/settings' },
-    );
-    const headerToggle = screen.getByRole('button', { name: 'Dark theme' });
+  it('switches the theme in Appearance, the only theme control now', async () => {
+    renderWithProviders(<SettingsPage />, { route: '/settings' });
     expect(screen.getByRole('radio', { name: 'System' })).toBeChecked();
-    expect(headerToggle).toHaveAttribute('aria-pressed', 'false');
 
     await userEvent.click(screen.getByRole('radio', { name: 'Dark' }));
     expect(useUiStore.getState().theme).toBe('dark');
-    expect(headerToggle).toHaveAttribute('aria-pressed', 'true');
 
-    await userEvent.click(headerToggle);
-    expect(screen.getByRole('radio', { name: 'Light' })).toBeChecked();
+    await userEvent.click(screen.getByRole('radio', { name: 'Light' }));
+    expect(useUiStore.getState().theme).toBe('light');
   });
 });

@@ -1,7 +1,5 @@
-import { Moon, Sun } from 'lucide-react';
 import { Link, NavLink } from 'react-router';
 import { PATHS } from '@/config/paths';
-import { useThemeToggle } from '@/hooks';
 import './AppHeader.scss';
 
 const NAV_ITEMS = [
@@ -10,13 +8,17 @@ const NAV_ITEMS = [
   { to: PATHS.settings, label: 'Settings', end: false },
 ] as const;
 
+/** Props for AppHeader. */
+export interface AppHeaderProps {
+  /** e.g. "Last updated 07:45 am, in 15 minute intervals". Usually from `useFeedUpdated()`. */
+  updated: string;
+}
+
 /**
- * Top bar: Touchline logo, the main navigation and the light/dark toggle.
+ * Top bar: Touchline logo, the main navigation and when the news last updated.
  * The current page is marked for screen readers.
  */
-export const AppHeader = () => {
-  const theme = useThemeToggle();
-
+export const AppHeader = ({ updated }: AppHeaderProps) => {
   return (
     <header className="app-header">
       <Link to={PATHS.home} className="app-header-brand">
@@ -40,20 +42,7 @@ export const AppHeader = () => {
           ))}
         </ul>
       </nav>
-      <button
-        type="button"
-        className="app-header-theme"
-        aria-label="Dark theme"
-        aria-pressed={theme.isDark}
-        title={theme.isDark ? 'Switch to light theme' : 'Switch to dark theme'}
-        onClick={theme.toggle}
-      >
-        {theme.isDark ? (
-          <Sun size={16} aria-hidden="true" />
-        ) : (
-          <Moon size={16} aria-hidden="true" />
-        )}
-      </button>
+      <p className="app-header-updated">{updated}</p>
     </header>
   );
 };
