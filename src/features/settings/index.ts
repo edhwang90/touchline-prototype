@@ -61,10 +61,16 @@ export type {
   CoverTag,
   Creator,
   CreatorPlatform,
+  CustomFeed,
+  CustomFeedPatch,
+  CustomFeedStory,
   Discovery,
+  FeedCheck,
   NewsSource,
   NewsSourcePatch,
 } from './types/settings.types';
 export { creatorFixtures, newsSourceFixtures } from './mocks/fixtures';
-// The feed and rumours read the user's sources through this on mocks (see their services).
+// The feed reads the user's own feeds through this, and the feed and rumours read the user's
+// sources through newsSourcesService on mocks (see their services).
+export { customFeedsService } from './services/customFeedsService';
 export { newsSourcesService } from './services/newsSourcesService';

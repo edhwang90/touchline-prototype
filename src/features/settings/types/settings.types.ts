@@ -1,13 +1,29 @@
 import type { z } from 'zod';
 import type { Crest } from '@/features/following';
 import type { creatorSchema } from '../schemas/creator.schema';
-import type { newsSourceSchema } from '../schemas/newsSource.schema';
+import type {
+  customFeedSchema,
+  feedCheckSchema,
+  newsSourceSchema,
+} from '../schemas/newsSource.schema';
 
 /** An RSS or Atom feed Touchline reads, listed or suggested. */
 export type NewsSource = z.infer<typeof newsSourceSchema>;
 
 /** The columns of a news source the app changes. Every change sends all three. */
 export type NewsSourcePatch = Pick<NewsSource, 'enabled' | 'rating' | 'addedAt'>;
+
+/** One of the user's own RSS or Atom feeds, kept in their browser. */
+export type CustomFeed = z.infer<typeof customFeedSchema>;
+
+/** What the user can change on one of their own feeds. */
+export type CustomFeedPatch = Partial<Pick<CustomFeed, 'enabled' | 'rating' | 'name'>>;
+
+/** What read-feed found in a feed: its title, its usable stories and what it skipped. */
+export type FeedCheck = z.output<typeof feedCheckSchema>;
+
+/** A story in one of the user's own feeds, about a club or league in the catalog. */
+export type CustomFeedStory = FeedCheck['stories'][number];
 
 /** A journalist, creator or show, followed or not. */
 export type Creator = z.infer<typeof creatorSchema>;

@@ -37,3 +37,44 @@ export const localSourceSchema = z.object({
   rating: z.number().int().min(1).max(5),
   added_at: z.iso.datetime({ offset: true }),
 });
+
+/** One of the user's own RSS or Atom feeds, kept in their browser rather than the catalog. */
+export const customFeedSchema = z.object({
+  /** "custom:" and a random UUID, so it can't clash with a catalog source's id. */
+  id: z.string().startsWith('custom:'),
+  /** The feed's URL, as the browser normalises it. */
+  url: z.url({ protocol: /^https?$/ }),
+  /** What the user typed, else the feed's own title, else its host. */
+  name: z.string().min(1),
+  /** The user's reliability rating, 1–5. */
+  rating: z.number().int().min(1).max(5),
+  enabled: z.boolean(),
+  addedAt: z.iso.datetime({ offset: true }),
+});
+
+const count = z.number().int().nonnegative();
+
+/**
+ * What the read-feed Edge Function answers for a feed, mapped to camelCase: its title, the stories
+ * that name a club or league in the catalog, and how many recent items it skipped for naming none.
+ */
+export const feedCheckSchema = z
+  .object({
+    title: z.string().min(1).nullable(),
+    stories: z.array(
+      z.object({
+        published_at: z.iso.datetime({ offset: true }),
+        type: z.enum(['news', 'transfer', 'rumour']),
+        headline: z.string().min(1),
+        url: z.url({ protocol: /^https?$/ }),
+        club: z.string().min(1),
+        competition: z.string().min(1),
+      }),
+    ),
+    skipped: z.object({ untagged: count }),
+  })
+  .transform(({ title, stories, skipped }) => ({
+    title,
+    stories: stories.map(({ published_at, ...story }) => ({ ...story, publishedAt: published_at })),
+    skipped,
+  }));

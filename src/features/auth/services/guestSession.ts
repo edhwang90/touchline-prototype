@@ -75,8 +75,8 @@ export const isGuest = () => guestSession.isActive();
  */
 export const isLocalUser = () => env.useMocks || isGuest();
 
-/** The local user's own tables, one per per-user Supabase table. */
-export type LocalUserTableName = 'follows' | 'pins' | 'sources' | 'creators';
+/** The local user's own tables: one per per-user Supabase table, and their own feeds. */
+export type LocalUserTableName = 'follows' | 'pins' | 'sources' | 'creators' | 'feeds';
 
 /** One of the local user's own tables, as returned by `localUserTable`. */
 export interface LocalUserTable<Row> {

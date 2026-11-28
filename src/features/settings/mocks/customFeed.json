@@ -1,0 +1,38 @@
+{
+  "title": "Matchday Wire",
+  "stories": [
+    {
+      "published_at": "2026-11-28T12:45:00Z",
+      "type": "news",
+      "headline": "Five quotes that mattered from the Liverpool press conference",
+      "url": "https://matchday-wire.example/liverpool-press-conference",
+      "club": "Liverpool",
+      "competition": "Premier League"
+    },
+    {
+      "published_at": "2026-11-28T10:20:00Z",
+      "type": "rumour",
+      "headline": "Real Madrid weigh a January move for a Serie A full-back",
+      "url": "https://matchday-wire.example/real-madrid-full-back",
+      "club": "Real Madrid",
+      "competition": "La Liga"
+    },
+    {
+      "published_at": "2026-11-27T19:30:00Z",
+      "type": "transfer",
+      "headline": "Liverpool complete a deal for a teenage forward",
+      "url": "https://matchday-wire.example/liverpool-teenage-forward",
+      "club": "Liverpool",
+      "competition": "Champions League"
+    },
+    {
+      "published_at": "2026-11-27T08:15:00Z",
+      "type": "news",
+      "headline": "Napoli unbeaten in eight after a late winner",
+      "url": "https://matchday-wire.example/napoli-unbeaten",
+      "club": "Napoli",
+      "competition": "Serie A"
+    }
+  ],
+  "skipped": { "no_link": 0, "no_title": 0, "too_old": 3, "untagged": 2 }
+}
