@@ -51,8 +51,10 @@ export const FollowModal = ({
         <ul className="follow-modal-list">
           {suggestions.map((s) => (
             <li key={s.id} className="follow-modal-item">
-              <span className="follow-modal-name">{s.name}</span>
-              <span className="follow-modal-kind">{s.kindLabel}</span>
+              <span className="follow-modal-about">
+                <span className="follow-modal-name">{s.name}</span>
+                <span className="follow-modal-kind">{s.kindLabel}</span>
+              </span>
               <button
                 type="button"
                 className="follow-modal-follow"
