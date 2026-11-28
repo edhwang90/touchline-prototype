@@ -1,18 +1,54 @@
-import { useInfiniteQuery } from '@tanstack/react-query';
+import { useInfiniteQuery, useQueries, useQuery } from '@tanstack/react-query';
 import { useFollowTargets } from '@/features/following';
+import { customFeedsKeys, customFeedsService } from '@/features/settings';
 import { useFeedFiltersStore } from '@/store';
-import { FEED_MORE_SIZE, feedService } from '../services/feedService';
-import type { FeedFilter, FeedState } from '../types/feed.types';
+import { FEED_MORE_SIZE, feedService, toOwnStories } from '../services/feedService';
+import type { FeedFilter, FeedState, Story } from '../types/feed.types';
 
 /** Query keys for the feed. */
 export const feedKeys = {
   all: ['feed'] as const,
   list: (filter: FeedFilter, about: readonly string[]) => ['feed', filter, about] as const,
+  /** One of the user's own feeds, read through read-feed. */
+  own: (url: string) => ['feed', 'own', url] as const,
+};
+
+// ingest-feeds reads the catalog every 15 minutes, so the user's own feeds are read as often.
+const OWN_FEED_STALE_MS = 15 * 60 * 1000;
+
+/**
+ * Merges the server's loaded stories with the user's own feeds' stories, newest first. An own story
+ * whose URL a server story or an earlier own story already has is dropped: the server copy wins.
+ * While the server has more pages, own stories older than its oldest loaded story wait, so a later
+ * page never lands above what's shown. `ownTotal` counts every own story kept, shown or waiting.
+ */
+export const mergeStories = (
+  server: Story[],
+  own: Story[],
+  hasMore: boolean,
+): { stories: Story[]; ownTotal: number } => {
+  const seen = new Set(server.map((story) => story.url));
+  const unique = own.filter((story) => {
+    if (seen.has(story.url)) return false;
+    seen.add(story.url);
+    return true;
+  });
+  const oldest = server.at(-1);
+  const cutoff = hasMore && oldest ? Date.parse(oldest.publishedAt) : -Infinity;
+  const shown = unique.filter((story) => Date.parse(story.publishedAt) >= cutoff);
+  return {
+    // A stable sort, so a server story stays above an own story published at the same time.
+    stories: [...server, ...shown].sort(
+      (a, b) => Date.parse(b.publishedAt) - Date.parse(a.publishedAt),
+    ),
+    ownTotal: unique.length,
+  };
 };
 
 /**
- * Feed stories for the current type filter and rail selection, loaded a page at a time. Everything
- * means everything the user follows, so following or unfollowing changes the key and refetches.
+ * Feed stories for the current type filter and rail selection, loaded a page at a time, with the
+ * stories of the user's own feeds mixed in. Everything means everything the user follows, so
+ * following or unfollowing changes the key and refetches.
  */
 export const useFeed = (): FeedState => {
   const filter = useFeedFiltersStore((state) => state.type);
@@ -30,8 +66,26 @@ export const useFeed = (): FeedState => {
     enabled: follows.status === 'ready',
   });
 
-  const stories = query.data?.pages.flatMap((page) => page.stories) ?? [];
-  const total = query.data?.pages[0]?.total ?? 0;
+  const ownFeeds = useQuery({ queryKey: customFeedsKeys.all, queryFn: customFeedsService.list });
+  const enabledFeeds = (ownFeeds.data ?? []).filter((feed) => feed.enabled);
+  // A feed that can't be read is left out: Home shows everything else.
+  const ownReads = useQueries({
+    queries: enabledFeeds.map((feed) => ({
+      queryKey: feedKeys.own(feed.url),
+      queryFn: () => customFeedsService.getStories(feed.url),
+      staleTime: OWN_FEED_STALE_MS,
+    })),
+  });
+  const ownStories = enabledFeeds.flatMap((feed, i) =>
+    toOwnStories(feed, ownReads[i]?.data ?? [], filter, about),
+  );
+
+  const { stories, ownTotal } = mergeStories(
+    query.data?.pages.flatMap((page) => page.stories) ?? [],
+    ownStories,
+    query.hasNextPage,
+  );
+  const total = (query.data?.pages[0]?.total ?? 0) + ownTotal;
   const failed = follows.status === 'error' || query.isError;
 
   return {

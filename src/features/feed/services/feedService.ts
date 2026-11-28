@@ -1,6 +1,11 @@
 import { env } from '@/config/env';
 import { isGuest } from '@/features/auth';
-import { type NewsSource, newsSourcesService } from '@/features/settings';
+import {
+  type CustomFeed,
+  type CustomFeedStory,
+  type NewsSource,
+  newsSourcesService,
+} from '@/features/settings';
 import { supabase } from '@/lib/supabase';
 import type { Database } from '@/types/database.types';
 import storyRows from '../mocks/stories.json';
@@ -45,6 +50,27 @@ export const toMyStories = (rows: StoryTableRow[], sources: NewsSource[]): Story
     if (!source?.addedAt || !source.enabled) return [];
     return [{ ...row, source_name: source.name, source_rating: source.rating }];
   });
+
+/**
+ * One of the user's own feeds' stories as parsed feed stories, named and rated the user's way, kept
+ * to `filter` and to the clubs and leagues in `about`, as a server page is.
+ */
+export const toOwnStories = (
+  feed: CustomFeed,
+  rows: CustomFeedStory[],
+  filter: FeedFilter,
+  about: readonly string[],
+): Story[] =>
+  rows
+    .filter((row) => filter === 'all' || row.type === filter)
+    .filter((row) => about.includes(row.club) || about.includes(row.competition))
+    .map((row) =>
+      storySchema.parse({
+        ...row,
+        id: `${feed.id}:${row.url}`,
+        source: { name: feed.name, rating: feed.rating },
+      }),
+    );
 
 const toPage = (rows: StoryRow[], total: number, offset: number): FeedPage => {
   const next = offset + rows.length;

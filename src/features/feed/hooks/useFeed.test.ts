@@ -2,10 +2,68 @@ import { act, renderHook, waitFor } from '@testing-library/react';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { guestSession } from '@/features/auth';
 import { useFollow } from '@/features/following';
-import { newsSourcesService } from '@/features/settings';
+import { customFeedsService, newsSourcesService } from '@/features/settings';
 import { useFeedFiltersStore } from '@/store';
 import { createQueryWrapper } from '@/test/renderWithProviders';
-import { useFeed } from './useFeed';
+import type { Story } from '../types/feed.types';
+import { mergeStories, useFeed } from './useFeed';
+
+const story = (id: string, publishedAt: string, url = `https://${id}.example/`): Story => ({
+  id,
+  publishedAt,
+  type: 'news',
+  headline: id,
+  url,
+  club: 'Liverpool',
+  competition: 'Premier League',
+  source: { name: 'Source', rating: 3 },
+});
+
+describe('mergeStories', () => {
+  const server = [
+    story('s1', '2026-11-28T12:00:00+00:00'),
+    story('s2', '2026-11-28T09:00:00+00:00'),
+    story('s3', '2026-11-27T18:00:00+00:00'),
+  ];
+
+  it('mixes the user’s own stories in by date, newest first, the server’s first on a tie', () => {
+    const own = [
+      story('o-tie', '2026-11-28T09:00:00.000Z'),
+      story('o-new', '2026-11-28T13:30:00.000Z'),
+      story('o-mid', '2026-11-28T10:00:00Z'),
+    ];
+    const { stories, ownTotal } = mergeStories(server, own, false);
+    expect(stories.map((s) => s.id)).toEqual(['o-new', 's1', 'o-mid', 's2', 'o-tie', 's3']);
+    expect(ownTotal).toBe(3);
+  });
+
+  it('drops an own story the server or another own feed already has', () => {
+    const own = [
+      story('o-copy-of-s2', '2026-11-28T09:30:00Z', server[1]!.url!),
+      story('o-first', '2026-11-28T11:00:00Z', 'https://shared.example/'),
+      story('o-second', '2026-11-28T11:00:00Z', 'https://shared.example/'),
+    ];
+    const { stories, ownTotal } = mergeStories(server, own, false);
+    expect(stories.map((s) => s.id)).toEqual(['s1', 'o-first', 's2', 's3']);
+    expect(ownTotal).toBe(1);
+  });
+
+  it('holds back own stories older than the oldest loaded server story until the last page', () => {
+    const own = [story('o-new', '2026-11-28T10:00:00Z'), story('o-old', '2026-11-20T10:00:00Z')];
+    const more = mergeStories(server, own, true);
+    expect(more.stories.map((s) => s.id)).toEqual(['s1', 'o-new', 's2', 's3']);
+    // Still counted, so the total and Load more include it.
+    expect(more.ownTotal).toBe(2);
+
+    const last = mergeStories(server, own, false);
+    expect(last.stories.map((s) => s.id)).toEqual(['s1', 'o-new', 's2', 's3', 'o-old']);
+  });
+
+  it('shows only own stories when the server has none', () => {
+    const own = [story('o-1', '2026-11-28T10:00:00Z')];
+    expect(mergeStories([], own, false).stories).toEqual(own);
+  });
+});
 
 const loadRumours = async () => {
   useFeedFiltersStore.setState({ type: 'rumour' });
@@ -101,5 +159,45 @@ describe('useFeed', () => {
     await waitFor(() => expect(result.current.status).toBe('ready'));
     expect(result.current.total).toBe(6);
     expect(result.current.stories.every((story) => story.type === 'rumour')).toBe(true);
+  });
+
+  it('mixes in the user’s own feeds’ stories about what they follow, named and rated their way', async () => {
+    // The mock admin's feeds last for the file, so this test removes what it adds.
+    const wire = await customFeedsService.add({
+      url: 'https://matchday-wire.example/rss',
+      name: 'My wire',
+      rating: 4,
+    });
+    const broken = await customFeedsService.add({
+      url: 'https://broken.example/rss',
+      name: 'Broken',
+      rating: 3,
+    });
+    const paused = await customFeedsService.add({
+      url: 'https://paused.example/rss',
+      name: 'Paused feed',
+      rating: 3,
+    });
+    await customFeedsService.update(paused.id, { enabled: false });
+    try {
+      const { result } = renderHook(() => useFeed(), { wrapper: createQueryWrapper() });
+      await waitFor(() => expect(result.current.total).toBe(24));
+
+      expect(
+        result.current.stories
+          .filter((s) => s.source.name === 'My wire')
+          .map((s) => `${s.club} ${s.source.rating}`),
+      ).toEqual(['Liverpool 4', 'Real Madrid 4', 'Liverpool 4']);
+      // The mock feed's Napoli story is about nothing the admin follows.
+      expect(result.current.stories.some((s) => s.club === 'Napoli')).toBe(false);
+      expect(result.current.stories.some((s) => s.source.name === 'Paused feed')).toBe(false);
+      // A feed that can't be read is left out without failing Home.
+      expect(result.current.status).toBe('ready');
+      expect(result.current.stories).toHaveLength(13);
+      const dates = result.current.stories.map((s) => Date.parse(s.publishedAt));
+      expect(dates).toEqual(dates.toSorted((a, b) => b - a));
+    } finally {
+      for (const feed of [wire, broken, paused]) await customFeedsService.remove(feed.id);
+    }
   });
 });

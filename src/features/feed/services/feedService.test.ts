@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { guestSession } from '@/features/auth';
-import { newsSourcesService } from '@/features/settings';
-import { feedService } from './feedService';
+import { type CustomFeed, customFeedsService, newsSourcesService } from '@/features/settings';
+import { feedService, toOwnStories } from './feedService';
 
 // What the mock admin follows: every mock story is about one of these.
 const MOCK_FOLLOWS = ['Liverpool', 'Real Madrid', 'Premier League', 'La Liga', 'Champions League'];
@@ -50,5 +50,33 @@ describe('feedService on mocks', () => {
 
   it('is empty when given nothing to show', async () => {
     expect((await feedService.getStories('all', [], 0)).total).toBe(0);
+  });
+});
+
+describe('toOwnStories', () => {
+  it('names and rates an own feed’s stories the user’s way, kept to the type and the follows', async () => {
+    const feed: CustomFeed = {
+      id: 'custom:1',
+      url: 'https://matchday-wire.example/rss',
+      name: 'My wire',
+      rating: 2,
+      enabled: true,
+      addedAt: '2026-11-28T09:00:00Z',
+    };
+    const rows = await customFeedsService.getStories(feed.url);
+    expect(toOwnStories(feed, rows, 'rumour', MOCK_FOLLOWS)).toEqual([
+      {
+        id: 'custom:1:https://matchday-wire.example/real-madrid-full-back',
+        publishedAt: '2026-11-28T10:20:00Z',
+        type: 'rumour',
+        headline: 'Real Madrid weigh a January move for a Serie A full-back',
+        url: 'https://matchday-wire.example/real-madrid-full-back',
+        club: 'Real Madrid',
+        competition: 'La Liga',
+        source: { name: 'My wire', rating: 2 },
+      },
+    ]);
+    expect(toOwnStories(feed, rows, 'all', ['Serie A']).map((s) => s.club)).toEqual(['Napoli']);
+    expect(toOwnStories(feed, rows, 'all', [])).toEqual([]);
   });
 });
