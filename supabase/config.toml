@@ -2,6 +2,12 @@
 
 # pg_cron calls ingest-feeds with the "cron" secret key, which isn't a JWT, so the platform's JWT
 # check is off and the function checks the key itself (withSupabase, auth 'secret:cron'), as
-# Supabase documents for scheduled functions. Every other function keeps verify_jwt on.
+# Supabase documents for scheduled functions.
 [functions.ingest-feeds]
+verify_jwt = false
+
+# Guests call read-feed with only the publishable key, which isn't a JWT either, so the function
+# checks that key itself (withSupabase, auth 'publishable:*'). Every other function keeps
+# verify_jwt on.
+[functions.read-feed]
 verify_jwt = false

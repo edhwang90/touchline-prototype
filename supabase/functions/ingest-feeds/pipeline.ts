@@ -30,21 +30,23 @@ export interface FeedStories {
   skipped: Record<SkipReason, number>;
 }
 
+/** A story built from a feed item: a `stories` row without its source. */
+export type FeedStory = Omit<StoryRow, 'source_id'>;
+
 const MAX_AGE_MS = 30 * 24 * 60 * 60 * 1000;
 
 /**
- * Builds the stories rows for one source's feed items. Skips items with no link or title, items
- * older than 30 days, and items the tagger can't tag. An item with no date, a date that doesn't
- * parse, or a date in the future is published `now`.
+ * Builds the stories for one feed's items. Skips items with no link or title, items older than
+ * 30 days, and items the tagger can't tag. An item with no date, a date that doesn't parse, or a
+ * date in the future is published `now`.
  */
-export const toStoryRows = (
+export const toStories = (
   items: FeedItem[],
-  source: Source,
   tag: (item: FeedItem) => Tag | null,
   now: Date,
-): FeedStories => {
+): { stories: FeedStory[]; skipped: Record<SkipReason, number> } => {
   const skipped: Record<SkipReason, number> = { no_link: 0, no_title: 0, too_old: 0, untagged: 0 };
-  const rows: StoryRow[] = [];
+  const stories: FeedStory[] = [];
   for (const item of items) {
     if (!item.url) {
       skipped.no_link++;
@@ -65,17 +67,27 @@ export const toStoryRows = (
       skipped.untagged++;
       continue;
     }
-    rows.push({
+    stories.push({
       published_at: new Date(published).toISOString(),
       type: classify(item),
       headline: item.title,
       url: item.url,
       club: storyTag.club,
       competition: storyTag.competition,
-      source_id: source.id,
     });
   }
-  return { rows, skipped };
+  return { stories, skipped };
+};
+
+/** Builds the stories rows for one source's feed items, skipping the items `toStories` skips. */
+export const toStoryRows = (
+  items: FeedItem[],
+  source: Source,
+  tag: (item: FeedItem) => Tag | null,
+  now: Date,
+): FeedStories => {
+  const { stories, skipped } = toStories(items, tag, now);
+  return { rows: stories.map((story) => ({ ...story, source_id: source.id })), skipped };
 };
 
 /** Narrows `news_sources` rows read from the database into sources. */
