@@ -13,7 +13,7 @@
 // Floats over the panels. Modals are native <dialog>s in the top layer, so they still cover it.
 .main-layout-feedback {
   position: fixed;
-  right: var(--space-lg);
+  left: var(--space-lg);
   bottom: var(--space-lg);
   padding: var(--space-sm) var(--space-md);
   background: var(--color-surface);
