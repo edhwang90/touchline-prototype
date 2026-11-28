@@ -30,12 +30,20 @@ describe('PrivacyPage', () => {
     vi.restoreAllMocks();
   });
 
-  it('opens signed out, marked as a placeholder until the real text is in', () => {
+  it('opens signed out and shows the whole policy', () => {
     const router = visit('/privacy');
     expect(router.state.location.pathname).toBe('/privacy');
-    expect(screen.getByRole('heading', { level: 1, name: 'Privacy' })).toBeInTheDocument();
-    expect(screen.getByRole('note')).toHaveTextContent('Placeholder text.');
-    expect(screen.getByText(PRIVACY_POLICY.paragraphs[0] ?? '')).toBeInTheDocument();
+    expect(screen.getByRole('heading', { level: 1, name: 'Privacy Policy' })).toBeInTheDocument();
+    expect(screen.getByText(PRIVACY_POLICY.effectiveDate, { exact: false })).toBeInTheDocument();
+    expect(screen.getAllByRole('heading', { level: 2 }).map((h) => h.textContent)).toEqual(
+      PRIVACY_POLICY.sections.map((s) => s.heading),
+    );
+    expect(screen.getAllByRole('list')).toHaveLength(3);
+    expect(screen.getByRole('link', { name: PRIVACY_POLICY.contactEmail })).toHaveAttribute(
+      'href',
+      `mailto:${PRIVACY_POLICY.contactEmail}`,
+    );
+    expect(screen.queryByRole('note')).not.toBeInTheDocument();
   });
 
   it('while a signed-in page sends a signed-out visitor to sign in', () => {

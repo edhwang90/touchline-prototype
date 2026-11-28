@@ -1,5 +1,3 @@
-@use '@/assets/styles/mixins' as *;
-
 // Outside MainLayout, so it scrolls the window like the sign-in page.
 .privacy-page {
   display: flex;
@@ -37,18 +35,32 @@
   letter-spacing: -0.01em;
 }
 
-.privacy-page-placeholder {
-  @include info-note;
-
-  margin-top: var(--space-md);
+.privacy-page-heading {
+  margin-top: var(--space-xl);
+  font-size: var(--text-lg);
   font-weight: 600;
 }
 
-.privacy-page-text {
+.privacy-page-text,
+.privacy-page-list {
   margin-top: var(--space-md);
   font-size: var(--text-md);
   line-height: 1.6;
   color: var(--color-text-secondary);
+
+  strong {
+    font-weight: 600;
+    color: var(--color-text);
+  }
+}
+
+.privacy-page-list {
+  padding-left: var(--space-lg);
+  list-style: disc;
+
+  li + li {
+    margin-top: var(--space-xs);
+  }
 }
 
 .privacy-page-back {
