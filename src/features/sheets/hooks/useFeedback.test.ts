@@ -44,7 +44,9 @@ describe('buildFeedbackDashboard', () => {
     expect(feedbackDashboardFixture.stats).toEqual([
       { label: 'Responses', value: '14', unit: null },
       { label: 'Last 7 days', value: '8', unit: null },
-      { label: 'How would you rate Touchline?', value: '4.1', unit: 'average out of 5' },
+      // Cards use the short labels picked for these questions.
+      { label: 'App usefulness', value: '7.6', unit: 'average out of 10' },
+      { label: 'Overall feeling', value: '4.1', unit: 'average out of 5' },
     ]);
   });
 
@@ -56,29 +58,90 @@ describe('buildFeedbackDashboard', () => {
     expect(perDay.reduce((sum, bar) => sum + bar.count, 0)).toBe(14);
   });
 
-  it('charts a rating’s whole scale in order, and choices most picked first', () => {
-    const [rating, choice] = feedbackDashboardFixture.breakdowns;
-    expect(rating?.bars).toEqual([
+  it('charts each question its own way, in the form’s order', () => {
+    const charts = feedbackDashboardFixture.breakdowns.map((b) => `${b.chart}: ${b.question}`);
+    expect(charts).toEqual([
+      'column: How useful does this app feel?',
+      'pie: What are you most interested in, regarding soccer?',
+      'wordcloud: What else would you like to see?',
+      'column: What is your overall feeling about this app?',
+    ]);
+  });
+
+  it('draws a rating’s whole scale in order, zeros included', () => {
+    const feeling = feedbackDashboardFixture.breakdowns[3];
+    expect(feeling?.bars).toEqual([
       { label: '1', count: 0 },
       { label: '2', count: 1 },
       { label: '3', count: 2 },
       { label: '4', count: 6 },
       { label: '5', count: 5 },
     ]);
-    expect(choice?.bars.map((bar) => `${bar.label} ${bar.count}`)).toEqual([
-      'Live scores 4',
-      'News feed 4',
-      'Rumors 3',
-      'Something else 3',
+    // A rating past 5 is out of 10.
+    expect(feedbackDashboardFixture.breakdowns[0]?.bars).toHaveLength(10);
+  });
+
+  it('slices the interest question in the order options were first picked', () => {
+    const pie = feedbackDashboardFixture.breakdowns[1];
+    expect(pie?.bars.map((bar) => `${bar.label} ${bar.count}`)).toEqual([
+      'Active Games 4',
+      'General News 4',
+      'Rumors and Gossip 3',
+      'Scheduled Games 3',
     ]);
   });
 
-  it('lists written answers newest first, skipping responses with nothing written', () => {
-    const { columns, rows } = feedbackDashboardFixture.responses;
-    expect(columns).toEqual(['Submitted', 'Tell us more', 'Email (optional)']);
-    expect(rows).toHaveLength(10);
-    expect(rows[0]).toEqual(['Sat 28 Nov 15:42', 'Found a typo on the privacy page.', '']);
-    expect(rows.at(-1)?.[0]).toBe('Thu 5 Nov 09:12');
+  it('clouds the words of written answers by how many responses use them', () => {
+    const words = feedbackDashboardFixture.breakdowns[2]?.bars ?? [];
+    expect(words.slice(0, 5).map((w) => `${w.label} ${w.count}`)).toEqual([
+      'clubs 2',
+      'scores 2',
+      'transfer 2',
+      'rumors 2',
+      'goal 1',
+    ]);
+    // Filler words, and anything under three letters, say nothing.
+    const labels = words.map((w) => w.label);
+    for (const filler of ['more', 'the', 'for', "don't", 'a', 'i']) {
+      expect(labels).not.toContain(filler);
+    }
+  });
+
+  it('pies the interest question even before answers repeat, and folds past six into Other', () => {
+    const interest = 'What are you most interested in, regarding soccer?';
+    // The real sheet: four answers, all different, which on their own would read as text.
+    const four = ['General News', 'Active Games', 'Rumors and Gossip', 'Scheduled Games'];
+    const early = buildFeedbackDashboard(
+      { columns: [interest], rows: four.map((a) => [a]) },
+      FEEDBACK_NOW,
+      'UTC',
+    );
+    expect(early.breakdowns).toMatchObject([{ chart: 'pie', question: interest }]);
+
+    const eight = ['A', 'B', 'B', 'C', 'C', 'C', 'D', 'E', 'F', 'G', 'H'].map((a) => [a]);
+    const folded = buildFeedbackDashboard({ columns: [interest], rows: eight }, FEEDBACK_NOW);
+    expect(folded.breakdowns[0]?.bars.map((b) => `${b.label} ${b.count}`)).toEqual([
+      'A 1',
+      'B 2',
+      'C 3',
+      'D 1',
+      'E 1',
+      'Other 3',
+    ]);
+  });
+
+  it('still bars any other multiple-choice question, most picked first', () => {
+    const sheet = { columns: ['About'], rows: [['Bug'], ['Idea'], ['Bug'], ['Idea'], ['Bug']] };
+    expect(buildFeedbackDashboard(sheet, FEEDBACK_NOW).breakdowns).toEqual([
+      {
+        question: 'About',
+        chart: 'bar',
+        bars: [
+          { label: 'Bug', count: 3 },
+          { label: 'Idea', count: 2 },
+        ],
+      },
+    ]);
   });
 
   it('puts each response on its day in the user’s time zone', () => {
@@ -94,19 +157,16 @@ describe('buildFeedbackDashboard', () => {
     const dashboard = buildFeedbackDashboard(sheet, FEEDBACK_NOW, 'UTC');
     expect(dashboard.perDay).toBeNull();
     expect(dashboard.stats.map((stat) => stat.label)).toEqual(['Responses']);
-    // Without dates, the newest is the last row the form added.
-    expect(dashboard.responses.rows).toEqual([['Second'], ['First']]);
   });
 });
 
 describe('useFeedback', () => {
-  it('loads the mock sheet, then pages the written answers five at a time', async () => {
+  it('loads the mock sheet into a dashboard', async () => {
     const { result } = renderHook(() => useFeedback(), { wrapper: createQueryWrapper() });
     expect(result.current.status).toBe('loading');
     await waitFor(() => expect(result.current.status).toBe('ready'));
     if (result.current.status !== 'ready') return;
     expect(result.current.dashboard.total).toBe(14);
-    expect(result.current.responseRows).toHaveLength(5);
-    expect(result.current.pagination).toMatchObject({ page: 0, pageCount: 2, total: 10 });
+    expect(result.current.dashboard.breakdowns).toHaveLength(4);
   });
 });

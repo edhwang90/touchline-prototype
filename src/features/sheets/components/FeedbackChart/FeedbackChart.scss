@@ -49,6 +49,26 @@
   }
 }
 
+// A pie's slices are categories: the theme's category colors, in their fixed order, with a 2px
+// surface gap between slices.
+.feedback-chart-pie {
+  --highcharts-color-0: var(--color-category-1);
+  --highcharts-color-1: var(--color-category-2);
+  --highcharts-color-2: var(--color-category-3);
+  --highcharts-color-3: var(--color-category-4);
+  --highcharts-color-4: var(--color-category-5);
+  --highcharts-color-5: var(--color-category-6);
+
+  .highcharts-pie-series .highcharts-point {
+    stroke-width: 2px;
+  }
+}
+
+// A word cloud's words are text: size says how often, so they wear the text color.
+.feedback-chart-wordcloud {
+  --highcharts-color-0: var(--color-text);
+}
+
 .feedback-chart-title {
   margin-bottom: var(--space-sm);
   font-size: var(--text-md);

@@ -38,4 +38,33 @@ describe('FeedbackChart', () => {
     expect(within(table).getByRole('row', { name: 'Live scores 4' })).toBeInTheDocument();
     expect(within(table).getByRole('row', { name: 'Rumors 3' })).toBeInTheDocument();
   });
+
+  // jsdom measures no text, so slice labels and word placement are checked in a browser instead.
+  it('draws a pie with a legend of its options, and the counts as a table', async () => {
+    const { container } = render(
+      <FeedbackChart title="Interests" type="pie" barLabel="Answer" bars={BARS} />,
+    );
+    expect(screen.getByRole('figure', { name: 'Interests' })).toHaveClass('feedback-chart-pie');
+    expect(container.querySelector('.highcharts-pie-series')).toBeInTheDocument();
+    expect(container.querySelector('.highcharts-legend')).toHaveTextContent('Live scoresRumors');
+    await userEvent.click(screen.getByText('Show as table'));
+    expect(screen.getByRole('row', { name: 'Live scores 4' })).toBeInTheDocument();
+  });
+
+  it('draws a word cloud, with each word’s count as a table', async () => {
+    const words = [
+      { label: 'transfers', count: 3 },
+      { label: 'alerts', count: 1 },
+    ];
+    const { container } = render(
+      <FeedbackChart title="What else?" type="wordcloud" barLabel="Word" bars={words} />,
+    );
+    expect(screen.getByRole('figure', { name: 'What else?' })).toHaveClass(
+      'feedback-chart-wordcloud',
+    );
+    expect(container.querySelector('.highcharts-wordcloud-series')).toBeInTheDocument();
+    await userEvent.click(screen.getByText('Show as table'));
+    expect(screen.getByRole('columnheader', { name: 'Word' })).toBeInTheDocument();
+    expect(screen.getByRole('row', { name: 'transfers 3' })).toBeInTheDocument();
+  });
 });

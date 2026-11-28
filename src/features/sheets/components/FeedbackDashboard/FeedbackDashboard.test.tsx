@@ -1,17 +1,13 @@
 import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
-import { paginate } from '@/features/settings';
 import type { FeedbackState } from '../../hooks/useFeedback';
 import { feedbackDashboardFixture } from '../../mocks/fixtures';
 import { FeedbackDashboard } from './FeedbackDashboard';
 
-const ready = (page = 0): FeedbackState & { status: 'ready' } => ({
+const ready = (dashboard = feedbackDashboardFixture): FeedbackState => ({
   status: 'ready',
-  dashboard: feedbackDashboardFixture,
-  responseRows: feedbackDashboardFixture.responses.rows.slice(page * 5, page * 5 + 5),
-  pagination: paginate(feedbackDashboardFixture.responses.rows.length, page),
-  setPage: vi.fn(),
+  dashboard,
 });
 
 describe('FeedbackDashboard', () => {
@@ -22,33 +18,34 @@ describe('FeedbackDashboard', () => {
       within(stats)
         .getAllByRole('listitem')
         .map((tile) => tile.textContent),
-    ).toEqual(['Responses14', 'Last 7 days8', 'How would you rate Touchline?4.1average out of 5']);
+    ).toEqual([
+      'Responses14',
+      'Last 7 days8',
+      'App usefulness7.6average out of 10',
+      'Overall feeling4.1average out of 5',
+    ]);
   });
 
-  it('draws a chart for the days and for each rating or choice question', () => {
+  it('draws a chart for the days and for each question', () => {
     render(<FeedbackDashboard feedback={ready()} />);
-    expect(
-      screen.getByRole('figure', { name: 'Responses per day, last 30 days' }),
-    ).toBeInTheDocument();
-    expect(
-      screen.getByRole('figure', { name: 'How would you rate Touchline?' }),
-    ).toBeInTheDocument();
-    expect(
-      screen.getByRole('figure', { name: 'What is your feedback about?' }),
-    ).toBeInTheDocument();
-  });
-
-  it('lists written responses newest first, five to a page', async () => {
-    const feedback = ready();
-    render(<FeedbackDashboard feedback={feedback} />);
-    const table = within(screen.getByRole('region', { name: 'Written responses' })).getByRole(
-      'table',
-    );
-    const rows = within(table).getAllByRole('row');
-    expect(rows).toHaveLength(6);
-    expect(rows[1]).toHaveTextContent('Sat 28 Nov 15:42Found a typo on the privacy page.');
-    await userEvent.click(screen.getByRole('button', { name: 'Next page' }));
-    expect(feedback.setPage).toHaveBeenCalledWith(1);
+    expect(screen.getAllByRole('figure').map((figure) => figure.getAttribute('class'))).toEqual([
+      'feedback-chart feedback-chart-column',
+      'feedback-chart feedback-chart-column',
+      'feedback-chart feedback-chart-pie',
+      'feedback-chart feedback-chart-wordcloud',
+      'feedback-chart feedback-chart-column',
+    ]);
+    for (const name of [
+      'Responses per day, last 30 days',
+      'How useful does this app feel?',
+      'What are you most interested in, regarding soccer?',
+      'What else would you like to see?',
+      'What is your overall feeling about this app?',
+    ]) {
+      expect(screen.getByRole('figure', { name })).toBeInTheDocument();
+    }
+    // The written answers are in the word cloud, not listed in a table of their own.
+    expect(screen.queryByRole('region', { name: 'Written responses' })).not.toBeInTheDocument();
   });
 
   it('says when it is loading, empty, or failed, and retries', async () => {
@@ -56,7 +53,7 @@ describe('FeedbackDashboard', () => {
     expect(screen.getByRole('status')).toHaveTextContent('Loading feedback…');
 
     const empty = { ...feedbackDashboardFixture, total: 0 };
-    rerender(<FeedbackDashboard feedback={{ ...ready(), dashboard: empty }} />);
+    rerender(<FeedbackDashboard feedback={ready(empty)} />);
     expect(screen.getByText(/No feedback yet/)).toBeInTheDocument();
 
     const retry = vi.fn();

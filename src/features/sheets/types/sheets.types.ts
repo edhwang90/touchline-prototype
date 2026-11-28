@@ -23,11 +23,17 @@ export interface FeedbackStat {
   unit: string | null;
 }
 
-/** A chart of the answers to one rating or multiple-choice question. */
+/**
+ * How a question's answers are drawn. column: a rating's whole scale in order. bar: options, most
+ * picked first. pie: one pick per response, as shares. wordcloud: the words in written answers.
+ */
+export type ChartForm = 'column' | 'bar' | 'pie' | 'wordcloud';
+
+/** A chart of the answers to one question. */
 export interface Breakdown {
   question: string;
-  kind: 'rating' | 'choice';
-  /** A rating's whole scale in order. A choice's options, most picked first. */
+  chart: ChartForm;
+  /** What each bar, slice or word counts, in the order the chart draws them. */
   bars: Bar[];
 }
 
@@ -38,6 +44,4 @@ export interface FeedbackDashboard {
   /** Responses per day, oldest first, ending today. Null when no column holds dates. */
   perDay: Bar[] | null;
   breakdowns: Breakdown[];
-  /** Written answers, newest first: "Submitted" when a column holds dates, then each text column. */
-  responses: { columns: string[]; rows: string[][] };
 }

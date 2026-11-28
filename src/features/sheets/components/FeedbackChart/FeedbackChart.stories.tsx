@@ -1,8 +1,13 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { feedbackDashboardFixture } from '../../mocks/fixtures';
+import type { ChartForm } from '../../types/sheets.types';
 import { FeedbackChart } from './FeedbackChart';
 
-const [rating, choice] = feedbackDashboardFixture.breakdowns;
+const chartOf = (form: ChartForm) =>
+  feedbackDashboardFixture.breakdowns.find((breakdown) => breakdown.chart === form);
+const rating = chartOf('column');
+const pie = chartOf('pie');
+const words = chartOf('wordcloud');
 
 const meta = {
   title: 'Sheets/FeedbackChart',
@@ -29,10 +34,30 @@ export const Rating: Story = {
 /** A multiple-choice question: options as bars, most picked first. */
 export const Choice: Story = {
   args: {
-    title: choice?.question ?? '',
+    title: 'What is your feedback about?',
     type: 'bar',
     barLabel: 'Answer',
-    bars: choice?.bars ?? [],
+    bars: [
+      { label: 'Live scores', count: 4 },
+      { label: 'News feed', count: 4 },
+      { label: 'Rumors', count: 3 },
+      { label: 'Something else', count: 3 },
+    ],
+  },
+};
+
+/** The interest question: each option's share, in category colors, labelled on the slice. */
+export const Pie: Story = {
+  args: { title: pie?.question ?? '', type: 'pie', barLabel: 'Answer', bars: pie?.bars ?? [] },
+};
+
+/** The "what else" question: words sized by how many responses use them. */
+export const WordCloud: Story = {
+  args: {
+    title: words?.question ?? '',
+    type: 'wordcloud',
+    barLabel: 'Word',
+    bars: words?.bars ?? [],
   },
 };
 
@@ -43,4 +68,6 @@ export const Empty: Story = {
 
 export const Dark: Story = { globals: { theme: 'dark' } };
 
-export const DarkChoice: Story = { args: Choice.args, globals: { theme: 'dark' } };
+export const DarkPie: Story = { args: Pie.args, globals: { theme: 'dark' } };
+
+export const DarkWordCloud: Story = { args: WordCloud.args, globals: { theme: 'dark' } };

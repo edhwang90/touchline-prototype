@@ -1,5 +1,4 @@
-import { useId } from 'react';
-import { Button, Pager } from '@/components/ui';
+import { Button } from '@/components/ui';
 import { type FeedbackState, PER_DAY_DAYS } from '../../hooks/useFeedback';
 import { FeedbackChart } from '../FeedbackChart';
 import './FeedbackDashboard.scss';
@@ -10,13 +9,8 @@ export interface FeedbackDashboardProps {
   feedback: FeedbackState;
 }
 
-/**
- * The Feedback dashboard: headline numbers, responses per day, a chart per rating or
- * multiple-choice question, and the written answers, newest first.
- */
+/** The Feedback dashboard: headline numbers, responses per day, and a chart per question. */
 export const FeedbackDashboard = ({ feedback }: FeedbackDashboardProps) => {
-  const responsesId = useId();
-
   if (feedback.status === 'loading') {
     return (
       <p className="feedback-dashboard-message" role="status">
@@ -34,7 +28,7 @@ export const FeedbackDashboard = ({ feedback }: FeedbackDashboardProps) => {
     );
   }
 
-  const { dashboard, responseRows, pagination, setPage } = feedback;
+  const { dashboard } = feedback;
 
   if (dashboard.total === 0) {
     return (
@@ -71,48 +65,11 @@ export const FeedbackDashboard = ({ feedback }: FeedbackDashboardProps) => {
             <FeedbackChart
               key={`${i}-${breakdown.question}`}
               title={breakdown.question}
-              type={breakdown.kind === 'rating' ? 'column' : 'bar'}
-              barLabel="Answer"
+              type={breakdown.chart}
+              barLabel={breakdown.chart === 'wordcloud' ? 'Word' : 'Answer'}
               bars={breakdown.bars}
             />
           ))}
-        </div>
-      )}
-
-      {dashboard.responses.rows.length > 0 && (
-        <div className="feedback-dashboard-responses">
-          <h3 id={responsesId} className="feedback-dashboard-heading">
-            Written responses
-          </h3>
-          {/* Focusable so keyboard users can scroll a table wider than the page. */}
-          <div
-            className="feedback-dashboard-table-scroll"
-            role="region"
-            aria-labelledby={responsesId}
-            tabIndex={0}
-          >
-            <table className="feedback-dashboard-table">
-              <thead>
-                <tr>
-                  {dashboard.responses.columns.map((column) => (
-                    <th key={column} scope="col">
-                      {column}
-                    </th>
-                  ))}
-                </tr>
-              </thead>
-              <tbody>
-                {responseRows.map((row, i) => (
-                  <tr key={`${pagination.page}-${i}`}>
-                    {row.map((cell, j) => (
-                      <td key={`${j}-${dashboard.responses.columns[j]}`}>{cell}</td>
-                    ))}
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-          <Pager label="Written response pages" {...pagination} onPageChange={setPage} />
         </div>
       )}
     </div>

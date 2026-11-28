@@ -47,6 +47,15 @@
   // Chart marks: the brand green, stepped per mode to pass the dataviz palette checks
   // (lightness band, chroma floor, 3:1 against this mode's surface).
   --color-chart: #0a7a33;
+  // Categories in a chart (pie slices), in this fixed order: the order keeps neighbours apart for
+  // color-blind readers. Validated adjacent and wrapped (last slice beside the first). Four fall
+  // under 3:1 on white, so every slice carries a direct label and the table view.
+  --color-category-1: #257de0;
+  --color-category-2: #f47230;
+  --color-category-3: #00b894;
+  --color-category-4: #f2a600;
+  --color-category-5: #ee7fac;
+  --color-category-6: #008a17;
 
   --color-star: #f2b705;
   --color-star-off: #cfc8de;
@@ -100,6 +109,12 @@
   --color-rumor-border: #5a3f8f;
 
   --color-chart: #23b64a;
+  --color-category-1: #338ced;
+  --color-category-2: #e76624;
+  --color-category-3: #00a888;
+  --color-category-4: #d28e05;
+  --color-category-5: #e24d8b;
+  --color-category-6: #0aac23;
 
   --color-star: #ffd23f;
   --color-star-off: #433860;

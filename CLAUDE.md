@@ -20,7 +20,7 @@ The visual reference is the Claude Design canvas "Touchline — Home screen dire
   * Account: Sign out for everyone, and "Delete my data" for guests
 * **Sign in** (`/sign-in`): "Continue as guest", or "Admin sign in" for a magic link behind Cloudflare Turnstile
 * **Privacy** (`/privacy`): public, linked from Sign in and Settings
-* **Administration** (`/administration`): admin only, linked from the header for the admin. Its Feedback section is a dashboard of the feedback form's Google Sheet: stat tiles, responses per day, a chart per rating or multiple-choice question, and the written responses.
+* **Administration** (`/administration`): admin only, linked from the header for the admin. Its Feedback section is a dashboard of the feedback form's Google Sheet: stat cards (App usefulness, Overall feeling), responses per day, and a chart per question (the interests question as a pie, the "what else" question as a word cloud).
 
 ## Folder Structure
 
@@ -244,7 +244,7 @@ Page/Component → query hook (useQuery/useMutation) → service → supabase | 
 * Guests delete their data in Settings → Account ("Delete my data"), confirmed by typing DELETE. It removes everything saved in this browser. A guest-role account gets "Delete my account" instead. The admin can't delete themselves there.
 * Privacy: a public `/privacy` page, linked from Sign in and Settings. Its text lives in `src/pages/PrivacyPage/privacyPolicy.ts` as structured sections (paragraphs, bullet lists, bold labels), effective November 28, 2026. Change the text there, and the effective date with it.
 * Appearance (theme, time zone, clock) belongs to the device, in `uiStore`, not to the account.
-* Feedback: the header's Feedback button opens a Tally form, and Tally writes each response to a Google Sheet. The Administration dashboard reads that sheet's first tab from the Google Sheets API and works out each column's kind from its title and answers (`classifyColumn`), so it follows edits to the form. Highcharts, its chart library, loads only with the Administration page. Highcharts is free for personal and non-commercial use, and commercial use needs a paid license.
+* Feedback: the header's Feedback button opens a Tally form, and Tally writes each response to a Google Sheet. The Administration dashboard reads that sheet's first tab from the Google Sheets API and works out each column's kind from its title and answers (`classifyColumn`), so it follows edits to the form. Hand-picked charts and card labels live in `QUESTIONS` (in `useFeedback`), by each question's exact title: rename a question in Tally and update it there. Pie slices use the `--color-category-*` tokens, in their fixed order. Highcharts, its chart library, loads only with the Administration page. Highcharts is free for personal and non-commercial use, and commercial use needs a paid license.
 * Hosting: the frontend is hosted on Google Firebase Hosting. Supabase hosts the backend.
 * Scores provider: API-Football, on the free plan (100 requests a day). `poll-scores` refreshes live scores every 15 minutes, and only while a followed match is live.
 * `ingest-feeds` runs every 15 minutes. It skips feed items that name no club in `follow_targets`, because every story needs a club and a competition. It writes stories only until rumor threads are built on API-Football squads. Two libraries are imported only inside the function, never in the app: its RSS parser, fast-xml-parser (through the function's `deno.json`), and `@supabase/server`, Supabase's helper for checking the cron key.
