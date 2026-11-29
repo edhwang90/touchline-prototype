@@ -8,12 +8,12 @@ afterEach(() => {
 });
 
 describe('lastFeedUpdate', () => {
-  it('rounds down to the last quarter hour', () => {
-    expect(lastFeedUpdate(new Date('2026-11-28T08:59:59Z')).toISOString()).toBe(
-      '2026-11-28T08:45:00.000Z',
+  it('rounds down to the last midnight UTC', () => {
+    expect(lastFeedUpdate(new Date('2026-11-28T23:59:59Z')).toISOString()).toBe(
+      '2026-11-28T00:00:00.000Z',
     );
-    expect(lastFeedUpdate(new Date('2026-11-28T09:00:00Z')).toISOString()).toBe(
-      '2026-11-28T09:00:00.000Z',
+    expect(lastFeedUpdate(new Date('2026-11-29T00:00:00Z')).toISOString()).toBe(
+      '2026-11-29T00:00:00.000Z',
     );
   });
 });
@@ -36,11 +36,10 @@ describe('formatUpdateTime', () => {
 describe('useFeedUpdated', () => {
   it('says when the feed last updated and how often, following the clock setting', () => {
     const { result } = renderHook(() => useFeedUpdated());
-    expect(result.current).toMatch(/^Last updated \d{2}:(00|15|30|45), in 15 minute intervals$/);
+    // Midnight UTC lands on :00, :30 or :45 in the device's time zone.
+    expect(result.current).toMatch(/^Last updated \d{2}:(00|30|45), once a day$/);
 
     act(() => useUiStore.setState({ clock: '12h' }));
-    expect(result.current).toMatch(
-      /^Last updated \d{2}:(00|15|30|45) (am|pm), in 15 minute intervals$/,
-    );
+    expect(result.current).toMatch(/^Last updated \d{2}:(00|30|45) (am|pm), once a day$/);
   });
 });
