@@ -14,7 +14,7 @@ export const feedKeys = {
   own: (url: string) => ['feed', 'own', url] as const,
 };
 
-// Own feeds are read live through read-feed, so they refresh every 15 minutes, more often than the catalog.
+// ingest-feeds reads the catalog every 15 minutes, so the user's own feeds are read as often.
 const OWN_FEED_STALE_MS = 15 * 60 * 1000;
 
 /**

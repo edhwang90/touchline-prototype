@@ -1,12 +1,14 @@
 import { useEffect, useState } from 'react';
 import { type ClockFormat, useUiStore } from '@/store';
 
-/** How often ingest-feeds runs: once a day, at 00:00 UTC. */
-export const FEED_UPDATE_MS = 24 * 60 * 60 * 1000;
+/** How often ingest-feeds runs: at :00, :15, :30 and :45. */
+export const FEED_UPDATE_MINUTES = 15;
 
-/** The most recent 00:00 UTC at or before `now`: when ingest-feeds last ran. */
+const STEP_MS = FEED_UPDATE_MINUTES * 60 * 1000;
+
+/** The most recent quarter hour at or before `now`: when ingest-feeds last ran. */
 export const lastFeedUpdate = (now: Date): Date =>
-  new Date(Math.floor(now.getTime() / FEED_UPDATE_MS) * FEED_UPDATE_MS);
+  new Date(Math.floor(now.getTime() / STEP_MS) * STEP_MS);
 
 /** "08:45" on a 24-hour clock, "07:00 am" on a 12-hour one, in `timeZone` (default: the device's). */
 export const formatUpdateTime = (date: Date, clock: ClockFormat, timeZone?: string): string =>
@@ -29,7 +31,7 @@ export const formatUpdateTime = (date: Date, clock: ClockFormat, timeZone?: stri
       }).format(date);
 
 /**
- * "Last updated 01:00, once a day", in the Appearance clock and time zone, kept
+ * "Last updated 08:45, in 15 minute intervals", in the Appearance clock and time zone, kept
  * current as the clock moves.
  * shortcut: worked out from the schedule, not the last real run, so a failed run isn't shown;
  * store each run's time where the app can read it if that matters.
@@ -45,5 +47,5 @@ export const useFeedUpdated = (): string => {
   }, []);
 
   const time = formatUpdateTime(lastFeedUpdate(now), clock, timeZone ?? undefined);
-  return `Last updated ${time}, once a day`;
+  return `Last updated ${time}, in ${FEED_UPDATE_MINUTES} minute intervals`;
 };

@@ -1,5 +1,5 @@
 // Reads every news_sources feed, tags each item with a club and competition from follow_targets,
-// classifies it, and writes stories. pg_cron calls it once a day, at 00:00 UTC (see the ingest_feeds
+// classifies it, and writes stories. pg_cron calls it every 15 minutes (see the ingest_feeds
 // migration). Stories only: rumor threads come later.
 // Only the cron job can run it: withSupabase refuses any call without the project's "cron" secret
 // key in its apikey header (Supabase's documented setup for scheduled functions).

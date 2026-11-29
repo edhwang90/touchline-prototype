@@ -12,7 +12,7 @@ const ADMIN_ITEM = { to: PATHS.administration, label: 'Administration', end: fal
 
 /** Props for AppHeader. */
 export interface AppHeaderProps {
-  /** e.g. "Last updated 01:00 am, once a day". Usually from `useFeedUpdated()`. */
+  /** e.g. "Last updated 07:45 am, in 15 minute intervals". Usually from `useFeedUpdated()`. */
   updated: string;
   /** Adds the Administration link. Pass true only once `useRole()` says admin. */
   isAdmin?: boolean;

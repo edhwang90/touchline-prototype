@@ -5,5 +5,5 @@ export type { FeedListProps } from './components/FeedList';
 export { StoryRow } from './components/StoryRow';
 export type { StoryRowProps } from './components/StoryRow';
 export { feedKeys, useFeed } from './hooks/useFeed';
-export { FEED_UPDATE_MS, lastFeedUpdate, useFeedUpdated } from './hooks/useFeedUpdated';
+export { FEED_UPDATE_MINUTES, lastFeedUpdate, useFeedUpdated } from './hooks/useFeedUpdated';
 export type { FeedFilter, FeedPage, FeedState, Story, StoryType } from './types/feed.types';

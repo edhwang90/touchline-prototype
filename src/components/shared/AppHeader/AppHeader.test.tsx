@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { renderWithProviders } from '@/test/renderWithProviders';
 import { AppHeader } from './AppHeader';
 
-const UPDATED = 'Last updated 01:00 am, once a day';
+const UPDATED = 'Last updated 07:45 am, in 15 minute intervals';
 
 describe('AppHeader', () => {
   it('links to every page', () => {

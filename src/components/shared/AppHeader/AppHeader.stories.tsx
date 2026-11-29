@@ -4,7 +4,7 @@ import { AppHeader } from './AppHeader';
 const meta = {
   title: 'Shared/AppHeader',
   component: AppHeader,
-  args: { updated: 'Last updated 01:00 am, once a day' },
+  args: { updated: 'Last updated 07:45 am, in 15 minute intervals' },
   parameters: { layout: 'fullscreen' },
 } satisfies Meta<typeof AppHeader>;
 
