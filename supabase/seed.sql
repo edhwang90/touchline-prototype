@@ -206,23 +206,23 @@ from thread, (values
 ) as r (published_at, source_url, stance, stage, claim)
 join public.news_sources ns on ns.url = r.source_url;
 
--- Mirrors src/features/settings/mocks/creators.json. Rows with found_via show up in search.
-insert into public.creators (name, initials, platform, handle, focus, about, stat, freshness, found_via, covers, suggested) values
-  ('Liverpool beat writer', 'BW', 'bluesky', '@beatwriter.example', 'Liverpool news', null, null, null, null, '{Liverpool}', false),
-  ('Tactics analyst', 'TA', 'youtube', 'Tactics Weekly', 'Match analysis', null, null, null, null, '{}', false),
-  ('Madrid correspondent', 'MC', 'mastodon', '@madridcorr@mastodon.example', 'Real Madrid news', null, null, null, null, '{Real Madrid}', false),
-  ('Weekly football podcast', 'FP', 'podcast', 'The Touchline Pod', 'Premier League', null, null, null, null, '{Premier League}', false),
-  ('Scouting newsletter', 'SN', 'newsletter', 'scouting.example', 'Young players', null, null, null, null, '{}', false),
-  ('Kop End Weekly', 'KE', 'podcast', null, null, 'Fan podcast: match reaction, transfer talk', '312 episodes', 'New episode 2 days ago', 'Podcast Index', '{Liverpool}', false),
-  ('Merseyside Matchday', 'MM', 'youtube', null, null, 'Post-match analysis and press conferences', '210K subscribers', 'Uploads weekly', 'YouTube · cached daily', '{Liverpool}', true),
-  ('Bernabéu Bulletin', 'BB', 'podcast', null, null, 'English-language Real Madrid podcast', '96 episodes', 'New episode yesterday', 'Podcast Index', '{Real Madrid}', true),
-  ('Reds reporter', 'RR', 'bluesky', null, null, 'Covers Liverpool for a regional paper', '18K followers', 'Posts daily', 'Bluesky search', '{Liverpool}', true),
-  ('Madrid Tactics Lab', 'ML', 'youtube', null, null, 'Tactical breakdowns with match footage', '85K subscribers', 'Uploads twice a week', 'YouTube · cached daily', '{Real Madrid}', true),
-  ('Premier League Tactics Hour', 'TH', 'podcast', null, null, 'One match, one hour, every week', '180 episodes', 'New episode 4 days ago', 'Apple Podcasts', '{Premier League}', true),
-  ('Transfer Ledger', 'TL', 'newsletter', null, null, 'Weekly transfer round-up with sources', 'Weekly', 'Last issue Friday', 'RSS', '{Premier League}', true),
-  ('Red Pass', 'RP', 'podcast', null, null, 'Tactics and youth-team deep dives', '148 episodes', 'New episode 5 days ago', 'Apple Podcasts', '{Liverpool}', false),
-  ('La Liga correspondent', 'LC', 'mastodon', null, null, 'Spanish football news in English', '6K followers', 'Posts daily', 'Mastodon search', '{La Liga}', false),
-  ('La Liga Lowdown', 'LL', 'podcast', null, null, 'Weekly round-up of every match', '210 episodes', 'New episode 3 days ago', 'Podcast Index', '{La Liga}', false);
+-- Mirrors src/features/settings/mocks/creators.json. Home reads the feed_url of each one a user follows.
+insert into public.creators (name, initials, platform, handle, focus, about, stat, freshness, found_via, covers, suggested, feed_url) values
+  ('Liverpool beat writer', 'BW', 'bluesky', '@beatwriter.example', 'Liverpool news', null, null, null, null, '{Liverpool}', false, null),
+  ('Tactics analyst', 'TA', 'youtube', 'Tactics Weekly', 'Match analysis', null, null, null, null, '{}', false, null),
+  ('Madrid correspondent', 'MC', 'mastodon', '@madridcorr@mastodon.example', 'Real Madrid news', null, null, null, null, '{Real Madrid}', false, null),
+  ('Weekly football podcast', 'FP', 'podcast', 'The Touchline Pod', 'Premier League', null, null, null, null, '{Premier League}', false, null),
+  ('Scouting newsletter', 'SN', 'newsletter', 'scouting.example', 'Young players', null, null, null, null, '{}', false, null),
+  ('Kop End Weekly', 'KE', 'podcast', null, null, 'Fan podcast: match reaction, transfer talk', '312 episodes', 'New episode 2 days ago', 'Podcast Index', '{Liverpool}', false, 'https://feeds.example.com/kop-end-weekly'),
+  ('Merseyside Matchday', 'MM', 'youtube', null, null, 'Post-match analysis and press conferences', '210K subscribers', 'Uploads weekly', 'YouTube · cached daily', '{Liverpool}', true, 'https://www.youtube.com/feeds/videos.xml?channel_id=UCmockMerseysideMatchday'),
+  ('Bernabéu Bulletin', 'BB', 'podcast', null, null, 'English-language Real Madrid podcast', '96 episodes', 'New episode yesterday', 'Podcast Index', '{Real Madrid}', true, 'https://feeds.example.com/bernabeu-bulletin'),
+  ('Reds reporter', 'RR', 'bluesky', null, null, 'Covers Liverpool for a regional paper', '18K followers', 'Posts daily', 'Bluesky search', '{Liverpool}', true, null),
+  ('Madrid Tactics Lab', 'ML', 'youtube', null, null, 'Tactical breakdowns with match footage', '85K subscribers', 'Uploads twice a week', 'YouTube · cached daily', '{Real Madrid}', true, null),
+  ('Premier League Tactics Hour', 'TH', 'podcast', null, null, 'One match, one hour, every week', '180 episodes', 'New episode 4 days ago', 'Apple Podcasts', '{Premier League}', true, null),
+  ('Transfer Ledger', 'TL', 'newsletter', null, null, 'Weekly transfer round-up with sources', 'Weekly', 'Last issue Friday', 'RSS', '{Premier League}', true, null),
+  ('Red Pass', 'RP', 'podcast', null, null, 'Tactics and youth-team deep dives', '148 episodes', 'New episode 5 days ago', 'Apple Podcasts', '{Liverpool}', false, null),
+  ('La Liga correspondent', 'LC', 'mastodon', null, null, 'Spanish football news in English', '6K followers', 'Posts daily', 'Mastodon search', '{La Liga}', false, null),
+  ('La Liga Lowdown', 'LL', 'podcast', null, null, 'Weekly round-up of every match', '210 episodes', 'New episode 3 days ago', 'Podcast Index', '{La Liga}', false, null);
 
 -- Mirrors src/features/settings/mocks/appSettings.json. Seed data only: the app has no default provider.
 update public.app_settings

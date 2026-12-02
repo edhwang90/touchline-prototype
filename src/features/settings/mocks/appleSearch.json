@@ -1,0 +1,77 @@
+{
+  "resultCount": 6,
+  "results": [
+    {
+      "wrapperType": "track",
+      "kind": "podcast",
+      "artistName": "Kop End Media",
+      "collectionName": "Kop End Weekly: a Liverpool FC podcast",
+      "feedUrl": "https://feeds.example.com/kop-end-weekly",
+      "trackCount": 312,
+      "releaseDate": "2026-11-26T09:00:00Z",
+      "primaryGenreName": "Soccer",
+      "genreIds": ["1546", "26", "1545"],
+      "genres": ["Soccer", "Podcasts", "Sports"]
+    },
+    {
+      "wrapperType": "track",
+      "kind": "podcast",
+      "artistName": "Bulletin Audio",
+      "collectionName": "Bernabéu Bulletin: Real Madrid in English",
+      "feedUrl": "https://feeds.example.com/bernabeu-bulletin",
+      "trackCount": 96,
+      "releaseDate": "2026-11-27T10:00:00Z",
+      "primaryGenreName": "Soccer",
+      "genreIds": ["1546", "26", "1545"],
+      "genres": ["Soccer", "Podcasts", "Sports"]
+    },
+    {
+      "wrapperType": "track",
+      "kind": "podcast",
+      "artistName": "Liverpool Echo",
+      "collectionName": "The Anfield Hour",
+      "feedUrl": "https://feeds.example.com/anfield-hour",
+      "trackCount": 1,
+      "releaseDate": "2026-11-28T08:00:00Z",
+      "primaryGenreName": "Soccer",
+      "genreIds": ["1546", "26", "1545"],
+      "genres": ["Soccer", "Podcasts", "Sports"]
+    },
+    {
+      "wrapperType": "track",
+      "kind": "podcast",
+      "artistName": "Debrief Audio",
+      "collectionName": "The Premier League Debrief",
+      "feedUrl": "https://feeds.example.com/premier-league-debrief",
+      "trackCount": 2000,
+      "releaseDate": "2026-11-14T07:00:00Z",
+      "primaryGenreName": "Soccer",
+      "genreIds": ["1546", "26", "1545"],
+      "genres": ["Soccer", "Podcasts", "Sports"]
+    },
+    {
+      "wrapperType": "track",
+      "kind": "podcast",
+      "artistName": "Merseybeat Radio",
+      "collectionName": "Liverpool Music Hour",
+      "feedUrl": "https://feeds.example.com/liverpool-music-hour",
+      "trackCount": 80,
+      "releaseDate": "2026-11-27T18:00:00Z",
+      "primaryGenreName": "Music",
+      "genreIds": ["1310", "26"],
+      "genres": ["Music", "Podcasts"]
+    },
+    {
+      "wrapperType": "track",
+      "kind": "podcast",
+      "artistName": "Archive Audio",
+      "collectionName": "Anfield Archives: Liverpool history",
+      "feedUrl": "https://feeds.example.com/anfield-archives",
+      "trackCount": 40,
+      "releaseDate": "2026-05-01T09:00:00Z",
+      "primaryGenreName": "Soccer",
+      "genreIds": ["1546", "26", "1545"],
+      "genres": ["Soccer", "Podcasts", "Sports"]
+    }
+  ]
+}

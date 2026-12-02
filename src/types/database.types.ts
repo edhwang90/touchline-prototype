@@ -46,6 +46,7 @@ export type Database = {
           scores_key_last4: string | null
           scores_provider: Database["public"]["Enums"]["scores_provider"] | null
         }
+        ComputedFields: never
         Insert: {
           feedback_sheet_id?: string | null
           id?: boolean
@@ -68,6 +69,7 @@ export type Database = {
         Row: {
           about: string | null
           covers: string[]
+          feed_url: string | null
           focus: string | null
           found_via: string | null
           freshness: string | null
@@ -79,9 +81,11 @@ export type Database = {
           stat: string | null
           suggested: boolean
         }
+        ComputedFields: never
         Insert: {
           about?: string | null
           covers?: string[]
+          feed_url?: string | null
           focus?: string | null
           found_via?: string | null
           freshness?: string | null
@@ -96,6 +100,7 @@ export type Database = {
         Update: {
           about?: string | null
           covers?: string[]
+          feed_url?: string | null
           focus?: string | null
           found_via?: string | null
           freshness?: string | null
@@ -117,6 +122,7 @@ export type Database = {
           kind: Database["public"]["Enums"]["follow_kind"]
           name: string
         }
+        ComputedFields: never
         Insert: {
           code: string
           detail: string
@@ -152,6 +158,7 @@ export type Database = {
           updated_at: string
           venue: string
         }
+        ComputedFields: never
         Insert: {
           away_code: string
           away_score?: number | null
@@ -203,6 +210,7 @@ export type Database = {
           suggestion_reason: string | null
           url: string
         }
+        ComputedFields: never
         Insert: {
           covers?: string[]
           created_at?: string
@@ -235,6 +243,7 @@ export type Database = {
           role: Database["public"]["Enums"]["user_role"]
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           role?: Database["public"]["Enums"]["user_role"]
@@ -258,6 +267,7 @@ export type Database = {
           stance: Database["public"]["Enums"]["report_stance"]
           thread_id: string
         }
+        ComputedFields: never
         Insert: {
           claim: string
           created_at?: string
@@ -305,6 +315,7 @@ export type Database = {
           title: string
           transfer_window: Database["public"]["Enums"]["transfer_window"]
         }
+        ComputedFields: never
         Insert: {
           club: string
           created_at?: string
@@ -337,6 +348,7 @@ export type Database = {
           type: Database["public"]["Enums"]["story_type"]
           url: string | null
         }
+        ComputedFields: never
         Insert: {
           club: string
           competition: string
@@ -375,6 +387,7 @@ export type Database = {
           followed_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           creator_id: string
           followed_at?: string
@@ -401,6 +414,7 @@ export type Database = {
           target_id: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           followed_at?: string
           target_id: string
@@ -427,6 +441,7 @@ export type Database = {
           pinned_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           match_id: string
           pinned_at?: string
@@ -455,6 +470,7 @@ export type Database = {
           source_id: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           added_at?: string
           enabled?: boolean
@@ -494,6 +510,7 @@ export type Database = {
           stance: Database["public"]["Enums"]["report_stance"] | null
           thread_id: string | null
         }
+        ComputedFields: never
         Relationships: [
           {
             foreignKeyName: "rumor_reports_source_id_fkey"
@@ -525,6 +542,7 @@ export type Database = {
           type: Database["public"]["Enums"]["story_type"] | null
           url: string | null
         }
+        ComputedFields: never
         Relationships: [
           {
             foreignKeyName: "stories_source_id_fkey"
@@ -537,7 +555,7 @@ export type Database = {
       }
     }
     Functions: {
-      is_admin: { Args: never; Returns: boolean }
+      is_admin: { Args: Record<PropertyKey, never>; Returns: boolean }
     }
     Enums: {
       creator_platform:

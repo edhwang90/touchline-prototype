@@ -10,7 +10,7 @@ export interface DeleteConfirm {
 /** A Settings list that pages five at a time. */
 export type SettingsList = 'following' | 'sources' | 'creators';
 
-const NO_DISCOVERY: Discovery = { query: '', searched: false, platform: 'all', club: null };
+const NO_DISCOVERY: Discovery = { query: '', submitted: null, platform: 'all', club: null };
 
 interface SettingsState {
   /** The 0-based page each list is on. Lists clamp it when they shrink. */

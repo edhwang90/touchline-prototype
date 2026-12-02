@@ -23,9 +23,21 @@ export const PLATFORM = {
   { label: string; tab: string; feedVia: string }
 >;
 
+/** The platforms "Find people and shows" searches, in tab order: Apple Podcasts and YouTube. */
+export const SEARCH_PLATFORMS = [
+  'podcast',
+  'youtube',
+] as const satisfies readonly (typeof CREATOR_PLATFORMS)[number][];
+
+const httpUrl = z.url({ protocol: /^https?$/ });
+
 /** A journalist, creator or show the user can follow (camelCase). Services parse every row with this. */
 export const creatorSchema = z.object({
   id: z.string().min(1),
+  /** catalog: a `creators` row anyone can follow. own: one the user follows in this browser only. */
+  kind: z.enum(['catalog', 'own']),
+  /** The podcast or channel feed Home reads, or null when there is none (Bluesky, X, …). */
+  feedUrl: httpUrl.nullable(),
   name: z.string().min(1),
   initials: z.string().min(1).max(3),
   platform: z.enum(CREATOR_PLATFORMS),
@@ -47,6 +59,37 @@ export const creatorSchema = z.object({
   suggested: z.boolean(),
   /** Null when not followed. */
   followedAt: z.iso.datetime({ offset: true }).nullable(),
+});
+
+/**
+ * A podcast or channel a standard user followed from search, kept in this browser (camelCase, like
+ * their own feeds). Being saved is being followed: unfollowing deletes it.
+ */
+export const ownCreatorSchema = z.object({
+  /** "own:" and a random UUID, so it can't clash with a catalog creator's id. */
+  id: z.string().startsWith('own:'),
+  feedUrl: httpUrl,
+  name: z.string().min(1),
+  platform: z.enum(SEARCH_PLATFORMS),
+  handle: z.string().min(1).nullable(),
+  covers: z.array(z.string().min(1)),
+  followedAt: z.iso.datetime({ offset: true }),
+});
+
+/** A podcast or channel a directory search found, followed or not. */
+export const creatorResultSchema = z.object({
+  feedUrl: httpUrl,
+  name: z.string().min(1),
+  platform: z.enum(SEARCH_PLATFORMS),
+  /** The podcast's author, or the channel's @handle. */
+  handle: z.string().min(1).nullable(),
+  /** The first line of a channel's description. Apple's search has none. */
+  about: z.string().min(1).nullable(),
+  /** e.g. "544 episodes" or "1.2M subscribers". */
+  stat: z.string().min(1).nullable(),
+  /** e.g. "New episode yesterday". */
+  freshness: z.string().min(1).nullable(),
+  foundVia: z.enum(['Apple Podcasts', 'YouTube']),
 });
 
 /** A local user's creator follow, as a guest keeps it in this browser (a `user_creators` row's columns). */

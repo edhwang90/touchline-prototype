@@ -1,0 +1,36 @@
+{
+  "channels": [
+    {
+      "id": "UCmockMerseysideMatchday",
+      "title": "Merseyside Matchday",
+      "description": "Liverpool post-match analysis and press conferences.\n\nNew videos after every game.",
+      "handle": "@merseysidematchday",
+      "subscribers": 210000,
+      "feed_url": "https://www.youtube.com/feeds/videos.xml?channel_id=UCmockMerseysideMatchday"
+    },
+    {
+      "id": "UCmockKopTalkTelevision0",
+      "title": "Kop Talk TV",
+      "description": "The Liverpool fan channel: reaction, debate and transfer talk.",
+      "handle": "@koptalktv",
+      "subscribers": 45300,
+      "feed_url": "https://www.youtube.com/feeds/videos.xml?channel_id=UCmockKopTalkTelevision0"
+    },
+    {
+      "id": "UCmockBernabeuBreakdown0",
+      "title": "Bernabéu Breakdown",
+      "description": "\nReal Madrid tactics, one match at a time.",
+      "handle": "@bernabeubreakdown",
+      "subscribers": null,
+      "feed_url": "https://www.youtube.com/feeds/videos.xml?channel_id=UCmockBernabeuBreakdown0"
+    },
+    {
+      "id": "UCmockTheTacticsBoard000",
+      "title": "The Tactics Board",
+      "description": "Premier League tactics, explained on a whiteboard.",
+      "handle": "@thetacticsboard",
+      "subscribers": 1200000,
+      "feed_url": "https://www.youtube.com/feeds/videos.xml?channel_id=UCmockTheTacticsBoard000"
+    }
+  ]
+}

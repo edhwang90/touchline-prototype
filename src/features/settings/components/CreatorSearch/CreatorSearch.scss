@@ -157,6 +157,16 @@
   color: var(--color-text-muted);
 }
 
+.creator-search-message {
+  margin-top: 0.875rem;
+  font-size: 0.8125rem;
+  color: var(--color-text-muted);
+
+  p {
+    margin-bottom: var(--space-sm);
+  }
+}
+
 .creator-search-link {
   display: flex;
   align-items: center;

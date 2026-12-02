@@ -6,8 +6,7 @@ import './SettingsNav.scss';
 export const SETTINGS_SECTIONS = [
   { id: 'following', label: 'Following' },
   { id: 'sources', label: 'News sources' },
-  // Hidden for now, with the section on SettingsPage. Uncomment both together.
-  // { id: 'people', label: 'Journalists & creators' },
+  { id: 'people', label: 'Journalists & creators' },
   { id: 'appearance', label: 'Appearance' },
   { id: 'account', label: 'Account' },
 ] as const;

@@ -2,7 +2,7 @@ import { act, renderHook, waitFor } from '@testing-library/react';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { guestSession } from '@/features/auth';
 import { useFollow } from '@/features/following';
-import { customFeedsService, newsSourcesService } from '@/features/settings';
+import { creatorsService, customFeedsService, newsSourcesService } from '@/features/settings';
 import { useFeedFiltersStore } from '@/store';
 import { createQueryWrapper } from '@/test/renderWithProviders';
 import type { Story } from '../types/feed.types';
@@ -69,7 +69,7 @@ const loadRumors = async () => {
   useFeedFiltersStore.setState({ type: 'rumor' });
   const { result } = renderHook(() => useFeed(), { wrapper: createQueryWrapper() });
   await waitFor(() => expect(result.current.status).toBe('ready'));
-  return result.current.stories.map((s) => `${s.source.name} ${s.source.rating}`);
+  return result.current.stories.map((s) => `${s.source.name} ${s.source.rating}`).toSorted();
 };
 
 describe('useFeed', () => {
@@ -82,7 +82,9 @@ describe('useFeed', () => {
     const blog = sources.find((s) => s.id === 'ns-blog');
     const paper = sources.find((s) => s.id === 'ns-paper');
     if (!blog || !paper) throw new Error('Missing mock sources');
-    expect((await loadRumors()).toSorted()).toEqual([
+    // The mock admin follows Kop End Weekly, a creator, whose feed has a rumor too.
+    expect(await loadRumors()).toEqual([
+      'Kop End Weekly 3',
       'National paper 4',
       'National paper 4',
       'National paper 4',
@@ -94,6 +96,7 @@ describe('useFeed', () => {
     await newsSourcesService.update('ns-blog', { ...blog, enabled: false });
     await newsSourcesService.update('ns-paper', { ...paper, rating: 1 });
     expect(await loadRumors()).toEqual([
+      'Kop End Weekly 3',
       'National paper 1',
       'National paper 1',
       'National paper 1',
@@ -101,7 +104,7 @@ describe('useFeed', () => {
 
     // Removed from the list is hidden too.
     await newsSourcesService.update('ns-paper', { ...paper, addedAt: null });
-    expect(await loadRumors()).toEqual([]);
+    expect(await loadRumors()).toEqual(['Kop End Weekly 3']);
 
     await newsSourcesService.update('ns-blog', blog);
     await newsSourcesService.update('ns-paper', paper);
@@ -135,33 +138,35 @@ describe('useFeed', () => {
   it('loads the first page of stories', async () => {
     const { result } = renderHook(() => useFeed(), { wrapper: createQueryWrapper() });
     await waitFor(() => expect(result.current.status).toBe('ready'));
-    expect(result.current.stories).toHaveLength(10);
-    expect(result.current.total).toBe(21);
+    // 10 of the server's 21, and the 3 newer ones of Kop End Weekly, a creator the admin follows.
+    await waitFor(() => expect(result.current.stories).toHaveLength(13));
+    expect(result.current.total).toBe(24);
     expect(result.current.hasMore).toBe(true);
   });
 
   it('loads 8 more at a time until everything is shown', async () => {
     const { result } = renderHook(() => useFeed(), { wrapper: createQueryWrapper() });
-    await waitFor(() => expect(result.current.status).toBe('ready'));
+    await waitFor(() => expect(result.current.stories).toHaveLength(13));
     expect(result.current.nextCount).toBe(8);
     expect(result.current.freshFrom).toBeNull();
 
     act(() => result.current.loadMore());
-    await waitFor(() => expect(result.current.stories).toHaveLength(18));
-    expect(result.current.nextCount).toBe(3);
-    // The 8 just added start where the first 10 ended.
-    expect(result.current.freshFrom).toBe(10);
-    act(() => result.current.loadMore());
     await waitFor(() => expect(result.current.stories).toHaveLength(21));
-    expect(result.current.freshFrom).toBe(18);
+    expect(result.current.nextCount).toBe(3);
+    // The 8 just added start where the first 13 ended.
+    expect(result.current.freshFrom).toBe(13);
+    act(() => result.current.loadMore());
+    await waitFor(() => expect(result.current.stories).toHaveLength(24));
+    expect(result.current.freshFrom).toBe(21);
     expect(result.current.hasMore).toBe(false);
   });
 
   it('forgets which stories are new when the filter changes', async () => {
     const { result } = renderHook(() => useFeed(), { wrapper: createQueryWrapper() });
     await waitFor(() => expect(result.current.status).toBe('ready'));
+    await waitFor(() => expect(result.current.stories).toHaveLength(13));
     act(() => result.current.loadMore());
-    await waitFor(() => expect(result.current.freshFrom).toBe(10));
+    await waitFor(() => expect(result.current.freshFrom).toBe(13));
     act(() => useFeedFiltersStore.setState({ type: 'rumor' }));
     expect(result.current.freshFrom).toBeNull();
   });
@@ -170,7 +175,8 @@ describe('useFeed', () => {
     useFeedFiltersStore.setState({ type: 'rumor' });
     const { result } = renderHook(() => useFeed(), { wrapper: createQueryWrapper() });
     await waitFor(() => expect(result.current.status).toBe('ready'));
-    expect(result.current.total).toBe(6);
+    // 6 from the server, and 1 from Kop End Weekly.
+    await waitFor(() => expect(result.current.total).toBe(7));
     expect(result.current.stories.every((story) => story.type === 'rumor')).toBe(true);
   });
 
@@ -211,6 +217,37 @@ describe('useFeed', () => {
       expect(dates).toEqual(dates.toSorted((a, b) => b - a));
     } finally {
       for (const feed of [wire, broken, paused]) await customFeedsService.remove(feed.id);
+    }
+  });
+
+  it('mixes in the stories of followed creators with a feed, under their name at 3 stars', async () => {
+    const fromCreators = async () => {
+      const { result } = renderHook(() => useFeed(), { wrapper: createQueryWrapper() });
+      await waitFor(() => expect(result.current.status).toBe('ready'));
+      await waitFor(() => expect(result.current.stories.length).toBeGreaterThan(10));
+      return result.current.stories
+        .filter((s) => /Kop End|Bernabéu|Merseyside/.test(s.source.name))
+        .map((s) => `${s.source.name}: ${s.club} ${s.source.rating}`);
+    };
+    // Mocks read every feed as the same mock feed. Bernabéu Bulletin and Merseyside Matchday have
+    // feeds too, but the mock admin doesn't follow them.
+    expect(await fromCreators()).toEqual([
+      'Kop End Weekly: Liverpool 3',
+      'Kop End Weekly: Real Madrid 3',
+      'Kop End Weekly: Liverpool 3',
+    ]);
+
+    await creatorsService.setFollowedAt('cr-kop', null);
+    await creatorsService.setFollowedAt('cr-bulletin', '2026-11-29T10:00:00Z');
+    try {
+      expect(await fromCreators()).toEqual([
+        'Bernabéu Bulletin: Liverpool 3',
+        'Bernabéu Bulletin: Real Madrid 3',
+        'Bernabéu Bulletin: Liverpool 3',
+      ]);
+    } finally {
+      await creatorsService.setFollowedAt('cr-bulletin', null);
+      await creatorsService.setFollowedAt('cr-kop', '2026-11-20T18:30:00Z');
     }
   });
 });

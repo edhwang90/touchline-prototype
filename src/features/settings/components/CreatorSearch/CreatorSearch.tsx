@@ -4,9 +4,15 @@ import { Button, Tabs } from '@/components/ui';
 import type { CreatorSearchState } from '../../hooks/useCreatorSearch';
 import type { CreatorsState } from '../../hooks/useCreators';
 import { PLATFORM } from '../../schemas/creator.schema';
-import type { CreatorPlatform } from '../../types/settings.types';
+import type { CreatorPlatform, CreatorResult } from '../../types/settings.types';
 import { CoverTags } from '../CoverTags';
 import './CreatorSearch.scss';
+
+// What a search shows when one directory couldn't be reached.
+const ONLY_THE_OTHER: Record<CreatorResult['foundVia'], string> = {
+  YouTube: 'Couldn’t reach YouTube this time, so these are podcasts only.',
+  'Apple Podcasts': 'Couldn’t reach Apple Podcasts this time, so these are YouTube channels only.',
+};
 
 /** Props for CreatorSearch. */
 export interface CreatorSearchProps {
@@ -18,7 +24,10 @@ export interface CreatorSearchProps {
 
 const isSquare = (platform: CreatorPlatform) => platform === 'podcast' || platform === 'newsletter';
 
-/** "Find people and shows": search the directories, filter by platform and club, follow, or paste a link. */
+/**
+ * "Find people and shows": search Apple Podcasts and YouTube, filter by platform and club, follow,
+ * or paste a link.
+ */
 export const CreatorSearch = ({ search, creators }: CreatorSearchProps) => {
   const linkErrorId = useId();
 
@@ -53,7 +62,20 @@ export const CreatorSearch = ({ search, creators }: CreatorSearchProps) => {
         </Button>
       </form>
 
-      {search.searched && (
+      {search.status === 'loading' && (
+        <p className="creator-search-message" role="status">
+          Searching Apple Podcasts and YouTube…
+        </p>
+      )}
+
+      {search.status === 'error' && (
+        <div className="creator-search-message" role="alert">
+          <p>Couldn’t search right now.</p>
+          <Button onClick={search.retry}>Try again</Button>
+        </div>
+      )}
+
+      {search.status === 'ready' && (
         <>
           <div className="creator-search-summary">
             <p aria-live="polite">
@@ -63,6 +85,11 @@ export const CreatorSearch = ({ search, creators }: CreatorSearchProps) => {
               Clear
             </button>
           </div>
+          {search.failed.map((directory) => (
+            <p key={directory} className="creator-search-message" role="status">
+              {ONLY_THE_OTHER[directory]}
+            </p>
+          ))}
 
           <Tabs
             label="Platform"
@@ -131,7 +158,9 @@ export const CreatorSearch = ({ search, creators }: CreatorSearchProps) => {
               })}
               {search.results.length === 0 && (
                 <li className="creator-search-empty">
-                  No matches for this filter yet. Try another platform or club.
+                  {search.found === 0
+                    ? 'No active soccer podcasts or channels match this search.'
+                    : 'No matches for this filter yet. Try another platform or club.'}
                 </li>
               )}
             </ul>

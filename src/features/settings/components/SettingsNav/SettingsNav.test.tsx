@@ -8,12 +8,11 @@ describe('SettingsNav', () => {
     renderWithProviders(<SettingsNav />, { route: '/settings' });
     expect(screen.getByRole('heading', { level: 1, name: 'Settings' })).toBeInTheDocument();
     const nav = screen.getByRole('navigation', { name: 'Settings' });
-    // #people (Journalists & creators) is hidden for now, with its section.
     expect(
       within(nav)
         .getAllByRole('link')
         .map((link) => link.getAttribute('href')),
-    ).toEqual(['#following', '#sources', '#appearance', '#account']);
+    ).toEqual(['#following', '#sources', '#people', '#appearance', '#account']);
     expect(within(nav).getByRole('link', { name: 'Following' })).toHaveAttribute(
       'aria-current',
       'location',

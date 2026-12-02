@@ -1,6 +1,10 @@
 import type { z } from 'zod';
 import type { Crest } from '@/features/following';
-import type { creatorSchema } from '../schemas/creator.schema';
+import type {
+  creatorResultSchema,
+  creatorSchema,
+  ownCreatorSchema,
+} from '../schemas/creator.schema';
 import type {
   customFeedSchema,
   feedCheckSchema,
@@ -31,12 +35,21 @@ export type Creator = z.infer<typeof creatorSchema>;
 /** Where a creator publishes. */
 export type CreatorPlatform = Creator['platform'];
 
+/** A podcast or channel a standard user follows in this browser only. */
+export type OwnCreator = z.infer<typeof ownCreatorSchema>;
+
+/** A podcast or channel found by searching Apple Podcasts or YouTube. */
+export type CreatorResult = z.infer<typeof creatorResultSchema>;
+
+/** A platform "Find people and shows" searches. */
+export type SearchPlatform = CreatorResult['platform'];
+
 /** Find people and shows: the search box and the filters on its results. */
 export interface Discovery {
   query: string;
-  /** Results show once the user has searched, until Clear. */
-  searched: boolean;
-  platform: CreatorPlatform | 'all';
+  /** The trimmed text last searched for. Results show while it's set, until Clear. */
+  submitted: string | null;
+  platform: SearchPlatform | 'all';
   /** The club or league picked under "Narrow to", or null for everything followed. */
   club: string | null;
 }

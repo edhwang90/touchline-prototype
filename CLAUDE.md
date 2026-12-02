@@ -15,7 +15,7 @@ The visual reference is the Claude Design canvas "Touchline — Home screen dire
 * **Settings** (`/settings`):
   * Following
   * News sources, with star ratings and pagination
-  * Journalists & creators (hidden for now, to do later: commented out in `SettingsPage` and `SETTINGS_SECTIONS`)
+  * Journalists & creators, with "Find people and shows" (Apple Podcasts and YouTube search), who you follow, and suggestions
   * Appearance
   * Account: Sign out for everyone, and "Delete my data" for guests
 * **Sign in** (`/sign-in`): "Continue as guest", or "Admin sign in" for a magic link behind Cloudflare Turnstile
@@ -32,7 +32,8 @@ touchline/
 │   ├── functions/
 │   │   ├── delete-account/        # "Delete my account" (guest-role accounts only)
 │   │   ├── ingest-feeds/          # RSS/Atom, podcast and YouTube feeds → stories, rumor reports
-│   │   ├── read-feed/             # Reads one feed for the app: the Add feed check and own feeds on Home
+│   │   ├── read-feed/             # Reads one feed for the app: the Add feed check, own feeds and followed creators on Home
+│   │   ├── search-youtube/        # YouTube Data API → soccer channels, for "Find people and shows"
 │   │   └── poll-scores/           # API-Football → matches (pushed to the app via Realtime)
 │   └── seed.sql
 ├── src/
@@ -133,10 +134,13 @@ Do not add a dependency without asking first, and explain why it's needed.
 
 * **News and rumors**: the `ingest-feeds` Edge Function runs every 15 minutes. pg_cron calls it through pg_net, with the project URL and the project's "cron" secret key read from the Vault secrets `project_url` and `secret_key`. It reads every `news_sources` feed (RSS/Atom) and tags each item with a catalog club and competition, matching catalog names plus the nicknames in `aliases.ts`. It classifies each item as news, transfer or rumor by keywords, and writes `stories`, which are unique on `url` so reruns add nothing twice. The `prune-stories` cron job deletes stories published more than 14 days ago, and pg_cron run logs older than 7 days, twice a day, at 00:00 and 12:00 UTC.
   * It doesn't write `rumor_reports` or `rumor_threads` yet. Grouping reports into threads needs player names from API-Football squad lists.
-  * It doesn't read creators: the `creators` table has no feed URL.
+  * It doesn't read creators. Home reads each followed creator's `feed_url` (a podcast's RSS or a YouTube channel's feed) through `read-feed`, like the user's own feeds, at 3 stars.
+* **Creator search**: "Find people and shows" in Settings searches two directories at once and lists only active soccer shows.
+  * Apple Podcasts: the browser calls the iTunes Search API directly (`creatorSearchService`, by `fetch`). It needs no key and allows any origin. Results are kept when their genres include Soccer and they had an episode in the last 90 days.
+  * YouTube: the browser calls the `search-youtube` Edge Function, which reads the `YOUTUBE_API_KEY` Supabase secret. It's public like `read-feed` (publishable key, `verify_jwt` off). It keeps channels with the Association football topic and at least 1,000 subscribers (hidden counts stay), and caches each search for 6 hours in a warm isolate. Each search costs 101 of the 10,000 daily quota units, so about 99 searches a day for the whole app.
 * **Scores**: the `poll-scores` Edge Function calls API-Football every 15 minutes while any user's followed match is live, then writes `matches`. The app receives live changes through Realtime.
 * **Shared and per-user data**: every table has RLS on.
-  * Shared, readable by anyone, signed in or not (`anon` and `authenticated`): `follow_targets`, `news_sources`, `creators`, `stories`, `rumor_threads`, `rumor_reports`, `matches`. Only Edge Functions (service role) write them, except that the admin adds sources and creators by URL.
+  * Shared, readable by anyone, signed in or not (`anon` and `authenticated`): `follow_targets`, `news_sources`, `creators`, `stories`, `rumor_threads`, `rumor_reports`, `matches`. Only Edge Functions (service role) write them, except that the admin adds sources and creators by URL, and creators from search.
   * Per user: `user_follows`, `user_pins`, `user_sources`, `user_creators`. Each has `user_id` (default `auth.uid()`, deleted with its `auth.users` row) and one policy: a user reads and writes only rows where `user_id = auth.uid()`.
   * Guests have no account, so their per-user rows live in their browser's localStorage under `touchline.guest.*` keys, in the same shapes without `user_id`. Services read and write them through `localUserTable` (in `features/auth`), which keeps the mock admin's rows in memory instead. Signing out keeps a guest's rows. Delete my data removes them.
   * The views `my_stories` (stories from sources the user lists and has on, at their rating) and `my_rumor_reports` (every report, at the user's rating or else the catalog's `default_rating`) use `security_invoker`, so the policies above apply. Guests get the same rules in the browser, through `toMyStories` and `withUserRatings`.
@@ -171,7 +175,7 @@ Do not add a dependency without asking first, and explain why it's needed.
 UI components, pages, and app hooks never call `supabase.from()`, `supabase.rpc()`, `supabase.storage`, `supabase.channel()`, or `axios` directly. The data flow is:
 
 ```
-Page/Component → query hook (useQuery/useMutation) → service → supabase | axios | fetch (Google Sheets API) | mock
+Page/Component → query hook (useQuery/useMutation) → service → supabase | axios | fetch (Google Sheets API, iTunes Search API) | mock
 ```
 
 * Services return typed, Zod-parsed data and map database rows (snake_case) to app types (camelCase).
@@ -239,10 +243,11 @@ Page/Component → query hook (useQuery/useMutation) → service → supabase | 
 * Guest data: localStorage only, never Supabase. It stays in the browser it was made in, with no sync across devices, and clearing browser data deletes it. The shared catalog, stories, rumors and matches are readable without signing in, so guests can load them.
 * Bots: Cloudflare Turnstile on the admin sign-in form, through Supabase Auth's CAPTCHA protection (`options.captchaToken` on `signInWithOtp`). Turnstile loads by script tag with explicit rendering. Mocks skip it.
 * Roles: `admin` (only the owner, set by hand with the SQL in **Data and Security**) and `guest` (everyone else). Nobody can change their own role.
-* Anyone, guest or admin, adds their own RSS or Atom feeds ("Add feed") with a name and stars. They're saved in the browser (guests: `touchline.guest.feeds`, erased by Delete my data; accounts: `touchline.account.<userId>.feeds`), checked through `read-feed` before saving, and mixed into Home. The shared catalog is curated by migration only. Only the admin adds creators by link ("Have a link? Add"). `read-feed` is public (publishable key, `verify_jwt` off): it accepts only public http(s) addresses on ports 80/443, refuses private networks after each redirect, allows 10 s and 2 MB, and returns parsed stories only. It has no rate limit.
+* Anyone, guest or admin, adds their own RSS or Atom feeds ("Add feed") with a name and stars. They're saved in the browser (guests: `touchline.guest.feeds`, erased by Delete my data; accounts: `touchline.account.<userId>.feeds`), checked through `read-feed` before saving, and mixed into Home. The shared catalog is curated by migration only. `read-feed` is public (publishable key, `verify_jwt` off): it accepts only public http(s) addresses on ports 80/443, refuses private networks after each redirect, allows 10 s, reads at most 2 MB and keeps the whole items in it, and returns parsed stories only. It has no rate limit.
+* Creators: anyone follows podcasts and YouTube channels from search results. A guest or a guest-role account keeps them in the browser as their own creators (guests: `touchline.guest.own-creators`, erased by Delete my data; accounts: `touchline.account.<userId>.own-creators`), and unfollowing one deletes it. The admin's follow adds the result to the shared `creators` catalog for good (it's suggested to everyone), and follows it. Everyone can follow and unfollow catalog creators but not delete them. Only the admin also adds creators by link ("Have a link? Add").
 * Settings has no Server & data section. The scores provider is fixed (API-Football), and its key is a Supabase secret, set outside the app.
 * Guests delete their data in Settings → Account ("Delete my data"), confirmed by typing DELETE. It removes everything saved in this browser. A guest-role account gets "Delete my account" instead. The admin can't delete themselves there.
-* Privacy: a public `/privacy` page, linked from Sign in and Settings. Its text lives in `src/pages/PrivacyPage/privacyPolicy.ts` as structured sections (paragraphs, bullet lists, bold labels), effective November 28, 2026. Change the text there, and the effective date with it.
+* Privacy: a public `/privacy` page, linked from Sign in and Settings. Its text lives in `src/pages/PrivacyPage/privacyPolicy.ts` as structured sections (paragraphs, bullet lists, bold labels), effective December 3, 2026. Change the text there, and the effective date with it.
 * Appearance (theme, time zone, clock) belongs to the device, in `uiStore`, not to the account.
 * Feedback: the header's Feedback button opens a Tally form, and Tally writes each response to a Google Sheet. The Administration dashboard reads that sheet's first tab from the Google Sheets API and works out each column's kind from its title and answers (`classifyColumn`), so it follows edits to the form. Hand-picked charts and card labels live in `QUESTIONS` (in `useFeedback`), by each question's exact title: rename a question in Tally and update it there. Pie slices use the `--color-category-*` tokens, in their fixed order. Highcharts, its chart library, loads only with the Administration page. Highcharts is free for personal and non-commercial use, and commercial use needs a paid license.
 * Hosting: the frontend is hosted on Google Firebase Hosting. Supabase hosts the backend.

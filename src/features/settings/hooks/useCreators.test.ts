@@ -35,6 +35,19 @@ describe('buildCreators', () => {
       'Premier League Tactics Hour',
     ]);
   });
+
+  it('suggests no catalog creator whose feed the user follows as their own, and no own creator', () => {
+    const own = {
+      ...creator('cr-mersey'),
+      id: 'own:1',
+      kind: 'own' as const,
+      followedAt: '2026-11-28T10:00:00Z',
+    };
+    const unfollowedOwn = { ...creator('cr-redsrep'), id: 'own:2', kind: 'own' as const };
+    expect(
+      buildCreators([unfollowedOwn, own, ...creatorFixtures]).suggestions.map((c) => c.id),
+    ).toEqual(['cr-bulletin', 'cr-redsrep', 'cr-madridlab', 'cr-tacticshour']);
+  });
 });
 
 describe('creatorSubtitle', () => {

@@ -1,7 +1,12 @@
 import { useInfiniteQuery, useQueries, useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 import { useFollowTargets } from '@/features/following';
-import { customFeedsKeys, customFeedsService } from '@/features/settings';
+import {
+  creatorsKeys,
+  creatorsService,
+  customFeedsKeys,
+  customFeedsService,
+} from '@/features/settings';
 import { useFeedFiltersStore } from '@/store';
 import { FEED_MORE_SIZE, feedService, toOwnStories } from '../services/feedService';
 import type { FeedFilter, FeedState, Story } from '../types/feed.types';
@@ -10,12 +15,15 @@ import type { FeedFilter, FeedState, Story } from '../types/feed.types';
 export const feedKeys = {
   all: ['feed'] as const,
   list: (filter: FeedFilter, about: readonly string[]) => ['feed', filter, about] as const,
-  /** One of the user's own feeds, read through read-feed. */
+  /** One of the user's own feeds, or a followed creator's, read through read-feed. */
   own: (url: string) => ['feed', 'own', url] as const,
 };
 
 // ingest-feeds reads the catalog every 15 minutes, so the user's own feeds are read as often.
 const OWN_FEED_STALE_MS = 15 * 60 * 1000;
+
+// Creators have no rating of their own. The Home design shows its "Club podcast" source at 3 stars.
+const CREATOR_RATING = 3;
 
 /**
  * Merges the server's loaded stories with the user's own feeds' stories, newest first. An own story
@@ -48,8 +56,8 @@ export const mergeStories = (
 
 /**
  * Feed stories for the current type filter and rail selection, loaded a page at a time, with the
- * stories of the user's own feeds mixed in. Everything means everything the user follows, so
- * following or unfollowing changes the key and refetches.
+ * stories of the user's own feeds and followed creators mixed in. Everything means everything the
+ * user follows, so following or unfollowing changes the key and refetches.
  */
 export const useFeed = (): FeedState => {
   const filter = useFeedFiltersStore((state) => state.type);
@@ -71,17 +79,28 @@ export const useFeed = (): FeedState => {
   });
 
   const ownFeeds = useQuery({ queryKey: customFeedsKeys.all, queryFn: customFeedsService.list });
-  const enabledFeeds = (ownFeeds.data ?? []).filter((feed) => feed.enabled);
-  // A feed that can't be read is left out: Home shows everything else.
+  const creators = useQuery({ queryKey: creatorsKeys.all, queryFn: creatorsService.getCreators });
+  // The user's switched-on feeds, then every followed creator with a feed. A list that can't load
+  // is left out like a feed that can't be read: Home shows everything else.
+  const reads = [
+    ...(ownFeeds.data ?? []).filter((feed) => feed.enabled),
+    ...(creators.data ?? []).flatMap((c) =>
+      c.followedAt !== null && c.feedUrl !== null
+        ? [{ id: c.id, url: c.feedUrl, name: c.name, rating: CREATOR_RATING }]
+        : [],
+    ),
+  ];
+  // One read per address, however many entries share it.
+  const urls = [...new Set(reads.map((feed) => feed.url))];
   const ownReads = useQueries({
-    queries: enabledFeeds.map((feed) => ({
-      queryKey: feedKeys.own(feed.url),
-      queryFn: () => customFeedsService.getStories(feed.url),
+    queries: urls.map((url) => ({
+      queryKey: feedKeys.own(url),
+      queryFn: () => customFeedsService.getStories(url),
       staleTime: OWN_FEED_STALE_MS,
     })),
   });
-  const ownStories = enabledFeeds.flatMap((feed, i) =>
-    toOwnStories(feed, ownReads[i]?.data ?? [], filter, about),
+  const ownStories = reads.flatMap((feed) =>
+    toOwnStories(feed, ownReads[urls.indexOf(feed.url)]?.data ?? [], filter, about),
   );
 
   const { stories, ownTotal } = mergeStories(

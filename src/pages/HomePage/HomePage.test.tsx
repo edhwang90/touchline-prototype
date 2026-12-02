@@ -17,7 +17,8 @@ describe('HomePage', () => {
       screen.getByRole('heading', { name: 'Latest from what you follow' }),
     ).toBeInTheDocument();
     expect(await screen.findByRole('button', { name: 'Liverpool' })).toBeInTheDocument();
-    expect(await screen.findByText('Showing 10 of 21')).toBeInTheDocument();
+    // 21 stories from the server, and 3 from Kop End Weekly, a creator the mock admin follows.
+    expect(await screen.findByText('Showing 13 of 24')).toBeInTheDocument();
     expect(screen.queryByRole('tab', { name: /^Following/ })).not.toBeInTheDocument();
   });
 

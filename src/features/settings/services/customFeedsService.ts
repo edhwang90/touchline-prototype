@@ -1,6 +1,10 @@
-import { z } from 'zod';
 import { env } from '@/config/env';
-import { isLocalUser, type LocalUserTable, localUserTable } from '@/features/auth';
+import {
+  isLocalUser,
+  localAccountTable,
+  type LocalUserTable,
+  localUserTable,
+} from '@/features/auth';
 import { api, toApiError } from '@/lib/axios';
 import { supabase } from '@/lib/supabase';
 import mockFeed from '../mocks/customFeed.json';
@@ -17,29 +21,12 @@ import type {
 const localFeeds = localUserTable('feeds', customFeedSchema, []);
 
 // An account's feeds stay in this browser too, under its user id, so they outlive signing out.
-const accountFeeds = (userId: string): LocalUserTable<CustomFeed> => {
-  const key = `touchline.account.${userId}.feeds`;
-  return {
-    read: () => {
-      try {
-        const parsed = z
-          .array(customFeedSchema)
-          .safeParse(JSON.parse(localStorage.getItem(key) ?? '[]'));
-        return parsed.success ? parsed.data : null;
-      } catch {
-        return null;
-      }
-    },
-    write: (rows) => localStorage.setItem(key, JSON.stringify(rows)),
-  };
-};
-
 const myFeeds = async (): Promise<LocalUserTable<CustomFeed>> => {
   if (isLocalUser()) return localFeeds;
   const { data } = await supabase.auth.getSession();
   const userId = data.session?.user.id;
   if (!userId) throw new Error('Sign in to keep your own feeds.');
-  return accountFeeds(userId);
+  return localAccountTable(userId, 'feeds', customFeedSchema);
 };
 
 const save = (table: LocalUserTable<CustomFeed>, feeds: CustomFeed[]) => {

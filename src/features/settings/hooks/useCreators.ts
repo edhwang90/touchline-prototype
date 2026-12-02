@@ -13,6 +13,9 @@ import { usePatchRow } from './usePatchRow';
 /** Query keys for journalists and creators. */
 export const creatorsKeys = {
   all: ['settings', 'creators'] as const,
+  // Not under `all`: refetching creators after a follow must not search again and spend YouTube's
+  // daily quota.
+  search: (submitted: string | null) => ['settings', 'creator-search', submitted] as const,
 };
 
 /** Suggested people and shows shown under "You follow". */
@@ -39,15 +42,28 @@ export const creatorSubtitle = (creator: Creator): string => {
 export const creatorVia = (creator: Creator): string =>
   creator.foundVia ? 'added from search' : PLATFORM[creator.platform].feedVia;
 
-/** Splits creators into those followed, in follow order, and the first few suggestions. */
-export const buildCreators = (creators: Creator[]) => ({
-  followed: creators
+/**
+ * Splits creators into those followed, in follow order, and the first few suggestions: catalog
+ * creators marked suggested that the user doesn't follow, under this or another entry.
+ */
+export const buildCreators = (creators: Creator[]) => {
+  const followed = creators
     .filter((c) => c.followedAt !== null)
-    .sort((a, b) => (a.followedAt ?? '').localeCompare(b.followedAt ?? '')),
-  suggestions: creators
-    .filter((c) => c.suggested && c.followedAt === null)
-    .slice(0, CREATOR_SUGGESTIONS),
-});
+    .sort((a, b) => (a.followedAt ?? '').localeCompare(b.followedAt ?? ''));
+  const followedFeeds = new Set(followed.map((c) => c.feedUrl));
+  return {
+    followed,
+    suggestions: creators
+      .filter(
+        (c) =>
+          c.kind === 'catalog' &&
+          c.suggested &&
+          c.followedAt === null &&
+          !(c.feedUrl && followedFeeds.has(c.feedUrl)),
+      )
+      .slice(0, CREATOR_SUGGESTIONS),
+  };
+};
 
 // Hosts whose platform a pasted link gives away. Any other link is read as a podcast feed.
 const LINK_PLATFORMS: Record<string, CreatorPlatform> = {

@@ -52,11 +52,12 @@ export const toMyStories = (rows: StoryTableRow[], sources: NewsSource[]): Story
   });
 
 /**
- * One of the user's own feeds' stories as parsed feed stories, named and rated the user's way, kept
- * to `filter` and to the clubs and leagues in `about`, as a server page is.
+ * One of the user's own feeds' or followed creators' stories as parsed feed stories, under the
+ * feed's name and rating, kept to `filter` and to the clubs and leagues in `about`, as a server
+ * page is.
  */
 export const toOwnStories = (
-  feed: CustomFeed,
+  feed: Pick<CustomFeed, 'id' | 'name' | 'rating'>,
   rows: CustomFeedStory[],
   filter: FeedFilter,
   about: readonly string[],

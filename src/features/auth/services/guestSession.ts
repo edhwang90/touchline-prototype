@@ -75,8 +75,12 @@ export const isGuest = () => guestSession.isActive();
  */
 export const isLocalUser = () => env.useMocks || isGuest();
 
-/** The local user's own tables: one per per-user Supabase table, and their own feeds. */
-export type LocalUserTableName = 'follows' | 'pins' | 'sources' | 'creators' | 'feeds';
+/**
+ * The local user's own tables: one per per-user Supabase table, plus their own feeds and the
+ * creators they follow in this browser only.
+ */
+export type LocalUserTableName =
+  'follows' | 'pins' | 'sources' | 'creators' | 'feeds' | 'own-creators';
 
 /** One of the local user's own tables, as returned by `localUserTable`. */
 export interface LocalUserTable<Row> {
@@ -117,5 +121,28 @@ export const localUserTable = <Row>(
       if (guestSession.isActive()) localStorage.setItem(key, JSON.stringify(rows));
       else memory = rows;
     },
+  };
+};
+
+/**
+ * One of a signed-in account's tables that lives in this browser rather than in Supabase, under
+ * its user id, so it outlives signing out. Read and written like a guest's `localUserTable`.
+ */
+export const localAccountTable = <Row>(
+  userId: string,
+  name: LocalUserTableName,
+  rowSchema: z.ZodType<Row>,
+): LocalUserTable<Row> => {
+  const key = `touchline.account.${userId}.${name}`;
+  return {
+    read: () => {
+      try {
+        const parsed = z.array(rowSchema).safeParse(JSON.parse(localStorage.getItem(key) ?? '[]'));
+        return parsed.success ? parsed.data : null;
+      } catch {
+        return null;
+      }
+    },
+    write: (rows) => localStorage.setItem(key, JSON.stringify(rows)),
   };
 };

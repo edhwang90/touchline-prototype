@@ -6,8 +6,11 @@
 [functions.ingest-feeds]
 verify_jwt = false
 
-# Guests call read-feed with only the publishable key, which isn't a JWT either, so the function
-# checks that key itself (withSupabase, auth 'publishable:*'). Every other function keeps
-# verify_jwt on.
+# Guests call read-feed and search-youtube with only the publishable key, which isn't a JWT either,
+# so each function checks that key itself (withSupabase, auth 'publishable:*'). Every other
+# function keeps verify_jwt on.
 [functions.read-feed]
+verify_jwt = false
+
+[functions.search-youtube]
 verify_jwt = false

@@ -203,7 +203,7 @@ export interface ReadDeps {
 const USER_AGENT = 'Mozilla/5.0 (compatible; FeedReader/1.0)';
 const MAX_REDIRECTS = 3;
 
-/** The live network, a 10 s limit on the whole read, and a 2 MB body. */
+/** The live network, a 10 s limit on the whole read, and at most 2 MB of body. */
 export const LIVE: ReadDeps = {
   fetch: (url, init) => fetch(url, init),
   resolve: resolveHost,
@@ -211,11 +211,23 @@ export const LIVE: ReadDeps = {
   maxBytes: 2 * 1024 * 1024,
 };
 
+/**
+ * The start of a feed that was cut off, closed after its last whole item so it still parses:
+ * up to the last `</item>` plus `</channel></rss>` for RSS, or the last `</entry>` plus `</feed>`
+ * for Atom. Null when no whole item made it in.
+ */
+export const keepWholeItems = (head: string): string | null => {
+  // The root decides, so an Atom entry quoting "</item>" in its content can't pick the RSS cut.
+  const root = /<(rss|feed)[\s>]/.exec(head)?.[1];
+  if (!root) return null;
+  const [end, close] = root === 'rss' ? ['</item>', '</channel></rss>'] : ['</entry>', '</feed>'];
+  const cut = head.lastIndexOf(end);
+  return cut === -1 ? null : head.slice(0, cut + end.length) + close;
+};
+
+// Podcast feeds list every episode and run to tens of MB, newest first, so a long body keeps the
+// whole items in its first `maxBytes` rather than failing.
 const readCapped = async (res: Response, maxBytes: number): Promise<string> => {
-  if (Number(res.headers.get('content-length')) > maxBytes) {
-    await res.body?.cancel();
-    refuse({ code: 'too_large' });
-  }
   if (!res.body) return '';
   const reader = res.body.getReader();
   const decoder = new TextDecoder();
@@ -224,11 +236,13 @@ const readCapped = async (res: Response, maxBytes: number): Promise<string> => {
   for (;;) {
     const { done, value } = await reader.read();
     if (done) return text + decoder.decode();
-    size += value.byteLength;
-    if (size > maxBytes) {
+    if (size + value.byteLength > maxBytes) {
+      // Streaming decode holds back a character split at the cut instead of mangling it.
+      text += decoder.decode(value.subarray(0, maxBytes - size), { stream: true });
       await reader.cancel();
-      refuse({ code: 'too_large' });
+      return keepWholeItems(text) ?? refuse({ code: 'too_large' });
     }
+    size += value.byteLength;
     text += decoder.decode(value, { stream: true });
   }
 };
@@ -236,7 +250,8 @@ const readCapped = async (res: Response, maxBytes: number): Promise<string> => {
 /**
  * Fetches a feed's text, or throws (a FeedError, or the timeout's DOMException; see `toFailure`).
  * Checks the URL and every address of its host before connecting, follows at most three redirects
- * and checks each one the same way, and stops at `timeoutMs` or past `maxBytes`.
+ * and checks each one the same way, and stops at `timeoutMs`. It reads at most `maxBytes`, and
+ * from a longer feed keeps only the whole items in them (see `keepWholeItems`).
  *
  * shortcut: fetch looks the host up again, so DNS that changes its answer between the check and the
  * connect (rebinding) gets through. Pin the checked address if the runtime ever lets fetch take one.

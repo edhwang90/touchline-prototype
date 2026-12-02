@@ -38,11 +38,14 @@ const makeCreators = (overrides: Partial<CreatorsState> = {}): CreatorsState => 
   ...overrides,
 });
 
-const discovery = { query: '', searched: false, platform: 'all', club: null } as const;
+const discovery = { query: '', submitted: null, platform: 'all', club: null } as const;
 const search: CreatorSearchState = {
   ...discovery,
-  ...searchCreators(creatorFixtures, followTargetFixtures, discovery),
+  ...searchCreators([], followTargetFixtures, discovery),
   results: [],
+  status: 'idle',
+  failed: [],
+  retry: vi.fn(),
   setQuery: vi.fn(),
   run: vi.fn(),
   clear: vi.fn(),

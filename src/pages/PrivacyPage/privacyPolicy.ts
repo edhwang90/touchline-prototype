@@ -22,7 +22,7 @@ export const PRIVACY_POLICY: {
   sections: readonly PolicySection[];
   contactEmail: string;
 } = {
-  effectiveDate: 'November 28, 2026',
+  effectiveDate: 'December 3, 2026',
   sections: [
     {
       heading: '1. Introduction',
@@ -53,7 +53,11 @@ export const PRIVACY_POLICY: {
             },
             {
               label: 'Feed addresses you add:',
-              text: "If you add your own RSS or Atom feed, its web address is sent to our server so it can check the feed and fetch its latest stories for you. We don't save that address in our database; it stays in your browser.",
+              text: "If you add your own RSS or Atom feed, or follow a podcast or YouTube channel, its feed's web address is sent to our server so it can check the feed and fetch its latest stories for you. We don't save that address in our database; it stays in your browser.",
+            },
+            {
+              label: 'Creator searches:',
+              text: "When you search for podcasts and YouTube channels in Settings, your search words go to Apple's podcast directory straight from your browser, and to our server, which asks YouTube.",
             },
             {
               label: 'Administrator account:',
@@ -76,7 +80,7 @@ export const PRIVACY_POLICY: {
           items: [
             { text: 'Your locally stored application data remains in your browser.' },
             {
-              text: 'Locally stored information is not automatically transmitted to our servers, except the web addresses of feeds you add, which our server uses to read those feeds for you (see section 2).',
+              text: 'Locally stored information is not automatically transmitted to our servers, except the web addresses of feeds you add and of podcasts and channels you follow, which our server uses to read them for you (see section 2).',
             },
             {
               text: 'Your information is not synchronized across devices unless explicitly supported.',
@@ -116,6 +120,14 @@ export const PRIVACY_POLICY: {
             {
               label: 'Cloudflare Turnstile',
               text: 'checks for bots on the administrator sign-in form.',
+            },
+            {
+              label: 'Apple Podcasts',
+              text: 'answers podcast searches, which your browser sends to Apple directly.',
+            },
+            {
+              label: 'YouTube (Google)',
+              text: 'answers channel searches, which our server sends for you.',
             },
           ],
         },

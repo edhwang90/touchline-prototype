@@ -1,4 +1,5 @@
 import { deepStrictEqual, equal } from 'node:assert/strict';
+import { parseFeed } from '../ingest-feeds/feed.ts';
 import {
   checkHost,
   checkUrl,
@@ -7,6 +8,7 @@ import {
   FeedError,
   fetchFeedText,
   isBlockedAddress,
+  keepWholeItems,
   type ReadDeps,
   type Resolve,
   toFailure,
@@ -213,31 +215,92 @@ Deno.test('reports the status of a feed that answers with an error', async () =>
   });
 });
 
-Deno.test('stops reading a body past the size cap, declared or streamed', async () => {
-  const declared: ReadDeps['fetch'] = () =>
-    Promise.resolve(new Response('small', { headers: { 'content-length': '5000' } }));
-  deepStrictEqual(await failureOf(() => fetchFeedText('https://example.com/rss', deps(declared))), {
-    code: 'too_large',
-  });
+const RSS_HEAD = '<?xml version="1.0"?><rss version="2.0"><channel><title>Pod</title>';
+const rssItem = (n: number) =>
+  `<item><title>Episode ${n}</title><link>https://example.com/${n}</link></item>`;
+const ATOM_HEAD =
+  '<?xml version="1.0"?><feed xmlns="http://www.w3.org/2005/Atom"><title>Pod</title>';
+const atomEntry = (n: number) =>
+  `<entry><title>Episode ${n}</title><link href="https://example.com/${n}"/></entry>`;
 
+const titles = (xml: string) => parseFeed(xml).items.map((item) => item.title);
+
+Deno.test('keeps the whole items of a feed cut off past the size cap', async () => {
+  const forty = Array.from({ length: 40 }, (_, i) => i + 1);
+  // 1,000 bytes hold the head and 13 whole RSS items (998 bytes), or 12 Atom entries (987).
+  const feeds: [string, number][] = [
+    [`${RSS_HEAD}${forty.map(rssItem).join('')}</channel></rss>`, 13],
+    [`${ATOM_HEAD}${forty.map(atomEntry).join('')}</feed>`, 12],
+  ];
+  for (const [feed, whole] of feeds) {
+    const text = await fetchFeedText(
+      'https://example.com/rss',
+      deps(() => Promise.resolve(new Response(feed))),
+    );
+    deepStrictEqual(
+      titles(text),
+      forty.slice(0, whole).map((n) => `Episode ${n}`),
+    );
+  }
+
+  // An endless body stops at the cap too.
   let pulls = 0;
   const endless = new ReadableStream<Uint8Array>({
+    start: (controller) => controller.enqueue(new TextEncoder().encode(RSS_HEAD)),
     pull: (controller) => {
       pulls++;
-      controller.enqueue(new Uint8Array(400));
+      controller.enqueue(new TextEncoder().encode(rssItem(pulls)));
     },
   });
-  const streamed: ReadDeps['fetch'] = () => Promise.resolve(new Response(endless));
-  deepStrictEqual(await failureOf(() => fetchFeedText('https://example.com/rss', deps(streamed))), {
-    code: 'too_large',
-  });
-  equal(pulls < 10, true, `read ${pulls} chunks of an endless body`);
-
-  const fits = await fetchFeedText(
+  const streamed = await fetchFeedText(
     'https://example.com/rss',
-    deps(() => Promise.resolve(new Response('x'.repeat(1_000)))),
+    deps(() => Promise.resolve(new Response(endless))),
   );
-  equal(fits.length, 1_000);
+  equal(titles(streamed).length, 13);
+  equal(pulls < 20, true, `read ${pulls} chunks of an endless body`);
+});
+
+Deno.test('refuses a feed whose first whole item is past the size cap', async () => {
+  const noItem = `${RSS_HEAD}<item><title>${'x'.repeat(2_000)}</title></item></channel></rss>`;
+  const binary = new Uint8Array(5_000);
+  for (const body of [noItem, binary]) {
+    deepStrictEqual(
+      await failureOf(() =>
+        fetchFeedText(
+          'https://example.com/rss',
+          deps(() => Promise.resolve(new Response(body))),
+        ),
+      ),
+      { code: 'too_large' },
+    );
+  }
+});
+
+Deno.test('returns a feed within the size cap unchanged', async () => {
+  const fits = 'x'.repeat(1_000);
+  equal(
+    await fetchFeedText(
+      'https://example.com/rss',
+      deps(() => Promise.resolve(new Response(fits))),
+    ),
+    fits,
+  );
+  // A content-length past the cap no longer matters: only what arrives counts.
+  const declared: ReadDeps['fetch'] = () =>
+    Promise.resolve(new Response('small', { headers: { 'content-length': '5000' } }));
+  equal(await fetchFeedText('https://example.com/rss', deps(declared)), 'small');
+});
+
+Deno.test('closes a cut-off RSS or Atom body after its last whole item', () => {
+  equal(
+    keepWholeItems(`${RSS_HEAD}${rssItem(1)}${rssItem(2)}<item><title>Epi`),
+    `${RSS_HEAD}${rssItem(1)}${rssItem(2)}</channel></rss>`,
+  );
+  // An Atom entry that quotes "</item>" is still cut as Atom.
+  const quoting = '<entry><title>A</title><content><![CDATA[</item>]]></content></entry>';
+  equal(keepWholeItems(`${ATOM_HEAD}${quoting}<entry><title>B`), `${ATOM_HEAD}${quoting}</feed>`);
+  equal(keepWholeItems(`${RSS_HEAD}<item><title>Epi`), null);
+  equal(keepWholeItems('<html><body>'), null);
 });
 
 Deno.test('gives up on a feed that takes too long', async () => {

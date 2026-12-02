@@ -31,11 +31,12 @@ export {
   useSetCreatorFollowed,
 } from './hooks/useCreators';
 export type { CreatorCard, CreatorsState } from './hooks/useCreators';
-export { searchCreators, SEARCH_PLATFORMS, useCreatorSearch } from './hooks/useCreatorSearch';
+export { searchCreators, toFoundCreators, useCreatorSearch } from './hooks/useCreatorSearch';
 export type {
   ClubPill,
   CreatorSearchResults,
   CreatorSearchState,
+  FoundCreator,
   PlatformTab,
   SearchResult,
 } from './hooks/useCreatorSearch';
@@ -57,12 +58,13 @@ export {
 export type { ListedSource, NewsSourcesState, SourceRow } from './hooks/useNewsSources';
 export { paginate, PER_PAGE, usePager } from './hooks/usePager';
 export type { Pagination } from './hooks/usePager';
-export { CREATOR_PLATFORMS, PLATFORM } from './schemas/creator.schema';
+export { CREATOR_PLATFORMS, PLATFORM, SEARCH_PLATFORMS } from './schemas/creator.schema';
 export { SOURCE_KINDS } from './schemas/newsSource.schema';
 export type {
   CoverTag,
   Creator,
   CreatorPlatform,
+  CreatorResult,
   CustomFeed,
   CustomFeedPatch,
   CustomFeedStory,
@@ -70,9 +72,13 @@ export type {
   FeedCheck,
   NewsSource,
   NewsSourcePatch,
+  OwnCreator,
+  SearchPlatform,
 } from './types/settings.types';
-export { creatorFixtures, newsSourceFixtures } from './mocks/fixtures';
-// The feed reads the user's own feeds through this, and the feed and rumors read the user's
-// sources through newsSourcesService on mocks (see their services).
+export { creatorFixtures, creatorResultFixtures, newsSourceFixtures } from './mocks/fixtures';
+// The feed reads the user's own feeds and followed creators' feeds through these, and the feed and
+// rumors read the user's sources through newsSourcesService on mocks (see their services).
+export { creatorSearchService } from './services/creatorSearchService';
+export { creatorsService } from './services/creatorsService';
 export { customFeedsService } from './services/customFeedsService';
 export { newsSourcesService } from './services/newsSourcesService';
