@@ -73,4 +73,24 @@ describe('creatorSearchService with mocks off', () => {
       "YouTube search isn't set up yet.",
     );
   });
+
+  it('follows a video link to its channel, and says so when YouTube won’t name it', async () => {
+    const oembed = (answer: object) =>
+      appleAnswers(() => new Response(JSON.stringify(answer), { status: 200 }));
+    youtubeAnswers(youtubeSearch);
+    oembed({ author_name: 'Kop Talk TV', author_url: 'https://www.youtube.com/@koptalktv' });
+    expect(
+      await creatorSearchService.resolveLink('https://www.youtube.com/watch?v=abc123'),
+    ).toMatchObject({ name: 'Kop Talk TV', handle: '@koptalktv' });
+    const asked = new URL(String(vi.mocked(globalThis.fetch).mock.calls[0]?.[0]));
+    expect(asked.origin + asked.pathname).toBe('https://www.youtube.com/oembed');
+    expect(asked.searchParams.get('url')).toBe('https://www.youtube.com/watch?v=abc123');
+
+    // A live stream's oEmbed answer has no author.
+    vi.restoreAllMocks();
+    oembed({ type: 'video', version: '1.0', provider_name: 'YouTube' });
+    await expect(
+      creatorSearchService.resolveLink('https://www.youtube.com/watch?v=live123'),
+    ).rejects.toThrow('YouTube doesn’t say whose channel that video is on');
+  });
 });

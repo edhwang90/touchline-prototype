@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import appleSearch from '../mocks/appleSearch.json';
 import youtubeSearch from '../mocks/youtubeSearch.json';
 import {
+  classifyLink,
   creatorSearchService,
   MOCK_NOW,
   toChannelResults,
@@ -172,5 +173,78 @@ describe('creatorSearchService.resolveLink on mocks', () => {
     await expect(
       creatorSearchService.resolveLink('https://broken.example.com/rss'),
     ).rejects.toThrow('The feed answered HTTP 404.');
+    await expect(
+      creatorSearchService.resolveLink('https://www.youtube.com/playlist?list=PL123'),
+    ).rejects.toThrow('That YouTube link isn’t a channel or a video.');
+  });
+
+  it('finds a YouTube channel by an older custom name, bare or under /c/ or /user/', async () => {
+    for (const url of [
+      'https://www.youtube.com/KopTalkTV',
+      'https://www.youtube.com/c/KopTalkTV/videos',
+      'https://m.youtube.com/user/koptalktv',
+    ]) {
+      expect(await creatorSearchService.resolveLink(url)).toMatchObject({
+        name: 'Kop Talk TV',
+        handle: '@koptalktv',
+      });
+    }
+  });
+
+  it('follows the channel of a YouTube video link', async () => {
+    // On mocks every video belongs to Kop Talk TV.
+    for (const url of [
+      'https://www.youtube.com/watch?v=abc123',
+      'https://youtu.be/abc123',
+      'https://www.youtube.com/shorts/abc123',
+    ]) {
+      expect(await creatorSearchService.resolveLink(url)).toMatchObject({ name: 'Kop Talk TV' });
+    }
+  });
+
+  it('reads a /channel/ link through the channel’s own feed', async () => {
+    expect(
+      await creatorSearchService.resolveLink(
+        'https://www.youtube.com/channel/UC9LQwHZoucFT94I2h6JOcjw',
+      ),
+    ).toMatchObject({
+      feedUrl: 'https://www.youtube.com/feeds/videos.xml?channel_id=UC9LQwHZoucFT94I2h6JOcjw',
+      platform: 'youtube',
+    });
+  });
+});
+
+describe('classifyLink', () => {
+  const kind = (url: string) => classifyLink(new URL(url));
+
+  it('never reads a YouTube channel page as a feed', () => {
+    expect(kind('https://www.youtube.com/TheRedmenTV')).toEqual({
+      kind: 'youtube-name',
+      name: 'TheRedmenTV',
+    });
+    expect(kind('https://www.youtube.com/@theredmentv/videos')).toEqual({
+      kind: 'youtube-name',
+      name: 'theredmentv',
+    });
+    expect(kind('https://www.youtube.com/channel/UC9LQwHZoucFT94I2h6JOcjw/featured')).toEqual({
+      kind: 'youtube-channel',
+      id: 'UC9LQwHZoucFT94I2h6JOcjw',
+    });
+    expect(kind('https://www.youtube.com/watch?v=abc123&t=30s')).toMatchObject({
+      kind: 'youtube-video',
+    });
+    expect(kind('https://www.youtube.com/playlist?list=PL123')).toEqual({ kind: 'youtube-other' });
+    expect(kind('https://www.youtube.com/watch')).toEqual({ kind: 'youtube-other' });
+  });
+
+  it('reads YouTube’s own channel feeds, and every other site, as feeds', () => {
+    expect(kind('https://www.youtube.com/feeds/videos.xml?channel_id=UC1')).toEqual({
+      kind: 'feed',
+    });
+    expect(kind('https://feeds.megaphone.fm/COMG5530220765/')).toEqual({ kind: 'feed' });
+    expect(kind('https://podcasts.apple.com/gb/podcast/x/id1750784179')).toEqual({
+      kind: 'apple',
+      id: '1750784179',
+    });
   });
 });

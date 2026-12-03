@@ -211,6 +211,9 @@ export const LIVE: ReadDeps = {
   maxBytes: 2 * 1024 * 1024,
 };
 
+// A feed's root element, "rss" or "feed" (Atom), or undefined when the body isn't a feed.
+const feedRoot = (head: string) => /<(rss|feed)[\s>]/.exec(head)?.[1];
+
 /**
  * The start of a feed that was cut off, closed after its last whole item so it still parses:
  * up to the last `</item>` plus `</channel></rss>` for RSS, or the last `</entry>` plus `</feed>`
@@ -218,7 +221,7 @@ export const LIVE: ReadDeps = {
  */
 export const keepWholeItems = (head: string): string | null => {
   // The root decides, so an Atom entry quoting "</item>" in its content can't pick the RSS cut.
-  const root = /<(rss|feed)[\s>]/.exec(head)?.[1];
+  const root = feedRoot(head);
   if (!root) return null;
   const [end, close] = root === 'rss' ? ['</item>', '</channel></rss>'] : ['</entry>', '</feed>'];
   const cut = head.lastIndexOf(end);
@@ -240,7 +243,8 @@ const readCapped = async (res: Response, maxBytes: number): Promise<string> => {
       // Streaming decode holds back a character split at the cut instead of mangling it.
       text += decoder.decode(value.subarray(0, maxBytes - size), { stream: true });
       await reader.cancel();
-      return keepWholeItems(text) ?? refuse({ code: 'too_large' });
+      // A long page that isn't a feed at all (a YouTube channel page, say) says so, not "too large".
+      return keepWholeItems(text) ?? refuse({ code: feedRoot(text) ? 'too_large' : 'not_a_feed' });
     }
     size += value.byteLength;
     text += decoder.decode(value, { stream: true });

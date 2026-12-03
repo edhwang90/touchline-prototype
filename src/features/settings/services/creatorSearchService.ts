@@ -2,6 +2,7 @@ import { z } from 'zod';
 import { env } from '@/config/env';
 import { api, toApiError } from '@/lib/axios';
 import appleSearch from '../mocks/appleSearch.json';
+import youtubeOembed from '../mocks/youtubeOembed.json';
 import youtubeSearch from '../mocks/youtubeSearch.json';
 import { creatorResultSchema } from '../schemas/creator.schema';
 import { customFeedsService } from './customFeedsService';
@@ -19,6 +20,8 @@ export const MOCK_NOW = new Date('2026-11-28T12:00:00Z');
 
 const APPLE_SEARCH = 'https://itunes.apple.com/search';
 const APPLE_LOOKUP = 'https://itunes.apple.com/lookup';
+// Names a video's channel, and answers browsers directly.
+const YOUTUBE_OEMBED = 'https://www.youtube.com/oembed';
 // Apple's genre id for Soccer.
 const SOCCER_GENRE = '1546';
 const DAY_MS = 24 * 60 * 60 * 1000;
@@ -169,6 +172,98 @@ export const coversIn = (text: string, names: string[]): string[] =>
 
 const escapeRegExp = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
+/** What a pasted link points to, as far as the link itself says. */
+export type LinkKind =
+  | { kind: 'apple'; id: string | null }
+  /** An @handle, or an older /c/, /user/ or bare custom name such as /TheRedmenTV. */
+  | { kind: 'youtube-name'; name: string }
+  | { kind: 'youtube-channel'; id: string }
+  /** A watch, youtu.be, shorts, live or embed link: its channel is the creator. */
+  | { kind: 'youtube-video'; url: string }
+  /** Any other YouTube page, such as a playlist or search: not a creator. */
+  | { kind: 'youtube-other' }
+  /** Anything else, YouTube's own channel feeds included: read as an RSS or Atom feed. */
+  | { kind: 'feed' };
+
+// First path segments of YouTube pages that aren't a channel's custom name.
+const YOUTUBE_PAGES = new Set([
+  'watch',
+  'shorts',
+  'live',
+  'embed',
+  'feeds',
+  'feed',
+  'playlist',
+  'results',
+  'hashtag',
+  'gaming',
+  'premium',
+  'account',
+]);
+
+/**
+ * Sorts a pasted link by what it points to. YouTube channel pages are never read as feeds: their
+ * HTML runs to megabytes and holds no RSS.
+ */
+export const classifyLink = (link: URL): LinkKind => {
+  const host = link.hostname.replace(/^(www|m)\./, '');
+  const [first = '', second = ''] = link.pathname.split('/').filter(Boolean);
+  if (host === 'podcasts.apple.com') {
+    return { kind: 'apple', id: /\/id(\d+)/.exec(link.pathname)?.[1] ?? null };
+  }
+  if (host === 'youtu.be') {
+    return first ? { kind: 'youtube-video', url: link.href } : { kind: 'youtube-other' };
+  }
+  if (host !== 'youtube.com') return { kind: 'feed' };
+  if (first === 'feeds') return { kind: 'feed' };
+  if (first === 'watch' && link.searchParams.get('v')) {
+    return { kind: 'youtube-video', url: link.href };
+  }
+  if (['shorts', 'live', 'embed'].includes(first) && second) {
+    return { kind: 'youtube-video', url: link.href };
+  }
+  if (first === 'channel' && /^UC[\w-]+$/.test(second))
+    return { kind: 'youtube-channel', id: second };
+  if ((first === 'c' || first === 'user') && second) return { kind: 'youtube-name', name: second };
+  if (first.startsWith('@') && first.length > 1)
+    return { kind: 'youtube-name', name: first.slice(1) };
+  if (/^[\w.-]+$/.test(first) && !YOUTUBE_PAGES.has(first.toLowerCase())) {
+    return { kind: 'youtube-name', name: first };
+  }
+  return { kind: 'youtube-other' };
+};
+
+// "The Redmen TV", "@theredmentv" and "TheRedmenTV" all read "theredmentv".
+const simplify = (text: string) => text.toLowerCase().replace(/[^\p{L}\p{N}]/gu, '');
+
+// The channel a custom name or handle belongs to, among search-youtube's soccer channels.
+const findYouTubeName = async (name: string): Promise<CreatorResult | undefined> => {
+  const wanted = simplify(name);
+  return (await searchYouTube(name)).find(
+    (r) => simplify(r.handle ?? '') === wanted || simplify(r.name) === wanted,
+  );
+};
+
+// YouTube's oEmbed names no channel for a live or upcoming stream, nor for a private video.
+const NO_VIDEO_CHANNEL =
+  'YouTube doesn’t say whose channel that video is on (live streams don’t). Paste the channel’s link instead.';
+
+// The channel page a video belongs to, from YouTube's oEmbed answer.
+const videoChannel = async (url: string): Promise<string> => {
+  let answer: unknown = youtubeOembed;
+  if (!env.useMocks) {
+    const params = new URLSearchParams({ url, format: 'json' });
+    const res = await fetch(`${YOUTUBE_OEMBED}?${params}`, { signal: AbortSignal.timeout(10_000) });
+    if (!res.ok) throw new Error(NO_VIDEO_CHANNEL);
+    answer = await res.json();
+  }
+  const parsed = z.object({ author_url: z.url({ protocol: /^https?$/ }) }).safeParse(answer);
+  if (!parsed.success) throw new Error(NO_VIDEO_CHANNEL);
+  return parsed.data.author_url;
+};
+
+const NOT_A_CHANNEL = 'Couldn’t find an active soccer channel at that YouTube link.';
+
 /**
  * Finds soccer podcasts and YouTube channels for "Find people and shows". Apple's podcast search
  * answers browsers directly with no key. YouTube's needs one, so the search-youtube Edge Function
@@ -183,46 +278,48 @@ export const creatorSearchService = {
    */
   async resolveLink(url: string): Promise<LinkedCreator> {
     const link = new URL(url);
-    const host = link.hostname.replace(/^www\./, '');
-    const appleId = host === 'podcasts.apple.com' ? /\/id(\d+)/.exec(link.pathname)?.[1] : null;
-    const channelId = /^\/channel\/(UC[\w-]+)/.exec(link.pathname)?.[1];
-    const handle = /^\/(@[\w.-]+)/.exec(link.pathname)?.[1];
-    const isYouTube = host === 'youtube.com' || host === 'm.youtube.com';
+    let found = classifyLink(link);
+    // A video's creator is its channel.
+    if (found.kind === 'youtube-video')
+      found = classifyLink(new URL(await videoChannel(found.url)));
 
-    if (host === 'podcasts.apple.com' || (isYouTube && (channelId || handle))) {
-      const found =
-        host === 'podcasts.apple.com'
-          ? appleId
-            ? await lookupApple(appleId)
-            : []
-          : (await searchYouTube(handle?.slice(1) ?? channelId ?? '')).filter((r) =>
-              handle
-                ? r.handle?.toLowerCase() === handle.toLowerCase()
-                : r.feedUrl.endsWith(`channel_id=${channelId}`),
-            );
-      const [show] = found;
-      if (!show) {
-        throw new Error(
-          host === 'podcasts.apple.com'
-            ? 'Couldn’t find an active soccer podcast at that Apple Podcasts link.'
-            : 'Couldn’t find an active soccer channel at that YouTube link.',
-        );
+    switch (found.kind) {
+      case 'apple': {
+        const [show] = found.id ? await lookupApple(found.id) : [];
+        if (!show)
+          throw new Error('Couldn’t find an active soccer podcast at that Apple Podcasts link.');
+        return { ...show, foundVia: null };
       }
-      return { ...show, foundVia: null };
+      case 'youtube-name': {
+        const channel = await findYouTubeName(found.name);
+        if (!channel) throw new Error(NOT_A_CHANNEL);
+        return { ...channel, foundVia: null };
+      }
+      case 'youtube-video':
+      case 'youtube-other':
+        throw new Error('That YouTube link isn’t a channel or a video.');
+      case 'youtube-channel':
+      case 'feed': {
+        // A channel id names its small RSS feed, read like any other.
+        const feedUrl =
+          found.kind === 'youtube-channel'
+            ? `https://www.youtube.com/feeds/videos.xml?channel_id=${found.id}`
+            : link.href;
+        const feed = await customFeedsService.check(feedUrl);
+        const isYouTube = new URL(feedUrl).hostname.endsWith('youtube.com');
+        return {
+          feedUrl,
+          // A feed with no title of its own is named after its site.
+          name: feed.title ?? link.hostname.replace(/^www\./, ''),
+          platform: isYouTube ? 'youtube' : 'podcast',
+          handle: null,
+          about: null,
+          stat: null,
+          freshness: null,
+          foundVia: null,
+        };
+      }
     }
-
-    const feed = await customFeedsService.check(link.href);
-    return {
-      feedUrl: link.href,
-      // A feed with no title of its own is named after its site.
-      name: feed.title ?? host,
-      platform: isYouTube ? 'youtube' : 'podcast',
-      handle: null,
-      about: null,
-      stat: null,
-      freshness: null,
-      foundVia: null,
-    };
   },
 
   /**

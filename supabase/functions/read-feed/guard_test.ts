@@ -262,16 +262,30 @@ Deno.test('keeps the whole items of a feed cut off past the size cap', async () 
 
 Deno.test('refuses a feed whose first whole item is past the size cap', async () => {
   const noItem = `${RSS_HEAD}<item><title>${'x'.repeat(2_000)}</title></item></channel></rss>`;
+  deepStrictEqual(
+    await failureOf(() =>
+      fetchFeedText(
+        'https://example.com/rss',
+        deps(() => Promise.resolve(new Response(noItem))),
+      ),
+    ),
+    { code: 'too_large' },
+  );
+});
+
+Deno.test('calls a long page that isn’t a feed "not a feed", not "too large"', async () => {
+  // A YouTube channel page is megabytes of HTML with no RSS in it.
+  const page = `<!doctype html><html><head><title>The Redmen TV</title></head><body>${'x'.repeat(5_000)}</body></html>`;
   const binary = new Uint8Array(5_000);
-  for (const body of [noItem, binary]) {
+  for (const body of [page, binary]) {
     deepStrictEqual(
       await failureOf(() =>
         fetchFeedText(
-          'https://example.com/rss',
+          'https://www.youtube.com/TheRedmenTV',
           deps(() => Promise.resolve(new Response(body))),
         ),
       ),
-      { code: 'too_large' },
+      { code: 'not_a_feed' },
     );
   }
 });
