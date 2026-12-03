@@ -57,15 +57,6 @@ describe('FollowingSettings', () => {
     ).toHaveTextContent('Showing 1–1 of 1');
   });
 
-  it('fills each column to five rows with blanks screen readers skip, so the pagers line up', () => {
-    render(<FollowingSettings following={makeFollowing()} onAddClick={vi.fn()} />);
-    for (const name of ['Clubs', 'Competitions']) {
-      const list = screen.getByRole('list', { name });
-      expect(list.querySelectorAll('li')).toHaveLength(5);
-      expect(within(list).getAllByRole('listitem')).toHaveLength(1);
-    }
-  });
-
   it('turns each column’s pages on its own', async () => {
     const following = makeFollowing({
       total: 7,

@@ -45,7 +45,7 @@ export const Tooltip = ({ trigger, children, align = 'center', className }: Tool
       {described}
       {isOpen && (
         <div role="tooltip" id={id} className={`tooltip-bubble tooltip-bubble-${align}`}>
-        {children}
+          {children}
         </div>
       )}
     </div>
