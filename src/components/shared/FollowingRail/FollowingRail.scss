@@ -52,6 +52,7 @@
 
 // Pinned to the right edge, so every eye lines up whatever the name's length.
 .following-rail-eye {
+  display: flex;
   flex: none;
   margin-left: auto;
   color: var(--color-text-secondary);

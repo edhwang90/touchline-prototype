@@ -5,3 +5,4 @@ export * from './Pager';
 export * from './StarRating';
 export * from './Switch';
 export * from './Tabs';
+export * from './Tooltip';

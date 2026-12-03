@@ -1,0 +1,33 @@
+.tooltip {
+  position: relative;
+  display: inline-flex;
+}
+
+// Inverse colours, so it reads against any surface in either theme.
+.tooltip-bubble {
+  position: absolute;
+  bottom: calc(100% + 6px);
+  z-index: 10;
+  width: max-content;
+  max-width: 12rem;
+  padding: var(--space-xs) var(--space-sm);
+  border-radius: var(--radius-sm);
+  background: var(--color-text);
+  box-shadow: 0 4px 12px var(--color-shadow);
+  color: var(--color-surface);
+  font-size: var(--text-xs);
+  font-weight: 500;
+  line-height: 1.4;
+  text-align: left;
+  white-space: normal;
+  pointer-events: none;
+}
+
+.tooltip-bubble-center {
+  left: 50%;
+  transform: translateX(-50%);
+}
+
+.tooltip-bubble-end {
+  right: 0;
+}

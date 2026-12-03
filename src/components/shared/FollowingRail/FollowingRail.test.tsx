@@ -69,6 +69,16 @@ describe('FollowingRail', () => {
 
   it('shows only the club or league double-clicked', async () => {
     const props = renderRail();
+    const eye = (name: string) =>
+      screen.getByRole('button', { name }).querySelector('.following-rail-eye svg')!;
+    const hint = 'Double-click for exclusive filter';
+    // Hovering a club's or league's eye explains the double-click; Everything has none.
+    await userEvent.hover(eye('Premier League'));
+    expect(screen.getByText(hint)).toBeInTheDocument();
+    await userEvent.unhover(eye('Premier League'));
+    expect(screen.queryByText(hint)).not.toBeInTheDocument();
+    await userEvent.hover(eye('Everything'));
+    expect(screen.queryByText(hint)).not.toBeInTheDocument();
     await userEvent.dblClick(screen.getByRole('button', { name: 'Premier League' }));
     // The first click toggles as usual; the second, counted 2, shows only that one.
     expect(props.onToggle).toHaveBeenCalledOnce();

@@ -1,5 +1,6 @@
 import { Eye, EyeOff } from 'lucide-react';
 import { type MouseEvent, useId } from 'react';
+import { Tooltip } from '@/components/ui';
 import { ClubCrest, type ClubCrestProps } from '../ClubCrest';
 import './FollowingRail.scss';
 
@@ -48,9 +49,11 @@ export const FollowingRail = ({
 }: FollowingRailProps) => {
   const headingId = useId();
   const rows = [
-    { ...EVERYTHING, showing: allShowing, onClick: onToggleAll },
+    // Everything has no double-click, so it offers no hint.
+    { ...EVERYTHING, showing: allShowing, onClick: onToggleAll, hint: undefined },
     ...items.map((item) => ({
       ...item,
+      hint: 'Double-click for exclusive filter',
       // A double-click's second click counts 2: the first toggled, this one shows only this one.
       onClick: (event: MouseEvent<HTMLButtonElement>) =>
         event.detail > 1 ? onSolo(item.name) : onToggle(item.name),
@@ -98,11 +101,21 @@ export const FollowingRail = ({
                   </>
                 )}
               </span>
-              {row.showing ? (
-                <Eye size={15} aria-hidden="true" className="following-rail-eye" />
-              ) : (
-                <EyeOff size={15} aria-hidden="true" className="following-rail-eye" />
-              )}
+              {/* The hint is for a mouse gesture, so screen readers skip it with the icon. */}
+              <span className="following-rail-eye" aria-hidden="true">
+                {row.hint ? (
+                  <Tooltip
+                    trigger={row.showing ? <Eye size={15} /> : <EyeOff size={15} />}
+                    align="end"
+                  >
+                    {row.hint}
+                  </Tooltip>
+                ) : row.showing ? (
+                  <Eye size={15} />
+                ) : (
+                  <EyeOff size={15} />
+                )}
+              </span>
             </button>
           </li>
         ))}
