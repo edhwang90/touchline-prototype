@@ -128,21 +128,27 @@ describe('SettingsPage', () => {
     renderPage();
     const clubs = await screen.findByRole('list', { name: 'Clubs' });
     expect(clubs).toHaveTextContent('Liverpool');
-    expect(pager(/Pages of clubs/)).toHaveTextContent('Showing 1–5 of 5');
+    // Clubs and competitions page on their own: 2 clubs, 3 competitions.
+    expect(pager('Pages of clubs you follow')).toHaveTextContent('Showing 1–2 of 2');
+    expect(pager('Pages of competitions you follow')).toHaveTextContent('Showing 1–3 of 3');
 
     await userEvent.click(within(clubs).getByRole('button', { name: 'Unfollow Liverpool' }));
     await waitFor(() => expect(list('Clubs')).not.toHaveTextContent('Liverpool'));
     expect(await screen.findByText('Unfollowed Liverpool')).toBeInTheDocument();
-    expect(pager(/Pages of clubs/)).toHaveTextContent('Showing 1–4 of 4');
+    expect(pager('Pages of clubs you follow')).toHaveTextContent('Showing 1–1 of 1');
 
     await userEvent.click(screen.getByRole('button', { name: 'Follow Liverpool' }));
     await userEvent.click(screen.getByRole('button', { name: 'Follow Chelsea' }));
-    await waitFor(() => expect(pager(/Pages of clubs/)).toHaveTextContent('Showing 1–5 of 6'));
+    await waitFor(() =>
+      expect(pager('Pages of clubs you follow')).toHaveTextContent('Showing 1–3 of 3'),
+    );
     expect(list('Clubs')).toHaveTextContent(/Real Madrid.*Liverpool.*Chelsea/);
     expect(screen.queryByRole('button', { name: 'Follow Chelsea' })).not.toBeInTheDocument();
 
     await userEvent.click(screen.getByRole('button', { name: 'Unfollow Chelsea' }));
-    await waitFor(() => expect(pager(/Pages of clubs/)).toHaveTextContent('Showing 1–5 of 5'));
+    await waitFor(() =>
+      expect(pager('Pages of clubs you follow')).toHaveTextContent('Showing 1–2 of 2'),
+    );
 
     await userEvent.click(screen.getByRole('button', { name: 'Add a club or competition' }));
     expect(screen.getByRole('dialog', { name: 'Follow a club or league' })).toBeInTheDocument();

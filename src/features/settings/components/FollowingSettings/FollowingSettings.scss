@@ -27,6 +27,11 @@
     flex: 1 1 0;
     min-width: 0;
   }
+
+  > div {
+    display: flex;
+    flex-direction: column;
+  }
 }
 
 .following-settings-column-title {
@@ -37,8 +42,13 @@
 .following-settings-list {
   @include row-list;
 
-  &:empty {
-    display: none;
+  display: grid;
+  grid-template-columns: repeat(autofill, 1fr);
+  grid-auto-rows: 1fr;
+  gap: 16px;
+
+  li {
+    height: 100%;
   }
 }
 

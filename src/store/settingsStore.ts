@@ -8,7 +8,7 @@ export interface DeleteConfirm {
 }
 
 /** A Settings list that pages: five rows at a time, and search results seven. */
-export type SettingsList = 'following' | 'sources' | 'creators' | 'search';
+export type SettingsList = 'clubs' | 'competitions' | 'sources' | 'creators' | 'search';
 
 const NO_DISCOVERY: Discovery = { query: '', submitted: null, platform: 'all', club: null };
 
@@ -33,7 +33,7 @@ interface SettingsState {
  * confirmation.
  */
 export const useSettingsStore = create<SettingsState>()((set) => ({
-  pages: { following: 0, sources: 0, creators: 0, search: 0 },
+  pages: { clubs: 0, competitions: 0, sources: 0, creators: 0, search: 0 },
   setPage: (list, page) => set((state) => ({ pages: { ...state.pages, [list]: page } })),
   discovery: NO_DISCOVERY,
   discoveryOpen: false,

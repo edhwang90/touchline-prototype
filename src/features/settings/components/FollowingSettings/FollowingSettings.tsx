@@ -1,7 +1,7 @@
 import { Search } from 'lucide-react';
 import { ClubCrest } from '@/components/shared/ClubCrest';
 import { Button, Chip, Pager } from '@/components/ui';
-import type { FollowingRow, FollowingSettingsState } from '../../hooks/useFollowingSettings';
+import type { FollowingColumn, FollowingSettingsState } from '../../hooks/useFollowingSettings';
 import { SettingsSection } from '../SettingsSection';
 import './FollowingSettings.scss';
 
@@ -13,15 +13,18 @@ export interface FollowingSettingsProps {
   onAddClick: () => void;
 }
 
+// One column, Clubs or Competitions, with its own pager.
 const Column = ({
   id,
   title,
-  rows,
+  column,
+  pagerLabel,
   onUnfollow,
 }: {
   id: string;
   title: string;
-  rows: FollowingRow[];
+  column: FollowingColumn;
+  pagerLabel: string;
   onUnfollow: (id: string) => void;
 }) => (
   <div>
@@ -29,7 +32,7 @@ const Column = ({
       {title}
     </h3>
     <ul aria-labelledby={id} className="following-settings-list">
-      {rows.map((row) => (
+      {column.rows.map((row) => (
         <li key={row.id} className="following-settings-row">
           <ClubCrest {...row.crest} size="lg" />
           <span className="following-settings-name">
@@ -41,13 +44,26 @@ const Column = ({
           </Button>
         </li>
       ))}
+      {/* {Array.from({ length: column.emptyRows }, (_, n) => (
+        <li
+          key={`empty-${n}`}
+          className="following-settings-row following-settings-row-empty"
+          aria-hidden="true"
+        />
+      ))} */}
     </ul>
+    {column.pagination.total > 0 && (
+      <Pager label={pagerLabel} {...column.pagination} onPageChange={column.setPage} />
+    )}
   </div>
 );
 
-/** Following: add a club or competition, the ones followed five at a time, and suggestions. */
+/**
+ * Following: add a club or competition, the clubs and the competitions followed in two columns,
+ * each paged five at a time, and suggestions.
+ */
 export const FollowingSettings = ({ following, onAddClick }: FollowingSettingsProps) => {
-  const isEmpty = following.pagination.total === 0;
+  const isEmpty = following.total === 0;
 
   return (
     <SettingsSection
@@ -85,27 +101,22 @@ export const FollowingSettings = ({ following, onAddClick }: FollowingSettingsPr
       )}
 
       {following.status === 'ready' && !isEmpty && (
-        <>
-          <div className="following-settings-columns">
-            <Column
-              id="following-clubs"
-              title="Clubs"
-              rows={following.clubs}
-              onUnfollow={following.unfollow}
-            />
-            <Column
-              id="following-competitions"
-              title="Competitions"
-              rows={following.competitions}
-              onUnfollow={following.unfollow}
-            />
-          </div>
-          <Pager
-            label="Pages of clubs and competitions you follow"
-            {...following.pagination}
-            onPageChange={following.setPage}
+        <div className="following-settings-columns">
+          <Column
+            id="following-clubs"
+            title="Clubs"
+            column={following.clubs}
+            pagerLabel="Pages of clubs you follow"
+            onUnfollow={following.unfollow}
           />
-        </>
+          <Column
+            id="following-competitions"
+            title="Competitions"
+            column={following.competitions}
+            pagerLabel="Pages of competitions you follow"
+            onUnfollow={following.unfollow}
+          />
+        </div>
       )}
 
       {following.status === 'ready' && following.suggestions.length > 0 && (
