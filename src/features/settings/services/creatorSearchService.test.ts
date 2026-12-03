@@ -134,3 +134,43 @@ describe('creatorSearchService on mocks', () => {
     });
   });
 });
+
+describe('creatorSearchService.resolveLink on mocks', () => {
+  it('names an Apple Podcasts page link after the show, with its feed', async () => {
+    const show = await creatorSearchService.resolveLink(
+      'https://podcasts.apple.com/gb/podcast/the-premier-league-debrief/id1000004',
+    );
+    expect(show).toMatchObject({
+      name: 'The Premier League Debrief',
+      platform: 'podcast',
+      foundVia: null,
+    });
+    expect(show.feedUrl).toMatch(/^https:\/\//);
+  });
+
+  it('finds a YouTube channel by its @handle', async () => {
+    expect(
+      await creatorSearchService.resolveLink('https://www.youtube.com/@KopTalkTV'),
+    ).toMatchObject({ name: 'Kop Talk TV', platform: 'youtube', handle: '@koptalktv' });
+  });
+
+  it('reads any other link as a feed, named by its title', async () => {
+    expect(await creatorSearchService.resolveLink('https://feeds.example.com/wire')).toMatchObject({
+      name: 'Matchday Wire',
+      feedUrl: 'https://feeds.example.com/wire',
+      platform: 'podcast',
+    });
+  });
+
+  it('says when a link leads nowhere usable', async () => {
+    await expect(
+      creatorSearchService.resolveLink('https://podcasts.apple.com/gb/podcast/gone/id999'),
+    ).rejects.toThrow('Couldn’t find an active soccer podcast at that Apple Podcasts link.');
+    await expect(
+      creatorSearchService.resolveLink('https://www.youtube.com/@nobody'),
+    ).rejects.toThrow('Couldn’t find an active soccer channel at that YouTube link.');
+    await expect(
+      creatorSearchService.resolveLink('https://broken.example.com/rss'),
+    ).rejects.toThrow('The feed answered HTTP 404.');
+  });
+});

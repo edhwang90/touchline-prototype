@@ -11,7 +11,8 @@
       "releaseDate": "2026-11-26T09:00:00Z",
       "primaryGenreName": "Soccer",
       "genreIds": ["1546", "26", "1545"],
-      "genres": ["Soccer", "Podcasts", "Sports"]
+      "genres": ["Soccer", "Podcasts", "Sports"],
+      "collectionId": 1000001
     },
     {
       "wrapperType": "track",
@@ -23,7 +24,8 @@
       "releaseDate": "2026-11-27T10:00:00Z",
       "primaryGenreName": "Soccer",
       "genreIds": ["1546", "26", "1545"],
-      "genres": ["Soccer", "Podcasts", "Sports"]
+      "genres": ["Soccer", "Podcasts", "Sports"],
+      "collectionId": 1000002
     },
     {
       "wrapperType": "track",
@@ -35,7 +37,8 @@
       "releaseDate": "2026-11-28T08:00:00Z",
       "primaryGenreName": "Soccer",
       "genreIds": ["1546", "26", "1545"],
-      "genres": ["Soccer", "Podcasts", "Sports"]
+      "genres": ["Soccer", "Podcasts", "Sports"],
+      "collectionId": 1000003
     },
     {
       "wrapperType": "track",
@@ -47,7 +50,8 @@
       "releaseDate": "2026-11-14T07:00:00Z",
       "primaryGenreName": "Soccer",
       "genreIds": ["1546", "26", "1545"],
-      "genres": ["Soccer", "Podcasts", "Sports"]
+      "genres": ["Soccer", "Podcasts", "Sports"],
+      "collectionId": 1000004
     },
     {
       "wrapperType": "track",
@@ -59,7 +63,8 @@
       "releaseDate": "2026-11-27T18:00:00Z",
       "primaryGenreName": "Music",
       "genreIds": ["1310", "26"],
-      "genres": ["Music", "Podcasts"]
+      "genres": ["Music", "Podcasts"],
+      "collectionId": 1000005
     },
     {
       "wrapperType": "track",
@@ -71,7 +76,8 @@
       "releaseDate": "2026-05-01T09:00:00Z",
       "primaryGenreName": "Soccer",
       "genreIds": ["1546", "26", "1545"],
-      "genres": ["Soccer", "Podcasts", "Sports"]
+      "genres": ["Soccer", "Podcasts", "Sports"],
+      "collectionId": 1000006
     }
   ]
 }

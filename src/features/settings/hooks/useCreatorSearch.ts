@@ -4,7 +4,7 @@ import { useRole } from '@/features/auth';
 import { type FollowTarget, useFollowTargets } from '@/features/following';
 import { useSettingsStore } from '@/store';
 import { PLATFORM, SEARCH_PLATFORMS } from '../schemas/creator.schema';
-import { creatorSearchService } from '../services/creatorSearchService';
+import { coversIn, creatorSearchService } from '../services/creatorSearchService';
 import { creatorsService, initialsOf } from '../services/creatorsService';
 import type { CoverTag, Creator, CreatorResult, Discovery } from '../types/settings.types';
 import { useCoverTags } from './useCoverTags';
@@ -53,12 +53,6 @@ export interface CreatorSearchResults {
   results: FoundCreator[];
 }
 
-const escapeRegExp = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-
-// As a whole word, ignoring case, so "Inter" isn't found in "International".
-const names = (text: string, name: string) =>
-  new RegExp(`(?<![\\p{L}\\p{N}])${escapeRegExp(name)}(?![\\p{L}\\p{N}])`, 'iu').test(text);
-
 /**
  * Search results as the creators Touchline knows by the same feed: a followed one first, else the
  * catalog's. An own creator the user just unfollowed counts as unknown. Each result covers the
@@ -79,7 +73,10 @@ export const toFoundCreators = (
       ...result,
       id: match?.id ?? `${UNKNOWN}${result.feedUrl}`,
       initials: initialsOf(result.name),
-      covers: targets.filter((t) => names(text, t.name)).map((t) => t.name),
+      covers: coversIn(
+        text,
+        targets.map((t) => t.name),
+      ),
       followedAt: match?.followedAt ?? null,
     };
   });

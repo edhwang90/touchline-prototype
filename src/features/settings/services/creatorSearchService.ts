@@ -4,6 +4,7 @@ import { api, toApiError } from '@/lib/axios';
 import appleSearch from '../mocks/appleSearch.json';
 import youtubeSearch from '../mocks/youtubeSearch.json';
 import { creatorResultSchema } from '../schemas/creator.schema';
+import { customFeedsService } from './customFeedsService';
 import type { CreatorResult } from '../types/settings.types';
 
 /** What one search found, and which directory it couldn't reach, if any. */
@@ -17,6 +18,7 @@ export interface CreatorSearchAnswer {
 export const MOCK_NOW = new Date('2026-11-28T12:00:00Z');
 
 const APPLE_SEARCH = 'https://itunes.apple.com/search';
+const APPLE_LOOKUP = 'https://itunes.apple.com/lookup';
 // Apple's genre id for Soccer.
 const SOCCER_GENRE = '1546';
 const DAY_MS = 24 * 60 * 60 * 1000;
@@ -143,12 +145,86 @@ const searchYouTube = async (query: string): Promise<CreatorResult[]> => {
   return toChannelResults(data);
 };
 
+// The show a podcast page link names, e.g. podcasts.apple.com/gb/podcast/1905-…/id1750784179.
+const lookupApple = async (id: string): Promise<CreatorResult[]> => {
+  if (env.useMocks) {
+    const answer = { results: appleSearch.results.filter((r) => String(r.collectionId) === id) };
+    return toPodcastResults(answer, MOCK_NOW);
+  }
+  const params = new URLSearchParams({ id, entity: 'podcast' });
+  const res = await fetch(`${APPLE_LOOKUP}?${params}`, { signal: AbortSignal.timeout(10_000) });
+  if (!res.ok) throw new Error(`Apple Podcasts answered HTTP ${res.status}.`);
+  return toPodcastResults(await res.json(), new Date());
+};
+
+/** A creator a pasted link points to, named after the show itself. */
+export type LinkedCreator = Omit<CreatorResult, 'foundVia'> & { foundVia: null };
+
+/** The catalog clubs and leagues named in `text` as whole words, ignoring case. */
+export const coversIn = (text: string, names: string[]): string[] =>
+  names.filter((name) =>
+    // Whole words, so "Inter" isn't found in "International".
+    new RegExp(`(?<![\\p{L}\\p{N}])${escapeRegExp(name)}(?![\\p{L}\\p{N}])`, 'iu').test(text),
+  );
+
+const escapeRegExp = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
 /**
  * Finds soccer podcasts and YouTube channels for "Find people and shows". Apple's podcast search
  * answers browsers directly with no key. YouTube's needs one, so the search-youtube Edge Function
  * asks it. On mocks, both read seed JSON, and a search containing "broken" fails YouTube's half.
  */
 export const creatorSearchService = {
+  /**
+   * The show a pasted link points to, named the way its directory or feed names it: an Apple
+   * Podcasts page, a YouTube channel (@handle or /channel/ id), or else any RSS or Atom feed, read
+   * through read-feed. Apple and YouTube links must be active soccer shows, as in search. Throws
+   * a message for the user when the link can't be resolved.
+   */
+  async resolveLink(url: string): Promise<LinkedCreator> {
+    const link = new URL(url);
+    const host = link.hostname.replace(/^www\./, '');
+    const appleId = host === 'podcasts.apple.com' ? /\/id(\d+)/.exec(link.pathname)?.[1] : null;
+    const channelId = /^\/channel\/(UC[\w-]+)/.exec(link.pathname)?.[1];
+    const handle = /^\/(@[\w.-]+)/.exec(link.pathname)?.[1];
+    const isYouTube = host === 'youtube.com' || host === 'm.youtube.com';
+
+    if (host === 'podcasts.apple.com' || (isYouTube && (channelId || handle))) {
+      const found =
+        host === 'podcasts.apple.com'
+          ? appleId
+            ? await lookupApple(appleId)
+            : []
+          : (await searchYouTube(handle?.slice(1) ?? channelId ?? '')).filter((r) =>
+              handle
+                ? r.handle?.toLowerCase() === handle.toLowerCase()
+                : r.feedUrl.endsWith(`channel_id=${channelId}`),
+            );
+      const [show] = found;
+      if (!show) {
+        throw new Error(
+          host === 'podcasts.apple.com'
+            ? 'Couldn’t find an active soccer podcast at that Apple Podcasts link.'
+            : 'Couldn’t find an active soccer channel at that YouTube link.',
+        );
+      }
+      return { ...show, foundVia: null };
+    }
+
+    const feed = await customFeedsService.check(link.href);
+    return {
+      feedUrl: link.href,
+      // A feed with no title of its own is named after its site.
+      name: feed.title ?? host,
+      platform: isYouTube ? 'youtube' : 'podcast',
+      handle: null,
+      about: null,
+      stat: null,
+      freshness: null,
+      foundVia: null,
+    };
+  },
+
   /**
    * Searches both directories at once. When one fails, `failed` names it and the other's results
    * stand. Throws, with YouTube's message, when both fail.

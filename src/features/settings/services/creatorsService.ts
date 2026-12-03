@@ -24,8 +24,14 @@ export type CreatorRow = Tables['creators']['Row'];
 /** A `user_creators` row: one user following one creator. */
 export type UserCreatorRow = Tables['user_creators']['Row'];
 
-/** A search result to follow, with the clubs and leagues it covers. */
-export type CreatorToAdd = CreatorResult & { covers: string[] };
+/**
+ * A search result or pasted link to follow, with the clubs and leagues it covers. `foundVia` is
+ * null for one added by link.
+ */
+export type CreatorToAdd = Omit<CreatorResult, 'foundVia'> & {
+  foundVia: CreatorResult['foundVia'] | null;
+  covers: string[];
+};
 
 // Copied so creators added on mocks last for the session without touching the JSON module.
 const mockDirectory: CreatorRow[] = (creatorRows as CreatorRow[]).map((row) => ({ ...row }));
@@ -260,37 +266,5 @@ export const creatorsService = {
     }
     if (inserted.error) throw inserted.error;
     await creatorsService.setFollowedAt(inserted.data.id, followedAt);
-  },
-
-  /**
-   * Adds a podcast feed, channel or profile the admin pasted a link to, and follows it.
-   * RLS refuses the directory insert for anyone else.
-   */
-  async addByLink(link: Pick<Creator, 'name' | 'initials' | 'platform' | 'handle'>): Promise<void> {
-    const followedAt = new Date().toISOString();
-    if (env.useMocks) {
-      const id = `cr-added-${mockDirectory.length}`;
-      mockDirectory.push({
-        ...link,
-        id,
-        focus: null,
-        about: null,
-        stat: null,
-        freshness: null,
-        found_via: null,
-        covers: [],
-        suggested: false,
-        feed_url: null,
-      });
-      follows.write([...(follows.read() ?? []), { creator_id: id, followed_at: followedAt }]);
-      return;
-    }
-
-    const { data, error } = await supabase.from('creators').insert(link).select('id').single();
-    if (error) throw error;
-    const { error: followError } = await supabase
-      .from('user_creators')
-      .insert({ creator_id: data.id, followed_at: followedAt });
-    if (followError) throw followError;
   },
 };

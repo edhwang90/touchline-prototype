@@ -2,10 +2,12 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 import { toast } from 'sonner';
 import { useRole } from '@/features/auth';
+import { useFollowTargets } from '@/features/following';
 import { parseHttpUrl } from '@/utils';
 import { PLATFORM } from '../schemas/creator.schema';
+import { coversIn, creatorSearchService } from '../services/creatorSearchService';
 import { creatorsService } from '../services/creatorsService';
-import type { CoverTag, Creator, CreatorPlatform } from '../types/settings.types';
+import type { CoverTag, Creator } from '../types/settings.types';
 import { useCoverTags } from './useCoverTags';
 import { usePager } from './usePager';
 import { usePatchRow } from './usePatchRow';
@@ -65,14 +67,6 @@ export const buildCreators = (creators: Creator[]) => {
   };
 };
 
-// Hosts whose platform a pasted link gives away. Any other link is read as a podcast feed.
-const LINK_PLATFORMS: Record<string, CreatorPlatform> = {
-  'youtube.com': 'youtube',
-  'youtu.be': 'youtube',
-  'bsky.app': 'bluesky',
-  'mastodon.social': 'mastodon',
-};
-
 /** Follows or unfollows a creator, on screen straight away. */
 export const useSetCreatorFollowed = () => {
   const patch = usePatchRow<Creator, Pick<Creator, 'followedAt'>>(
@@ -96,8 +90,18 @@ export const useCreators = () => {
   const query = useQuery({ queryKey: creatorsKeys.all, queryFn: creatorsService.getCreators });
   const queryClient = useQueryClient();
   const setFollowed = useSetCreatorFollowed();
+  const { targets } = useFollowTargets();
+  // Named and fed the way the link's directory or feed names it, then added like a search result.
   const addByLink = useMutation({
-    mutationFn: creatorsService.addByLink,
+    mutationFn: async (url: string) => {
+      const creator = await creatorSearchService.resolveLink(url);
+      const covers = coversIn(
+        [creator.name, creator.handle].join(' '),
+        targets.map((t) => t.name),
+      );
+      await creatorsService.addToCatalog({ ...creator, covers });
+      return creator;
+    },
     onSettled: () => queryClient.invalidateQueries({ queryKey: creatorsKeys.all }),
   });
   const coverTags = useCoverTags();
@@ -114,21 +118,13 @@ export const useCreators = () => {
       setLinkError('Enter a link that starts with http:// or https://.');
       return;
     }
-    addByLink.mutate(
-      {
-        name: parsed.host,
-        initials: parsed.host.slice(0, 2).toUpperCase(),
-        platform: LINK_PLATFORMS[parsed.host] ?? 'podcast',
-        handle: parsed.url,
+    addByLink.mutate(parsed.url, {
+      onSuccess: (added) => {
+        setLink('');
+        toast.success(`Added ${added.name}`);
       },
-      {
-        onSuccess: (_, added) => {
-          setLink('');
-          toast.success(`Added ${added.name}`);
-        },
-        onError: (error) => setLinkError(error.message),
-      },
-    );
+      onError: (error) => setLinkError(error.message),
+    });
   };
 
   return {

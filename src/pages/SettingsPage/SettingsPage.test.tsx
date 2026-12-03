@@ -283,6 +283,33 @@ describe('SettingsPage', () => {
     );
   });
 
+  it('adds a pasted Apple Podcasts link to "You follow" under the show’s own name', async () => {
+    renderPage();
+    const field = await screen.findByRole('textbox', {
+      name: 'Podcast feed, YouTube channel or profile URL',
+    });
+    await userEvent.click(field);
+    await userEvent.paste(
+      'https://podcasts.apple.com/gb/podcast/the-premier-league-debrief/id1000004',
+    );
+    await userEvent.click(screen.getByRole('button', { name: 'Add' }));
+    expect(
+      await screen.findByRole('heading', { level: 3, name: 'You follow · 5' }),
+    ).toBeInTheDocument();
+    const card = within(list('People you follow')).getAllByRole('listitem').at(-1);
+    expect(card).toHaveTextContent('The Premier League Debrief');
+    expect(card).toHaveTextContent('via RSS');
+    expect(field).toHaveValue('');
+
+    // The mock catalog lasts the whole file, so leave the admin's follows as they were.
+    await userEvent.click(
+      within(card!).getByRole('button', { name: 'Unfollow The Premier League Debrief' }),
+    );
+    expect(
+      await screen.findByRole('heading', { level: 3, name: 'You follow · 4' }),
+    ).toBeInTheDocument();
+  });
+
   it('puts a podcast the admin follows from search into "You follow"', async () => {
     renderPage();
     expect(
