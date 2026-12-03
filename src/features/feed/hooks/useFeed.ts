@@ -22,9 +22,6 @@ export const feedKeys = {
 // ingest-feeds reads the catalog every 15 minutes, so the user's own feeds are read as often.
 const OWN_FEED_STALE_MS = 15 * 60 * 1000;
 
-// Creators have no rating of their own. The Home design shows its "Club podcast" source at 3 stars.
-const CREATOR_RATING = 3;
-
 /**
  * Merges the server's loaded stories with the user's own feeds' stories, newest first. An own story
  * whose URL a server story or an earlier own story already has is dropped: the server copy wins.
@@ -80,13 +77,13 @@ export const useFeed = (): FeedState => {
 
   const ownFeeds = useQuery({ queryKey: customFeedsKeys.all, queryFn: customFeedsService.list });
   const creators = useQuery({ queryKey: creatorsKeys.all, queryFn: creatorsService.getCreators });
-  // The user's switched-on feeds, then every followed creator with a feed. A list that can't load
-  // is left out like a feed that can't be read: Home shows everything else.
+  // The user's switched-on feeds, then every switched-on followed creator with a feed, each at the
+  // user's rating. A list that can't load is left out like a feed that can't be read.
   const reads = [
     ...(ownFeeds.data ?? []).filter((feed) => feed.enabled),
     ...(creators.data ?? []).flatMap((c) =>
-      c.followedAt !== null && c.feedUrl !== null
-        ? [{ id: c.id, url: c.feedUrl, name: c.name, rating: CREATOR_RATING }]
+      c.followedAt !== null && c.enabled && c.feedUrl !== null
+        ? [{ id: c.id, url: c.feedUrl, name: c.name, rating: c.rating }]
         : [],
     ),
   ];

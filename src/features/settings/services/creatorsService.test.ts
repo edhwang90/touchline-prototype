@@ -19,6 +19,7 @@ const ANFIELD_HOUR: CreatorToAdd = {
   freshness: 'New episode today',
   foundVia: 'Apple Podcasts',
   covers: ['Liverpool'],
+  rating: 4,
 };
 
 describe('initialsOf', () => {
@@ -69,6 +70,22 @@ describe('creatorsService on mocks', () => {
     expect(await followedBy(creatorsService)).toEqual(admins);
   });
 
+  it('switches and rates a guest’s follow, and reads follows saved before switches and stars', async () => {
+    guestSession.start();
+    // A follow saved before switches and stars existed: on, at the catalog's rating.
+    localStorage.setItem(
+      'touchline.guest.creators',
+      JSON.stringify([{ creator_id: 'cr-kop', followed_at: '2026-11-20T18:30:00Z' }]),
+    );
+    const kop = async () => (await creatorsService.getCreators()).find((c) => c.id === 'cr-kop');
+    expect(await kop()).toMatchObject({ enabled: true, rating: 4 });
+
+    await creatorsService.update('cr-kop', { enabled: false });
+    await creatorsService.update('cr-kop', { rating: 1 });
+    expect(await kop()).toMatchObject({ enabled: false, rating: 1 });
+    guestSession.stop();
+  });
+
   it('keeps a guest’s own creators in this browser, after the catalog, and unfollowing deletes one', async () => {
     guestSession.start();
     await creatorsService.addOwn(ANFIELD_HOUR);
@@ -87,8 +104,17 @@ describe('creatorsService on mocks', () => {
       foundVia: 'Apple Podcasts',
       covers: ['Liverpool'],
       suggested: false,
+      enabled: true,
+      rating: 4,
     });
     expect(own?.id).toMatch(/^own:/);
+
+    // Switched and rated like an own news feed, in this browser.
+    await creatorsService.update(own!.id, { enabled: false, rating: 2 });
+    expect((await creatorsService.getCreators()).at(-1)).toMatchObject({
+      enabled: false,
+      rating: 2,
+    });
     expect(own?.followedAt).not.toBeNull();
     expect(JSON.parse(localStorage.getItem('touchline.guest.own-creators') ?? '[]')).toHaveLength(
       1,
@@ -120,6 +146,9 @@ describe('creatorsService on mocks', () => {
       suggested: true,
       about: null,
       stat: null,
+      // The stars picked become the catalog's default, which the admin's follow shows.
+      enabled: true,
+      rating: 4,
     });
     expect(added?.followedAt).not.toBeNull();
 

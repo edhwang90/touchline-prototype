@@ -31,6 +31,11 @@ export const SEARCH_PLATFORMS = [
 
 const httpUrl = z.url({ protocol: /^https?$/ });
 
+/** A creator's rating until someone picks stars: the catalog's default, as in creators.default_rating. */
+export const CREATOR_DEFAULT_RATING = 3;
+
+const rating = z.number().int().min(1).max(5);
+
 /** A journalist, creator or show the user can follow (camelCase). Services parse every row with this. */
 export const creatorSchema = z.object({
   id: z.string().min(1),
@@ -51,7 +56,7 @@ export const creatorSchema = z.object({
   stat: z.string().min(1).nullable(),
   /** e.g. "New episode 2 days ago". */
   freshness: z.string().min(1).nullable(),
-  /** The directory they were found in, e.g. "Podcast Index". Non-null ones show up in search. */
+  /** The directory they were found in, e.g. "Apple Podcasts". Null for one added by link. */
   foundVia: z.string().min(1).nullable(),
   /** Names of the clubs and leagues they cover. */
   covers: z.array(z.string().min(1)),
@@ -59,11 +64,15 @@ export const creatorSchema = z.object({
   suggested: z.boolean(),
   /** Null when not followed. */
   followedAt: z.iso.datetime({ offset: true }).nullable(),
+  /** Off pauses their stories on Home, as a news source's switch does. On when not followed. */
+  enabled: z.boolean(),
+  /** 1–5: the follower's own rating, else the catalog's default. Their stories show it on Home. */
+  rating,
 });
 
 /**
- * A podcast or channel a standard user followed from search, kept in this browser (camelCase, like
- * their own feeds). Being saved is being followed: unfollowing deletes it.
+ * A podcast or channel a standard user followed from search or by link, kept in this browser
+ * (camelCase, like their own feeds). Being saved is being followed: removing it deletes it.
  */
 export const ownCreatorSchema = z.object({
   /** "own:" and a random UUID, so it can't clash with a catalog creator's id. */
@@ -74,6 +83,9 @@ export const ownCreatorSchema = z.object({
   handle: z.string().min(1).nullable(),
   covers: z.array(z.string().min(1)),
   followedAt: z.iso.datetime({ offset: true }),
+  // Defaults keep creators saved before switches and stars existed.
+  enabled: z.boolean().default(true),
+  rating: rating.default(CREATOR_DEFAULT_RATING),
 });
 
 /** A podcast or channel a directory search found, followed or not. */
@@ -96,4 +108,8 @@ export const creatorResultSchema = z.object({
 export const localCreatorFollowSchema = z.object({
   creator_id: z.string().min(1),
   followed_at: z.iso.datetime({ offset: true }),
+  // Defaults keep follows saved before switches and stars existed.
+  enabled: z.boolean().default(true),
+  /** Null: the catalog's default rating. */
+  rating: rating.nullable().default(null),
 });

@@ -1,6 +1,10 @@
-import { describe, expect, it } from 'vitest';
+import { act, renderHook, waitFor } from '@testing-library/react';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { guestSession } from '@/features/auth';
+import { createQueryWrapper } from '@/test/renderWithProviders';
 import { creatorFixtures } from '../mocks/fixtures';
-import { buildCreators, creatorSubtitle, creatorVia } from './useCreators';
+import { creatorsService } from '../services/creatorsService';
+import { buildCreators, useCreators } from './useCreators';
 
 const creator = (id: string) => {
   const found = creatorFixtures.find((c) => c.id === id);
@@ -50,22 +54,112 @@ describe('buildCreators', () => {
   });
 });
 
-describe('creatorSubtitle', () => {
-  it('shows the handle, adding the focus when no club tag says it', () => {
-    expect(creatorSubtitle(creator('cr-beat'))).toBe('@beatwriter.example');
-    expect(creatorSubtitle(creator('cr-tactics'))).toBe('Tactics Weekly · Match analysis');
+describe('useCreators on mocks', () => {
+  afterEach(() => {
+    vi.restoreAllMocks();
+    guestSession.stop();
   });
 
-  it('shows the reach of someone found by search', () => {
-    expect(creatorSubtitle(creator('cr-kop'))).toBe('312 episodes');
-  });
-});
+  const render = async () => {
+    const hook = renderHook(() => useCreators(), { wrapper: createQueryWrapper() });
+    await waitFor(() => expect(hook.result.current.status).toBe('ready'));
+    return hook.result;
+  };
+  const row = (hook: Awaited<ReturnType<typeof render>>, name: string) =>
+    hook.current.followed.find((c) => c.name === name);
+  const fill = (hook: Awaited<ReturnType<typeof render>>, url: string, rating: number) =>
+    act(() => {
+      hook.current.addFeed.setUrl(url);
+      hook.current.addFeed.setRating(rating);
+    });
 
-describe('creatorVia', () => {
-  it('names the feed Touchline reads, or that they came from search', () => {
-    expect(creatorVia(creator('cr-beat'))).toBe('via public feed');
-    expect(creatorVia(creator('cr-tactics'))).toBe('via channel RSS');
-    expect(creatorVia(creator('cr-podcast'))).toBe('via RSS');
-    expect(creatorVia(creator('cr-kop'))).toBe('added from search');
+  it('shows each followed creator like a news source row, and switches and rates them', async () => {
+    const hook = await render();
+    expect(row(hook, 'Weekly football podcast')).toMatchObject({
+      kindLabel: 'Podcast',
+      detail: 'The Touchline Pod',
+      activity: 'Paused',
+      enabled: false,
+    });
+    expect(row(hook, 'Kop End Weekly')).toMatchObject({
+      detail: 'https://feeds.example.com/kop-end-weekly',
+      rating: 4,
+      activity: '',
+    });
+
+    act(() => hook.current.setEnabled(row(hook, 'Kop End Weekly')!, false));
+    act(() => hook.current.setRating(row(hook, 'Kop End Weekly')!, 2));
+    await waitFor(() =>
+      expect(row(hook, 'Kop End Weekly')).toMatchObject({ enabled: false, rating: 2 }),
+    );
+
+    // Put the mock admin's follow back for the other tests.
+    act(() => hook.current.setEnabled(row(hook, 'Kop End Weekly')!, true));
+    act(() => hook.current.setRating(row(hook, 'Kop End Weekly')!, 4));
+    await waitFor(() => expect(row(hook, 'Kop End Weekly')).toMatchObject({ rating: 4 }));
+  });
+
+  it('asks for a link and for stars before checking anything', async () => {
+    const resolve = vi.spyOn(creatorsService, 'addOwn');
+    const hook = await render();
+    act(() => hook.current.addFeed.setUrl('not a link'));
+    act(() => hook.current.addFeed.submit());
+    expect(hook.current.addFeed.error).toBe('Enter a link that starts with http:// or https://.');
+
+    act(() => hook.current.addFeed.setUrl('https://feeds.example.com/wire'));
+    act(() => hook.current.addFeed.submit());
+    expect(hook.current.addFeed).toMatchObject({
+      error: null,
+      ratingError: 'Pick a star rating for the creator.',
+      isChecking: false,
+    });
+    expect(resolve).not.toHaveBeenCalled();
+  });
+
+  it('adds a guest’s link in this browser, under the name typed, at the stars picked', async () => {
+    guestSession.start();
+    const hook = await render();
+    fill(hook, 'https://feeds.example.com/wire', 5);
+    act(() => hook.current.addFeed.setName('The Wire'));
+    act(() => hook.current.addFeed.submit());
+    await waitFor(() => expect(row(hook, 'The Wire')).toBeDefined());
+    expect(row(hook, 'The Wire')).toMatchObject({
+      kind: 'own',
+      feedUrl: 'https://feeds.example.com/wire',
+      rating: 5,
+    });
+    // The form empties for the next one.
+    expect(hook.current.addFeed).toMatchObject({ url: '', name: '', rating: 0, error: null });
+
+    fill(hook, 'https://feeds.example.com/wire', 3);
+    act(() => hook.current.addFeed.submit());
+    await waitFor(() =>
+      expect(hook.current.addFeed.error).toBe('The Wire is already in who you follow.'),
+    );
+  });
+
+  it('adds the admin’s link to the catalog, named by its directory, with its stars as the default', async () => {
+    // On mocks the signed-in user is the admin.
+    const hook = await render();
+    fill(hook, 'https://podcasts.apple.com/gb/podcast/the-premier-league-debrief/id1000004', 2);
+    act(() => hook.current.addFeed.submit());
+    await waitFor(() => expect(row(hook, 'The Premier League Debrief')).toBeDefined());
+    expect(row(hook, 'The Premier League Debrief')).toMatchObject({
+      kind: 'catalog',
+      rating: 2,
+      foundVia: null,
+    });
+    act(() => hook.current.remove(row(hook, 'The Premier League Debrief')!));
+    await waitFor(() => expect(row(hook, 'The Premier League Debrief')).toBeUndefined());
+  });
+
+  it('follows a catalog creator a link names rather than adding a copy, at the stars picked', async () => {
+    guestSession.start();
+    const hook = await render();
+    fill(hook, 'https://feeds.example.com/kop-end-weekly', 1);
+    act(() => hook.current.addFeed.submit());
+    await waitFor(() => expect(row(hook, 'Kop End Weekly')).toBeDefined());
+    expect(row(hook, 'Kop End Weekly')).toMatchObject({ kind: 'catalog', rating: 1 });
+    expect(hook.current.followed.filter((c) => c.kind === 'own')).toEqual([]);
   });
 });

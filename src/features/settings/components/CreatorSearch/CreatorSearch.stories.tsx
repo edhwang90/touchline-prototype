@@ -61,21 +61,16 @@ const makeSearch = (
   };
 };
 
-const link = { link: '', setLink: fn(), linkError: null, submitLink: fn(), canAddByLink: true };
-
 const meta = {
   title: 'Settings/CreatorSearch',
   component: CreatorSearch,
-  args: {
-    search: makeSearch({ query: '', submitted: null }, { isOpen: false }),
-    creators: link,
-  },
+  args: { search: makeSearch({ query: '', submitted: null }, { isOpen: false }) },
 } satisfies Meta<typeof CreatorSearch>;
 
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-/** Closed: the search box, which opens the search modal, and "Have a link?". */
+/** Closed: the search box, which opens the search modal. */
 export const Default: Story = {};
 
 /** The search modal, open before a search. */
@@ -121,18 +116,5 @@ export const NoResults: Story = {
 export const Empty: Story = {
   args: { search: makeSearch({ club: 'La Liga', platform: 'youtube' }) },
 };
-
-export const LinkError: Story = {
-  args: {
-    creators: {
-      ...link,
-      link: 'not a link',
-      linkError: 'Enter a link that starts with http:// or https://.',
-    },
-  },
-};
-
-/** Anyone but the admin follows from search only: no "Have a link?". */
-export const Guest: Story = { args: { creators: { ...link, canAddByLink: false } } };
 
 export const Dark: Story = { args: { search: makeSearch() }, globals: { theme: 'dark' } };

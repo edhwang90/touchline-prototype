@@ -69,6 +69,7 @@ export type Database = {
         Row: {
           about: string | null
           covers: string[]
+          default_rating: number
           feed_url: string | null
           focus: string | null
           found_via: string | null
@@ -85,6 +86,7 @@ export type Database = {
         Insert: {
           about?: string | null
           covers?: string[]
+          default_rating?: number
           feed_url?: string | null
           focus?: string | null
           found_via?: string | null
@@ -100,6 +102,7 @@ export type Database = {
         Update: {
           about?: string | null
           covers?: string[]
+          default_rating?: number
           feed_url?: string | null
           focus?: string | null
           found_via?: string | null
@@ -384,18 +387,24 @@ export type Database = {
       user_creators: {
         Row: {
           creator_id: string
+          enabled: boolean
           followed_at: string
+          rating: number | null
           user_id: string
         }
         ComputedFields: never
         Insert: {
           creator_id: string
+          enabled?: boolean
           followed_at?: string
+          rating?: number | null
           user_id?: string
         }
         Update: {
           creator_id?: string
+          enabled?: boolean
           followed_at?: string
+          rating?: number | null
           user_id?: string
         }
         Relationships: [

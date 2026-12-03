@@ -1,8 +1,6 @@
 import { Search } from 'lucide-react';
-import { useId } from 'react';
 import { Button, Modal, Pager, Tabs } from '@/components/ui';
 import type { CreatorSearchState } from '../../hooks/useCreatorSearch';
-import type { CreatorsState } from '../../hooks/useCreators';
 import { PLATFORM } from '../../schemas/creator.schema';
 import type { CreatorResult } from '../../types/settings.types';
 import './CreatorSearch.scss';
@@ -17,18 +15,14 @@ const ONLY_THE_OTHER: Record<CreatorResult['foundVia'], string> = {
 export interface CreatorSearchProps {
   /** Usually the result of `useCreatorSearch()`. */
   search: CreatorSearchState;
-  /** "Have a link?", from `useCreators()`. Shown only when `canAddByLink`. */
-  creators: Pick<CreatorsState, 'link' | 'setLink' | 'linkError' | 'submitLink' | 'canAddByLink'>;
 }
 
 /**
  * "Find people and shows": a search box that opens the search in a modal, the way the Follow modal
- * works for clubs, and "Have a link?" for the admin. The modal searches Apple Podcasts and
- * YouTube, filters by platform, and follows from the results.
+ * works for clubs. The modal searches Apple Podcasts and YouTube, filters by platform, and follows
+ * from the results.
  */
-export const CreatorSearch = ({ search, creators }: CreatorSearchProps) => {
-  const linkErrorId = useId();
-
+export const CreatorSearch = ({ search }: CreatorSearchProps) => {
   return (
     <div className="creator-search">
       <div className="creator-search-head">
@@ -185,39 +179,6 @@ export const CreatorSearch = ({ search, creators }: CreatorSearchProps) => {
           </>
         )}
       </Modal>
-
-      {creators.canAddByLink && (
-        <form
-          className="creator-search-link"
-          noValidate
-          onSubmit={(event) => {
-            event.preventDefault();
-            creators.submitLink();
-          }}
-        >
-          <span className="creator-search-note" aria-hidden="true">
-            Have a link?
-          </span>
-          <label className="creator-search-link-field">
-            <span className="visually-hidden">Podcast feed, YouTube channel or profile URL</span>
-            <input
-              type="url"
-              className="creator-search-link-input"
-              placeholder="Paste a podcast feed, YouTube channel or profile URL"
-              value={creators.link}
-              onChange={(event) => creators.setLink(event.target.value)}
-              aria-invalid={creators.linkError !== null}
-              aria-describedby={creators.linkError ? linkErrorId : undefined}
-            />
-          </label>
-          <Button type="submit">Add</Button>
-        </form>
-      )}
-      {creators.canAddByLink && creators.linkError && (
-        <p id={linkErrorId} className="creator-search-error" role="alert">
-          {creators.linkError}
-        </p>
-      )}
     </div>
   );
 };

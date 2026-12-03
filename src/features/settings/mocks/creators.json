@@ -12,7 +12,8 @@
     "found_via": null,
     "covers": ["Liverpool"],
     "suggested": false,
-    "feed_url": null
+    "feed_url": null,
+    "default_rating": 5
   },
   {
     "id": "cr-tactics",
@@ -27,7 +28,8 @@
     "found_via": null,
     "covers": [],
     "suggested": false,
-    "feed_url": null
+    "feed_url": null,
+    "default_rating": 3
   },
   {
     "id": "cr-madrid",
@@ -42,7 +44,8 @@
     "found_via": null,
     "covers": ["Real Madrid"],
     "suggested": false,
-    "feed_url": null
+    "feed_url": null,
+    "default_rating": 3
   },
   {
     "id": "cr-podcast",
@@ -57,7 +60,8 @@
     "found_via": null,
     "covers": ["Premier League"],
     "suggested": false,
-    "feed_url": null
+    "feed_url": null,
+    "default_rating": 3
   },
   {
     "id": "cr-newsletter",
@@ -72,7 +76,8 @@
     "found_via": null,
     "covers": [],
     "suggested": false,
-    "feed_url": null
+    "feed_url": null,
+    "default_rating": 3
   },
   {
     "id": "cr-kop",
@@ -87,7 +92,8 @@
     "found_via": "Podcast Index",
     "covers": ["Liverpool"],
     "suggested": false,
-    "feed_url": "https://feeds.example.com/kop-end-weekly"
+    "feed_url": "https://feeds.example.com/kop-end-weekly",
+    "default_rating": 4
   },
   {
     "id": "cr-mersey",
@@ -102,7 +108,8 @@
     "found_via": "YouTube · cached daily",
     "covers": ["Liverpool"],
     "suggested": true,
-    "feed_url": "https://www.youtube.com/feeds/videos.xml?channel_id=UCmockMerseysideMatchday"
+    "feed_url": "https://www.youtube.com/feeds/videos.xml?channel_id=UCmockMerseysideMatchday",
+    "default_rating": 3
   },
   {
     "id": "cr-bulletin",
@@ -117,7 +124,8 @@
     "found_via": "Podcast Index",
     "covers": ["Real Madrid"],
     "suggested": true,
-    "feed_url": "https://feeds.example.com/bernabeu-bulletin"
+    "feed_url": "https://feeds.example.com/bernabeu-bulletin",
+    "default_rating": 3
   },
   {
     "id": "cr-redsrep",
@@ -132,7 +140,8 @@
     "found_via": "Bluesky search",
     "covers": ["Liverpool"],
     "suggested": true,
-    "feed_url": null
+    "feed_url": null,
+    "default_rating": 3
   },
   {
     "id": "cr-madridlab",
@@ -147,7 +156,8 @@
     "found_via": "YouTube · cached daily",
     "covers": ["Real Madrid"],
     "suggested": true,
-    "feed_url": null
+    "feed_url": null,
+    "default_rating": 3
   },
   {
     "id": "cr-tacticshour",
@@ -162,7 +172,8 @@
     "found_via": "Apple Podcasts",
     "covers": ["Premier League"],
     "suggested": true,
-    "feed_url": null
+    "feed_url": null,
+    "default_rating": 3
   },
   {
     "id": "cr-ledger",
@@ -177,7 +188,8 @@
     "found_via": "RSS",
     "covers": ["Premier League"],
     "suggested": true,
-    "feed_url": null
+    "feed_url": null,
+    "default_rating": 3
   },
   {
     "id": "cr-redpass",
@@ -192,7 +204,8 @@
     "found_via": "Apple Podcasts",
     "covers": ["Liverpool"],
     "suggested": false,
-    "feed_url": null
+    "feed_url": null,
+    "default_rating": 3
   },
   {
     "id": "cr-lalocal",
@@ -207,7 +220,8 @@
     "found_via": "Mastodon search",
     "covers": ["La Liga"],
     "suggested": false,
-    "feed_url": null
+    "feed_url": null,
+    "default_rating": 3
   },
   {
     "id": "cr-lowdown",
@@ -222,6 +236,7 @@
     "found_via": "Podcast Index",
     "covers": ["La Liga"],
     "suggested": false,
-    "feed_url": null
+    "feed_url": null,
+    "default_rating": 3
   }
 ]

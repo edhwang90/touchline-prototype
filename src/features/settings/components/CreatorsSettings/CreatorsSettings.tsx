@@ -1,4 +1,6 @@
-import { Button, Chip, Pager } from '@/components/ui';
+import { Trash2 } from 'lucide-react';
+import { useId } from 'react';
+import { Button, Chip, Pager, StarRating, Switch } from '@/components/ui';
 import type { CreatorSearchState } from '../../hooks/useCreatorSearch';
 import type { CreatorsState } from '../../hooks/useCreators';
 import { PLATFORM } from '../../schemas/creator.schema';
@@ -15,8 +17,15 @@ export interface CreatorsSettingsProps {
   search: CreatorSearchState;
 }
 
-/** Journalists & creators: the X note, "Find people and shows", who you follow, and suggestions. */
+/**
+ * Journalists & creators, laid out like News sources: the X note, "Find people and shows", each
+ * followed creator with its switch, rating and remove, suggestions, and Add feed for a link.
+ */
 export const CreatorsSettings = ({ creators, search }: CreatorsSettingsProps) => {
+  const errorId = useId();
+  const isReady = creators.status === 'ready';
+  const { addFeed } = creators;
+
   return (
     <SettingsSection
       id="people"
@@ -46,58 +55,59 @@ export const CreatorsSettings = ({ creators, search }: CreatorsSettingsProps) =>
         </div>
       )}
 
-      {creators.status === 'ready' && (
+      {isReady && (
         <>
-          <CreatorSearch search={search} creators={creators} />
+          <CreatorSearch search={search} />
 
-          <div className="creators-settings-head">
-            <h3 className="creators-settings-title">
-              You follow <span className="creators-settings-count">· {creators.followedCount}</span>
-            </h3>
-            {creators.followedCount > 0 && (
-              <span className="creators-settings-hint">Press Following to unfollow</span>
-            )}
-          </div>
+          <h3 className="creators-settings-title">
+            You follow <span className="creators-settings-count">· {creators.followedCount}</span>
+          </h3>
 
           {creators.followedCount === 0 ? (
             <p className="creators-settings-message">
-              You don’t follow anyone yet. Search above to find people and shows.
+              You don’t follow anyone yet. Search above, add a suggested one, or paste a link below.
             </p>
           ) : (
             <>
-              <ul className="creators-settings-cards" aria-label="People you follow">
+              <ul className="creators-settings-list" aria-label="People you follow">
                 {creators.followed.map((creator) => (
-                  <li key={creator.id} className="creators-settings-card">
-                    <span
-                      aria-hidden="true"
-                      className={
-                        creator.platform === 'podcast' || creator.platform === 'newsletter'
-                          ? 'creators-settings-avatar creators-settings-avatar-square'
-                          : 'creators-settings-avatar'
-                      }
-                    >
-                      {creator.initials}
-                    </span>
+                  <li key={creator.id} className="creators-settings-row">
+                    <Switch
+                      label={`${creator.enabled ? 'Turn off' : 'Turn on'} ${creator.name}`}
+                      checked={creator.enabled}
+                      onChange={(enabled) => creators.setEnabled(creator, enabled)}
+                    />
                     <span className="creators-settings-about">
-                      <span className="creators-settings-name">{creator.name}</span>
-                      <span className="creators-settings-subtitle">{creator.subtitle}</span>
-                      <span className="creators-settings-tags">
+                      <span className="creators-settings-line">
                         <span
-                          className={`creators-settings-badge creators-settings-badge-${creator.platform}`}
+                          className={
+                            creator.enabled
+                              ? 'creators-settings-name'
+                              : 'creators-settings-name creators-settings-name-off'
+                          }
                         >
-                          {PLATFORM[creator.platform].label}
+                          {creator.name}
                         </span>
+                        <span className="creators-settings-kind">{creator.kindLabel}</span>
                         <CoverTags tags={creator.tags} />
-                        <span className="creators-settings-via">{creator.via}</span>
                       </span>
+                      <span className="creators-settings-detail">{creator.detail}</span>
                     </span>
-                    <Button
-                      pressed
-                      aria-label={`Unfollow ${creator.name}`}
-                      onClick={() => creators.unfollow(creator.id)}
+                    <StarRating
+                      label={`Reliability for ${creator.name}`}
+                      value={creator.rating}
+                      onChange={(rating) => creators.setRating(creator, rating)}
+                    />
+                    <span className="creators-settings-activity">{creator.activity}</span>
+                    <button
+                      type="button"
+                      className="creators-settings-remove"
+                      aria-label={`Remove ${creator.name}`}
+                      title="Remove creator"
+                      onClick={() => creators.remove(creator)}
                     >
-                      Following
-                    </Button>
+                      <Trash2 size={14} aria-hidden="true" />
+                    </button>
                   </li>
                 ))}
               </ul>
@@ -108,22 +118,80 @@ export const CreatorsSettings = ({ creators, search }: CreatorsSettingsProps) =>
               />
             </>
           )}
-
-          {creators.suggestions.length > 0 && (
-            <div className="creators-settings-suggested">
-              <span>Suggested:</span>
-              {creators.suggestions.map((s) => (
-                <Chip
-                  key={s.id}
-                  label={s.name}
-                  detail={[PLATFORM[s.platform].label, ...s.covers].join(', ')}
-                  aria-label={`Follow ${s.name} on ${PLATFORM[s.platform].label}`}
-                  onClick={() => creators.follow(s.id)}
-                />
-              ))}
-            </div>
-          )}
         </>
+      )}
+
+      {isReady && creators.suggestions.length > 0 && (
+        <div className="creators-settings-suggested">
+          <span>Suggested:</span>
+          {creators.suggestions.map((s) => (
+            <Chip
+              key={s.id}
+              label={s.name}
+              detail={[PLATFORM[s.platform].label, ...s.covers].join(', ')}
+              aria-label={`Follow ${s.name} on ${PLATFORM[s.platform].label}`}
+              onClick={() => creators.follow(s.id)}
+            />
+          ))}
+        </div>
+      )}
+
+      <form
+        className="creators-settings-add"
+        noValidate
+        onSubmit={(event) => {
+          event.preventDefault();
+          addFeed.submit();
+        }}
+      >
+        <label className="creators-settings-field">
+          <span className="visually-hidden">Apple Podcasts, YouTube or feed URL</span>
+          <input
+            type="url"
+            className="creators-settings-input"
+            placeholder="Paste an Apple Podcasts, YouTube or feed URL"
+            value={addFeed.url}
+            onChange={(event) => addFeed.setUrl(event.target.value)}
+            aria-invalid={addFeed.error !== null}
+            aria-describedby={addFeed.error ? errorId : undefined}
+          />
+        </label>
+        <label className="creators-settings-field creators-settings-field-name">
+          <span className="visually-hidden">Creator name (optional)</span>
+          <input
+            type="text"
+            className="creators-settings-input creators-settings-input-name"
+            placeholder="Name (optional)"
+            value={addFeed.name}
+            onChange={(event) => addFeed.setName(event.target.value)}
+          />
+        </label>
+        <StarRating
+          label="Reliability for the new creator"
+          value={addFeed.rating}
+          onChange={addFeed.setRating}
+        />
+        <Button
+          type="submit"
+          variant="primary"
+          className="creators-settings-submit"
+          disabled={addFeed.isChecking}
+        >
+          Add feed
+        </Button>
+      </form>
+      <p className="creators-settings-status" role="status">
+        {addFeed.status}
+      </p>
+      {addFeed.error && (
+        <p id={errorId} className="creators-settings-error" role="alert">
+          {addFeed.error}
+        </p>
+      )}
+      {addFeed.ratingError && (
+        <p className="creators-settings-error" role="alert">
+          {addFeed.ratingError}
+        </p>
       )}
     </SettingsSection>
   );

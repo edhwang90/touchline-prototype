@@ -31,6 +31,8 @@ export type UserCreatorRow = Tables['user_creators']['Row'];
 export type CreatorToAdd = Omit<CreatorResult, 'foundVia'> & {
   foundVia: CreatorResult['foundVia'] | null;
   covers: string[];
+  /** 1–5: an own creator's rating, or a catalog creator's default. */
+  rating: number;
 };
 
 // Copied so creators added on mocks last for the session without touching the JSON module.
@@ -91,8 +93,11 @@ const getDirectory = async (): Promise<CreatorRow[]> => {
   return data;
 };
 
-/** Maps a `creators` row (snake_case), and when the user followed them, to a parsed app `Creator`. */
-export const toCreator = (row: CreatorRow, followedAt: string | null): Creator => {
+/** The user's follow of a catalog creator: when, whether it's on, and their own rating (or null). */
+export type CreatorFollow = Pick<UserCreatorRow, 'followed_at' | 'enabled' | 'rating'>;
+
+/** Maps a `creators` row (snake_case), with the user's follow if any, to a parsed app `Creator`. */
+export const toCreator = (row: CreatorRow, follow: CreatorFollow | undefined): Creator => {
   return creatorSchema.parse({
     id: row.id,
     kind: 'catalog',
@@ -108,7 +113,9 @@ export const toCreator = (row: CreatorRow, followedAt: string | null): Creator =
     foundVia: row.found_via,
     covers: row.covers,
     suggested: row.suggested,
-    followedAt,
+    followedAt: follow?.followed_at ?? null,
+    enabled: follow?.enabled ?? true,
+    rating: follow?.rating ?? row.default_rating,
   });
 };
 
@@ -129,6 +136,8 @@ const fromOwn = (own: OwnCreator): Creator => ({
   covers: own.covers,
   suggested: false,
   followedAt: own.followedAt,
+  enabled: own.enabled,
+  rating: own.rating,
 });
 
 /**
@@ -146,7 +155,10 @@ export const creatorsService = {
       const mine = follows.read() ?? [];
       return [
         ...directory.map((row) =>
-          toCreator(row, mine.find((f) => f.creator_id === row.id)?.followed_at ?? null),
+          toCreator(
+            row,
+            mine.find((f) => f.creator_id === row.id),
+          ),
         ),
         ...own,
       ];
@@ -154,13 +166,37 @@ export const creatorsService = {
 
     const { data, error } = await supabase
       .from('creators')
-      .select('*, user_creators(followed_at)')
+      .select('*, user_creators(followed_at, enabled, rating)')
       .order('name');
     if (error) throw error;
-    return [
-      ...data.map((row) => toCreator(row, row.user_creators[0]?.followed_at ?? null)),
-      ...own,
-    ];
+    return [...data.map((row) => toCreator(row, row.user_creators[0])), ...own];
+  },
+
+  /**
+   * Switches a followed creator on or off, or rates them, for this user only: an own creator in
+   * this browser, a catalog creator on the user's follow (in this browser for a guest).
+   */
+  async update(id: string, patch: Partial<Pick<Creator, 'enabled' | 'rating'>>): Promise<void> {
+    if (id.startsWith('own:')) {
+      const table = await myOwn();
+      saveOwn(
+        table,
+        (table.read() ?? []).map((c) =>
+          c.id === id ? ownCreatorSchema.parse({ ...c, ...patch }) : c,
+        ),
+      );
+      return;
+    }
+
+    if (isLocalUser()) {
+      follows.write(
+        (follows.read() ?? []).map((f) => (f.creator_id === id ? { ...f, ...patch } : f)),
+      );
+      return;
+    }
+
+    const { error } = await supabase.from('user_creators').update(patch).eq('creator_id', id);
+    if (error) throw error;
   },
 
   /**
@@ -183,7 +219,10 @@ export const creatorsService = {
       if (followedAt === null) {
         follows.write(mine.filter((f) => f.creator_id !== id));
       } else if (!mine.some((f) => f.creator_id === id)) {
-        follows.write([...mine, { creator_id: id, followed_at: followedAt }]);
+        follows.write([
+          ...mine,
+          { creator_id: id, followed_at: followedAt, enabled: true, rating: null },
+        ]);
       }
       return;
     }
@@ -200,7 +239,10 @@ export const creatorsService = {
     if (error) throw error;
   },
 
-  /** Follows a search result in this browser only. Adding a feed already there does nothing. */
+  /**
+   * Follows a search result or pasted link in this browser only, at its rating. Adding a feed
+   * already there does nothing.
+   */
   async addOwn(creator: CreatorToAdd): Promise<void> {
     const table = await myOwn();
     const mine = table.read() ?? [];
@@ -215,13 +257,16 @@ export const creatorsService = {
         handle: creator.handle,
         covers: creator.covers,
         followedAt: new Date().toISOString(),
+        enabled: true,
+        rating: creator.rating,
       }),
     ]);
   },
 
   /**
-   * Adds a search result to the shared catalog for good, and follows it. A feed someone already
-   * added is followed instead. RLS refuses the insert for anyone but the admin.
+   * Adds a search result or pasted link to the shared catalog for good, with its rating as the
+   * catalog's default, and follows it. A feed someone already added is followed instead. RLS
+   * refuses the insert for anyone but the admin.
    */
   async addToCatalog(creator: CreatorToAdd): Promise<void> {
     const followedAt = new Date().toISOString();
@@ -234,6 +279,7 @@ export const creatorsService = {
       found_via: creator.foundVia,
       covers: creator.covers,
       feed_url: creator.feedUrl,
+      default_rating: creator.rating,
     };
     if (env.useMocks) {
       let added = mockDirectory.find((r) => r.feed_url === row.feed_url);

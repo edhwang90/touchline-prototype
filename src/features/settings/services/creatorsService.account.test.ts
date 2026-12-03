@@ -10,6 +10,7 @@ const db = vi.hoisted(() => ({
   insertError: null as { code: string } | null,
   inserted: [] as unknown[],
   followed: [] as unknown[],
+  updated: [] as unknown[],
 }));
 vi.mock('@/lib/supabase', () => ({
   supabase: {
@@ -32,6 +33,12 @@ vi.mock('@/lib/supabase', () => ({
         db.followed.push(row);
         return Promise.resolve({ error: null });
       },
+      update: (patch: unknown) => ({
+        eq: (column: string, value: string) => {
+          db.updated.push({ patch, [column]: value });
+          return Promise.resolve({ error: null });
+        },
+      }),
     }),
   },
 }));
@@ -46,6 +53,7 @@ const TACTICS_BOARD: CreatorToAdd = {
   freshness: null,
   foundVia: 'YouTube',
   covers: ['Premier League'],
+  rating: 5,
 };
 
 describe('creatorsService for an account, with mocks off', () => {
@@ -54,6 +62,16 @@ describe('creatorsService for an account, with mocks off', () => {
     db.insertError = null;
     db.inserted = [];
     db.followed = [];
+    db.updated = [];
+  });
+
+  it('switches and rates a catalog creator on the account’s own follow', async () => {
+    await creatorsService.update('cr-1', { enabled: false });
+    await creatorsService.update('cr-1', { rating: 2 });
+    expect(db.updated).toEqual([
+      { patch: { enabled: false }, creator_id: 'cr-1' },
+      { patch: { rating: 2 }, creator_id: 'cr-1' },
+    ]);
   });
 
   it('adds to the catalog only the columns the admin may insert, then follows it', async () => {
@@ -67,6 +85,8 @@ describe('creatorsService for an account, with mocks off', () => {
         found_via: 'YouTube',
         covers: ['Premier League'],
         feed_url: TACTICS_BOARD.feedUrl,
+        // The stars picked when adding become the catalog's default rating.
+        default_rating: 5,
       },
     ]);
     expect(db.followed).toEqual([{ creator_id: 'cr-new', followed_at: expect.any(String) }]);

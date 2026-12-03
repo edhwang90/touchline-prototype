@@ -19,6 +19,9 @@ const pager = (name: string | RegExp) => screen.getByRole('navigation', { name }
 // The search box on the page, which opens the search modal.
 const OPEN_SEARCH = 'Search podcasts, YouTube channels, reporters…';
 const searchModal = () => screen.getByRole('dialog', { name: 'Find people and shows' });
+// News sources and Journalists & creators each have an Add feed form.
+const section = (name: string) => screen.getByRole('region', { name });
+const CREATOR_LINK = 'Apple Podcasts, YouTube or feed URL';
 
 describe('SettingsPage', () => {
   beforeEach(() => {
@@ -60,10 +63,10 @@ describe('SettingsPage', () => {
     expect(
       await screen.findByRole('button', { name: 'Remove Official site (Liverpool)' }),
     ).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Add feed' })).toBeInTheDocument();
     expect(
-      screen.getByRole('textbox', { name: 'Podcast feed, YouTube channel or profile URL' }),
+      within(section('News sources')).getByRole('button', { name: 'Add feed' }),
     ).toBeInTheDocument();
+    expect(screen.getByRole('textbox', { name: CREATOR_LINK })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Sign out' })).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Delete my account' })).not.toBeInTheDocument();
     expect(screen.queryByRole('heading', { name: 'Server & data' })).not.toBeInTheDocument();
@@ -77,7 +80,9 @@ describe('SettingsPage', () => {
     expect(screen.getByRole('button', { name: 'Sign out' })).toBeInTheDocument();
     expect(await screen.findByRole('list', { name: 'News sources' })).toBeInTheDocument();
     expect(screen.getByRole('textbox', { name: 'RSS feed URL' })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Add feed' })).toBeInTheDocument();
+    expect(
+      within(section('News sources')).getByRole('button', { name: 'Add feed' }),
+    ).toBeInTheDocument();
     // A guest still runs their own list, but can't remove catalog sources from it.
     expect(
       screen.getByRole('switch', { name: 'Turn off Official site (Liverpool)' }),
@@ -85,11 +90,9 @@ describe('SettingsPage', () => {
     expect(
       screen.queryByRole('button', { name: 'Remove Official site (Liverpool)' }),
     ).not.toBeInTheDocument();
-    // Only the admin adds creators by link. Everyone searches.
+    // Everyone searches for creators, and adds them by link like news feeds.
     expect(screen.getByRole('button', { name: OPEN_SEARCH })).toBeInTheDocument();
-    expect(
-      screen.queryByRole('textbox', { name: 'Podcast feed, YouTube channel or profile URL' }),
-    ).not.toBeInTheDocument();
+    expect(screen.getByRole('textbox', { name: CREATOR_LINK })).toBeInTheDocument();
   });
 
   it('signs out from Account', async () => {
@@ -204,7 +207,9 @@ describe('SettingsPage', () => {
     const paste = async (url: string) => {
       await userEvent.clear(field);
       await userEvent.paste(url);
-      await userEvent.click(screen.getByRole('button', { name: 'Add feed' }));
+      await userEvent.click(
+        within(section('News sources')).getByRole('button', { name: 'Add feed' }),
+      );
     };
 
     await paste('not a feed');
@@ -233,7 +238,9 @@ describe('SettingsPage', () => {
     await userEvent.click(within(stars).getByRole('radio', { name: '4 stars' }));
     await userEvent.click(field);
     await userEvent.paste('https://www.newfeed.example/rss');
-    await userEvent.click(screen.getByRole('button', { name: 'Add feed' }));
+    await userEvent.click(
+      within(section('News sources')).getByRole('button', { name: 'Add feed' }),
+    );
     expect(
       await screen.findByText(
         'Saved Matchday Wire. 6 recent stories, 4 about clubs and leagues in the catalog.',
@@ -283,27 +290,33 @@ describe('SettingsPage', () => {
     );
   });
 
-  it('adds a pasted Apple Podcasts link to "You follow" under the show’s own name', async () => {
+  it('adds a pasted Apple Podcasts link under the show’s own name, at the stars picked', async () => {
     renderPage();
-    const field = await screen.findByRole('textbox', {
-      name: 'Podcast feed, YouTube channel or profile URL',
-    });
+    const field = await screen.findByRole('textbox', { name: CREATOR_LINK });
+    const stars = screen.getByRole('radiogroup', { name: 'Reliability for the new creator' });
+    expect(stars).toHaveTextContent('–/5');
+    await userEvent.click(within(stars).getByRole('radio', { name: '4 stars' }));
     await userEvent.click(field);
     await userEvent.paste(
       'https://podcasts.apple.com/gb/podcast/the-premier-league-debrief/id1000004',
     );
-    await userEvent.click(screen.getByRole('button', { name: 'Add' }));
+    await userEvent.click(
+      within(section('Journalists & creators')).getByRole('button', { name: 'Add feed' }),
+    );
     expect(
       await screen.findByRole('heading', { level: 3, name: 'You follow · 5' }),
     ).toBeInTheDocument();
-    const card = within(list('People you follow')).getAllByRole('listitem').at(-1);
-    expect(card).toHaveTextContent('The Premier League Debrief');
-    expect(card).toHaveTextContent('via RSS');
+    const row = within(list('People you follow')).getAllByRole('listitem').at(-1);
+    expect(row).toHaveTextContent('The Premier League DebriefPodcast');
+    expect(
+      within(row!).getByRole('radiogroup', { name: 'Reliability for The Premier League Debrief' }),
+    ).toHaveTextContent('4/5');
     expect(field).toHaveValue('');
+    expect(stars).toHaveTextContent('–/5');
 
     // The mock catalog lasts the whole file, so leave the admin's follows as they were.
     await userEvent.click(
-      within(card!).getByRole('button', { name: 'Unfollow The Premier League Debrief' }),
+      within(row!).getByRole('button', { name: 'Remove The Premier League Debrief' }),
     );
     expect(
       await screen.findByRole('heading', { level: 3, name: 'You follow · 4' }),
@@ -327,12 +340,16 @@ describe('SettingsPage', () => {
     expect(
       await screen.findByRole('heading', { level: 3, name: 'You follow · 5' }),
     ).toBeInTheDocument();
-    const card = within(list('People you follow')).getAllByRole('listitem').at(-1);
-    expect(card).toHaveTextContent(
-      'AHThe Anfield HourLiverpool EchoPodcastLILiverpooladded from search',
+    const row = within(list('People you follow')).getAllByRole('listitem').at(-1);
+    expect(row).toHaveTextContent(
+      'The Anfield HourPodcastLILiverpoolhttps://feeds.example.com/anfield-hour',
     );
+    // Search has no stars to pick, so it starts at the default.
+    expect(
+      within(row!).getByRole('radiogroup', { name: 'Reliability for The Anfield Hour' }),
+    ).toHaveTextContent('3/5');
 
-    await userEvent.click(within(card!).getByRole('button', { name: 'Unfollow The Anfield Hour' }));
+    await userEvent.click(within(row!).getByRole('button', { name: 'Remove The Anfield Hour' }));
     expect(
       await screen.findByRole('heading', { level: 3, name: 'You follow · 4' }),
     ).toBeInTheDocument();
@@ -354,11 +371,11 @@ describe('SettingsPage', () => {
 
     await userEvent.click(within(searchModal()).getByRole('button', { name: 'Close' }));
     await userEvent.click(
-      within(list('People you follow')).getByRole('button', { name: 'Unfollow Kop Talk TV' }),
+      within(list('People you follow')).getByRole('button', { name: 'Remove Kop Talk TV' }),
     );
     expect(
       await screen.findByText(
-        'You don’t follow anyone yet. Search above to find people and shows.',
+        'You don’t follow anyone yet. Search above, add a suggested one, or paste a link below.',
       ),
     ).toBeInTheDocument();
     expect(localStorage.getItem('touchline.guest.own-creators')).toBe('[]');

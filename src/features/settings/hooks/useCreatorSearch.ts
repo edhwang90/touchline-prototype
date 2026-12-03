@@ -3,7 +3,7 @@ import { toast } from 'sonner';
 import { useRole } from '@/features/auth';
 import { type FollowTarget, useFollowTargets } from '@/features/following';
 import { useSettingsStore } from '@/store';
-import { PLATFORM, SEARCH_PLATFORMS } from '../schemas/creator.schema';
+import { CREATOR_DEFAULT_RATING, PLATFORM, SEARCH_PLATFORMS } from '../schemas/creator.schema';
 import { coversIn, creatorSearchService } from '../services/creatorSearchService';
 import { creatorsService, initialsOf } from '../services/creatorsService';
 import type { CoverTag, Creator, CreatorResult, Discovery } from '../types/settings.types';
@@ -150,8 +150,11 @@ export const useCreatorSearch = () => {
   const queryClient = useQueryClient();
   const setCreatorFollowed = useSetCreatorFollowed();
   const add = useMutation({
-    mutationFn: (result: FoundCreator) =>
-      isAdmin ? creatorsService.addToCatalog(result) : creatorsService.addOwn(result),
+    mutationFn: (result: FoundCreator) => {
+      // Search has no stars to pick, so a result starts at the default rating.
+      const creator = { ...result, rating: CREATOR_DEFAULT_RATING };
+      return isAdmin ? creatorsService.addToCatalog(creator) : creatorsService.addOwn(creator);
+    },
     onSuccess: (_, result) => toast.success(`Following ${result.name}`),
     onError: (error) => toast.error(error.message),
     // Returned so the mutation stays pending until the refetched creators know the result.

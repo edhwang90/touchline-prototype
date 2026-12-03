@@ -25,7 +25,7 @@ export const newsSourceFixtures: NewsSource[] = (sourceRows as NewsSourceRow[]).
 export const creatorFixtures: Creator[] = (creatorRows as CreatorRow[]).map((row) =>
   toCreator(
     row,
-    (userCreatorRows as UserCreatorRow[]).find((f) => f.creator_id === row.id)?.followed_at ?? null,
+    (userCreatorRows as UserCreatorRow[]).find((f) => f.creator_id === row.id),
   ),
 );
 

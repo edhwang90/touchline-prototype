@@ -24,13 +24,11 @@ export { useCoverTags } from './hooks/useCoverTags';
 export {
   buildCreators,
   CREATOR_SUGGESTIONS,
-  creatorSubtitle,
-  creatorVia,
   creatorsKeys,
   useCreators,
   useSetCreatorFollowed,
 } from './hooks/useCreators';
-export type { CreatorCard, CreatorsState } from './hooks/useCreators';
+export type { CreatorsState, FollowedCreator } from './hooks/useCreators';
 export { searchCreators, toFoundCreators, useCreatorSearch } from './hooks/useCreatorSearch';
 export type {
   ClubPill,

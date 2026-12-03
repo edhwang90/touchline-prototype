@@ -84,7 +84,7 @@ describe('useFeed', () => {
     if (!blog || !paper) throw new Error('Missing mock sources');
     // The mock admin follows Kop End Weekly, a creator, whose feed has a rumor too.
     expect(await loadRumors()).toEqual([
-      'Kop End Weekly 3',
+      'Kop End Weekly 4',
       'National paper 4',
       'National paper 4',
       'National paper 4',
@@ -96,7 +96,7 @@ describe('useFeed', () => {
     await newsSourcesService.update('ns-blog', { ...blog, enabled: false });
     await newsSourcesService.update('ns-paper', { ...paper, rating: 1 });
     expect(await loadRumors()).toEqual([
-      'Kop End Weekly 3',
+      'Kop End Weekly 4',
       'National paper 1',
       'National paper 1',
       'National paper 1',
@@ -104,7 +104,7 @@ describe('useFeed', () => {
 
     // Removed from the list is hidden too.
     await newsSourcesService.update('ns-paper', { ...paper, addedAt: null });
-    expect(await loadRumors()).toEqual(['Kop End Weekly 3']);
+    expect(await loadRumors()).toEqual(['Kop End Weekly 4']);
 
     await newsSourcesService.update('ns-blog', blog);
     await newsSourcesService.update('ns-paper', paper);
@@ -220,7 +220,7 @@ describe('useFeed', () => {
     }
   });
 
-  it('mixes in the stories of followed creators with a feed, under their name at 3 stars', async () => {
+  it('mixes in the stories of switched-on creators with a feed, under their name and rating', async () => {
     const fromCreators = async () => {
       const { result } = renderHook(() => useFeed(), { wrapper: createQueryWrapper() });
       await waitFor(() => expect(result.current.status).toBe('ready'));
@@ -230,12 +230,25 @@ describe('useFeed', () => {
         .map((s) => `${s.source.name}: ${s.club} ${s.source.rating}`);
     };
     // Mocks read every feed as the same mock feed. Bernabéu Bulletin and Merseyside Matchday have
-    // feeds too, but the mock admin doesn't follow them.
+    // feeds too, but the mock admin doesn't follow them. Kop End Weekly's catalog default is 4.
     expect(await fromCreators()).toEqual([
-      'Kop End Weekly: Liverpool 3',
-      'Kop End Weekly: Real Madrid 3',
-      'Kop End Weekly: Liverpool 3',
+      'Kop End Weekly: Liverpool 4',
+      'Kop End Weekly: Real Madrid 4',
+      'Kop End Weekly: Liverpool 4',
     ]);
+
+    // The user's own rating wins, and switching a creator off hides them.
+    await creatorsService.update('cr-kop', { rating: 2 });
+    expect(await fromCreators()).toEqual([
+      'Kop End Weekly: Liverpool 2',
+      'Kop End Weekly: Real Madrid 2',
+      'Kop End Weekly: Liverpool 2',
+    ]);
+    await creatorsService.update('cr-kop', { enabled: false, rating: 4 });
+    const { result } = renderHook(() => useFeed(), { wrapper: createQueryWrapper() });
+    await waitFor(() => expect(result.current.status).toBe('ready'));
+    expect(result.current.stories.some((s) => s.source.name === 'Kop End Weekly')).toBe(false);
+    await creatorsService.update('cr-kop', { enabled: true });
 
     await creatorsService.setFollowedAt('cr-kop', null);
     await creatorsService.setFollowedAt('cr-bulletin', '2026-11-29T10:00:00Z');
