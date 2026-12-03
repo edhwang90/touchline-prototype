@@ -1,4 +1,5 @@
-import { useId } from 'react';
+import { Eye, EyeOff } from 'lucide-react';
+import { type MouseEvent, useId } from 'react';
 import { ClubCrest, type ClubCrestProps } from '../ClubCrest';
 import './FollowingRail.scss';
 
@@ -8,27 +9,53 @@ export interface FollowingRailItem {
   crest: Pick<ClubCrestProps, 'code' | 'kind' | 'tone'>;
   /** Just followed: tagged NEW. */
   isNew?: boolean;
+  /** In the Home feed. A hidden one is muted, with a slashed eye. */
+  showing: boolean;
 }
 
 /** Props for FollowingRail. */
 export interface FollowingRailProps {
   items: FollowingRailItem[];
-  /** The selected name, or null for Everything. */
-  selected: string | null;
-  onSelect: (name: string | null) => void;
+  /** Every item shows: Everything is on. */
+  allShowing: boolean;
+  /** Shows or hides one club or league in the feed. */
+  onToggle: (name: string) => void;
+  /** Everything: hides them all when they all show, else shows them all. */
+  onToggleAll: () => void;
+  /** Double-click: shows only this club or league, and hides the rest. */
+  onSolo: (name: string) => void;
   /** Opens the Follow modal. */
   onAddClick: () => void;
 }
 
-const EVERYTHING: FollowingRailItem = {
+const EVERYTHING: Pick<FollowingRailItem, 'name' | 'crest'> = {
   name: 'Everything',
   crest: { code: 'ALL', kind: 'league', tone: 'strong' },
 };
 
-/** The left rail on Home: Follow a club or league, then Everything and each followed club and league. */
-export const FollowingRail = ({ items, selected, onSelect, onAddClick }: FollowingRailProps) => {
+/**
+ * The left rail on Home: Follow a club or league, then Everything and each followed club and
+ * league. Each is a toggle, with an eye while it shows in the feed and a slashed eye while hidden,
+ * so the feed can show any mix of them. Double-clicking one shows only that one.
+ */
+export const FollowingRail = ({
+  items,
+  allShowing,
+  onToggle,
+  onToggleAll,
+  onSolo,
+  onAddClick,
+}: FollowingRailProps) => {
   const headingId = useId();
-  const rows = [EVERYTHING, ...items];
+  const rows = [
+    { ...EVERYTHING, showing: allShowing, onClick: onToggleAll },
+    ...items.map((item) => ({
+      ...item,
+      // A double-click's second click counts 2: the first toggled, this one shows only this one.
+      onClick: (event: MouseEvent<HTMLButtonElement>) =>
+        event.detail > 1 ? onSolo(item.name) : onToggle(item.name),
+    })),
+  ];
 
   return (
     <aside className="following-rail" aria-labelledby={headingId}>
@@ -47,28 +74,38 @@ export const FollowingRail = ({ items, selected, onSelect, onAddClick }: Followi
         Follow a club or league
       </button>
       <ul className="following-rail-list">
-        {rows.map((item) => {
-          const value = item === EVERYTHING ? null : item.name;
-          const current = selected === value;
-          return (
-            <li key={item.name}>
-              <button
-                type="button"
-                className={
-                  current
-                    ? 'following-rail-item following-rail-item-current'
-                    : 'following-rail-item'
-                }
-                aria-current={current}
-                onClick={() => onSelect(value)}
-              >
-                <ClubCrest {...item.crest} size="md" />
-                <span className="following-rail-name">{item.name}</span>
-                {item.isNew && <span className="following-rail-new">New</span>}
-              </button>
-            </li>
-          );
-        })}
+        {rows.map((row) => (
+          <li key={row.name}>
+            <button
+              type="button"
+              className={
+                row.showing
+                  ? 'following-rail-item'
+                  : 'following-rail-item following-rail-item-hidden'
+              }
+              aria-pressed={row.showing}
+              title={row.showing ? 'Showing in your feed' : 'Hidden from your feed'}
+              onClick={row.onClick}
+            >
+              <ClubCrest {...row.crest} size="md" />
+              {/* NEW sits in the name, so it wraps under a long name instead of pushing the eye out. */}
+              <span className="following-rail-name">
+                {row.name}
+                {'isNew' in row && row.isNew && (
+                  <>
+                    {' '}
+                    <span className="following-rail-new">New</span>
+                  </>
+                )}
+              </span>
+              {row.showing ? (
+                <Eye size={15} aria-hidden="true" className="following-rail-eye" />
+              ) : (
+                <EyeOff size={15} aria-hidden="true" className="following-rail-eye" />
+              )}
+            </button>
+          </li>
+        ))}
       </ul>
     </aside>
   );

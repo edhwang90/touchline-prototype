@@ -28,6 +28,14 @@ export const FeedList = ({ feed }: FeedListProps) => {
     );
   }
 
+  if (feed.allHidden) {
+    return (
+      <p className="feed-list-message">
+        Everything you follow is hidden. Show a club or league on the left to see its stories.
+      </p>
+    );
+  }
+
   if (feed.stories.length === 0) {
     return (
       <p className="feed-list-message">

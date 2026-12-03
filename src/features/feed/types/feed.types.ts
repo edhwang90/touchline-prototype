@@ -23,8 +23,10 @@ export interface FeedPage {
 export interface FeedState {
   stories: Story[];
   total: number;
-  /** The club or league picked in the Following rail, or null for Everything. */
+  /** The one club or league the Following rail narrows the feed to, or null when it shows more. */
   scope: string | null;
+  /** The rail hides every club and league the user follows, so the feed has nothing to show. */
+  allHidden: boolean;
   status: 'loading' | 'error' | 'ready';
   hasMore: boolean;
   /** How many stories the next Load more adds. */

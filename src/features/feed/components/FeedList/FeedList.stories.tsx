@@ -11,6 +11,7 @@ const meta = {
       stories: storyFixtures.slice(0, 10),
       total: storyFixtures.length,
       scope: null,
+      allHidden: false,
       status: 'ready',
       hasMore: true,
       nextCount: 8,
@@ -52,6 +53,11 @@ export const Empty: Story = {
 
 export const EmptyForClub: Story = {
   args: { feed: { ...meta.args.feed, scope: 'Liverpool', stories: [], total: 0, hasMore: false } },
+};
+
+/** The rail hides every club and league the user follows. */
+export const AllHidden: Story = {
+  args: { feed: { ...meta.args.feed, allHidden: true, stories: [], total: 0, hasMore: false } },
 };
 
 export const ErrorState: Story = {

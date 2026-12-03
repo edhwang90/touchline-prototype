@@ -1,7 +1,7 @@
 import { act, renderHook, waitFor } from '@testing-library/react';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { guestSession } from '@/features/auth';
-import { useFollow } from '@/features/following';
+import { followTargetFixtures, useFollow } from '@/features/following';
 import { creatorsService, customFeedsService, newsSourcesService } from '@/features/settings';
 import { useFeedFiltersStore } from '@/store';
 import { createQueryWrapper } from '@/test/renderWithProviders';
@@ -74,7 +74,7 @@ const loadRumors = async () => {
 
 describe('useFeed', () => {
   beforeEach(() => {
-    useFeedFiltersStore.setState({ type: 'all', scope: null });
+    useFeedFiltersStore.setState({ type: 'all', hidden: [] });
   });
 
   it('hides stories from a source the user turned off, and rates the rest their way', async () => {
@@ -110,16 +110,24 @@ describe('useFeed', () => {
     await newsSourcesService.update('ns-paper', paper);
   });
 
-  it('only returns stories about the club or league picked in the rail', async () => {
-    useFeedFiltersStore.setState({ scope: 'Champions League' });
+  it('shows only the clubs and leagues the rail shows, and nothing once it hides them all', async () => {
+    const followed = followTargetFixtures.filter((t) => t.followedAt !== null).map((t) => t.name);
+    useFeedFiltersStore.setState({
+      hidden: followed.filter((name) => name !== 'Champions League'),
+    });
     const { result } = renderHook(() => useFeed(), { wrapper: createQueryWrapper() });
     await waitFor(() => expect(result.current.status).toBe('ready'));
+    expect(result.current.scope).toBe('Champions League');
     expect(result.current.stories.length).toBeGreaterThan(0);
     expect(
       result.current.stories.every(
         (s) => s.club === 'Champions League' || s.competition === 'Champions League',
       ),
     ).toBe(true);
+
+    act(() => useFeedFiltersStore.getState().toggleHidden('Champions League'));
+    await waitFor(() => expect(result.current.allHidden).toBe(true));
+    expect(result.current.scope).toBeNull();
   });
 
   it('shows only what the user follows under Everything', async () => {

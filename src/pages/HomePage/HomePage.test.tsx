@@ -7,7 +7,7 @@ import { HomePage } from './HomePage';
 
 describe('HomePage', () => {
   beforeEach(() => {
-    useFeedFiltersStore.setState({ type: 'all', scope: null });
+    useFeedFiltersStore.setState({ type: 'all', hidden: [] });
     useUiStore.setState({ followModalOpen: false, liveTab: 'following' });
   });
 
@@ -22,16 +22,49 @@ describe('HomePage', () => {
     expect(screen.queryByRole('tab', { name: /^Following/ })).not.toBeInTheDocument();
   });
 
-  it('filters the feed by the club picked in the rail', async () => {
+  it('shows any mix of clubs and leagues from the rail, and remembers it in this browser', async () => {
     renderWithProviders(<HomePage />);
-    await userEvent.click(await screen.findByRole('button', { name: 'Champions League' }));
+    const rail = screen.getByRole('complementary', { name: 'Following' });
+    const toggle = (name: string) => within(rail).getByRole('button', { name });
+    await screen.findByRole('button', { name: 'Champions League' });
+    expect(toggle('Everything')).toHaveAttribute('aria-pressed', 'true');
+
+    // Everything hides them all, then one is shown again.
+    await userEvent.click(toggle('Everything'));
+    expect(
+      await screen.findByText(
+        'Everything you follow is hidden. Show a club or league on the left to see its stories.',
+      ),
+    ).toBeInTheDocument();
+    await userEvent.click(toggle('Champions League'));
     expect(
       screen.getByRole('heading', { name: 'Latest from Champions League' }),
     ).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Champions League' })).toHaveAttribute(
-      'aria-current',
-      'true',
-    );
+    expect(toggle('Champions League')).toHaveAttribute('aria-pressed', 'true');
+    expect(toggle('Liverpool')).toHaveAttribute('aria-pressed', 'false');
+    expect(toggle('Everything')).toHaveAttribute('aria-pressed', 'false');
+
+    // A second one makes a mix, so the heading speaks for both.
+    await userEvent.click(toggle('Liverpool'));
+    expect(
+      screen.getByRole('heading', { name: 'Latest from what you follow' }),
+    ).toBeInTheDocument();
+    const saved = JSON.parse(localStorage.getItem('touchline-feed-filters') ?? '{}');
+    expect(saved.state.hidden).not.toContain('Champions League');
+    expect(saved.state.hidden).not.toContain('Liverpool');
+    expect(saved.state.hidden).toContain('Premier League');
+  });
+
+  it('shows only the club or league double-clicked in the rail', async () => {
+    renderWithProviders(<HomePage />);
+    const rail = screen.getByRole('complementary', { name: 'Following' });
+    await screen.findByRole('button', { name: 'Liverpool' });
+    await userEvent.dblClick(within(rail).getByRole('button', { name: 'Liverpool' }));
+    expect(screen.getByRole('heading', { name: 'Latest from Liverpool' })).toBeInTheDocument();
+    const pressed = within(rail)
+      .getAllByRole('button', { pressed: true })
+      .map((button) => button.textContent);
+    expect(pressed).toEqual(['LILiverpool']);
   });
 
   it('follows a club from the Follow modal', async () => {

@@ -10,6 +10,7 @@ const feed = (overrides: Partial<FeedState> = {}): FeedState => ({
   stories: storyFixtures.slice(0, 10),
   total: storyFixtures.length,
   scope: null,
+  allHidden: false,
   status: 'ready',
   hasMore: true,
   nextCount: 8,
@@ -66,5 +67,16 @@ describe('FeedList', () => {
   it('shows an empty message', () => {
     renderWithProviders(<FeedList feed={feed({ stories: [], total: 0, hasMore: false })} />);
     expect(screen.getByText(/Nothing from what you follow yet/)).toBeInTheDocument();
+  });
+
+  it('says so when the rail hides everything the user follows', () => {
+    renderWithProviders(
+      <FeedList feed={feed({ stories: [], total: 0, hasMore: false, allHidden: true })} />,
+    );
+    expect(
+      screen.getByText(
+        'Everything you follow is hidden. Show a club or league on the left to see its stories.',
+      ),
+    ).toBeInTheDocument();
   });
 });

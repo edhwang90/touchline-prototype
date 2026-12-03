@@ -14,6 +14,8 @@ export interface RailItem {
   crest: Crest;
   /** Followed since the app loaded: tagged NEW. */
   isNew: boolean;
+  /** In the Home feed; false when the rail hides it. */
+  showing: boolean;
 }
 
 /** One suggestion in the Follow modal. */

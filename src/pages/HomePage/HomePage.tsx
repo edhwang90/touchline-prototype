@@ -16,8 +16,10 @@ export const HomePage = () => {
     <div className="home-page">
       <FollowingRail
         items={rail.items}
-        selected={rail.selected}
-        onSelect={rail.select}
+        allShowing={rail.allShowing}
+        onToggle={rail.toggle}
+        onToggleAll={rail.toggleAll}
+        onSolo={rail.solo}
         onAddClick={followModal.open}
       />
 

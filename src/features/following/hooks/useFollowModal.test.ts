@@ -93,10 +93,12 @@ describe('useFollowModal', () => {
 
     act(() => result.current.modal.follow('ft-napoli'));
     await waitFor(() => expect(result.current.rail.items).toHaveLength(6));
+    // A new follow shows in the feed straight away.
     expect(result.current.rail.items.at(-1)).toEqual({
       name: 'Napoli',
       crest: { code: 'NA', kind: 'club' },
       isNew: true,
+      showing: true,
     });
     expect(result.current.rail.items[0]?.isNew).toBe(false);
     expect(result.current.modal.suggestions.map((s) => s.name)).not.toContain('Napoli');

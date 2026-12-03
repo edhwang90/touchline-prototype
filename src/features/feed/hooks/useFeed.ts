@@ -52,17 +52,16 @@ export const mergeStories = (
 };
 
 /**
- * Feed stories for the current type filter and rail selection, loaded a page at a time, with the
- * stories of the user's own feeds and followed creators mixed in. Everything means everything the
- * user follows, so following or unfollowing changes the key and refetches.
+ * Feed stories for the current type filter and the clubs and leagues the rail shows, loaded a page
+ * at a time, with the stories of the user's own feeds and followed creators mixed in. Following,
+ * unfollowing, hiding or showing changes the key and refetches.
  */
 export const useFeed = (): FeedState => {
   const filter = useFeedFiltersStore((state) => state.type);
-  const scope = useFeedFiltersStore((state) => state.scope);
+  const hidden = useFeedFiltersStore((state) => state.hidden);
   const follows = useFollowTargets();
-  const about = scope
-    ? [scope]
-    : follows.targets.filter((t) => t.followedAt !== null).map((t) => t.name);
+  const followed = follows.targets.filter((t) => t.followedAt !== null).map((t) => t.name);
+  const about = followed.filter((name) => !hidden.includes(name));
   // Where the last Load more started, for this filter and selection only.
   const listKey = `${filter}|${about.join('|')}`;
   const [fresh, setFresh] = useState<{ listKey: string; from: number } | null>(null);
@@ -111,7 +110,8 @@ export const useFeed = (): FeedState => {
   return {
     stories,
     total,
-    scope,
+    scope: about.length === 1 && followed.length > 1 ? (about[0] ?? null) : null,
+    allHidden: followed.length > 0 && about.length === 0,
     status: failed ? 'error' : query.isPending ? 'loading' : 'ready',
     hasMore: query.hasNextPage,
     nextCount: Math.min(FEED_MORE_SIZE, total - stories.length),
