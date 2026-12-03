@@ -7,8 +7,8 @@ export interface DeleteConfirm {
   typed: string;
 }
 
-/** A Settings list that pages five at a time. */
-export type SettingsList = 'following' | 'sources' | 'creators';
+/** A Settings list that pages: five rows at a time, and search results seven. */
+export type SettingsList = 'following' | 'sources' | 'creators' | 'search';
 
 const NO_DISCOVERY: Discovery = { query: '', submitted: null, platform: 'all', club: null };
 
@@ -17,6 +17,9 @@ interface SettingsState {
   pages: Record<SettingsList, number>;
   setPage: (list: SettingsList, page: number) => void;
   discovery: Discovery;
+  /** Whether the people search modal is open. Closing it keeps the search. */
+  discoveryOpen: boolean;
+  setDiscoveryOpen: (open: boolean) => void;
   setDiscovery: (patch: Partial<Discovery>) => void;
   /** Clears the search box, its results and its filters. */
   clearDiscovery: () => void;
@@ -30,11 +33,21 @@ interface SettingsState {
  * confirmation.
  */
 export const useSettingsStore = create<SettingsState>()((set) => ({
-  pages: { following: 0, sources: 0, creators: 0 },
+  pages: { following: 0, sources: 0, creators: 0, search: 0 },
   setPage: (list, page) => set((state) => ({ pages: { ...state.pages, [list]: page } })),
   discovery: NO_DISCOVERY,
-  setDiscovery: (patch) => set((state) => ({ discovery: { ...state.discovery, ...patch } })),
-  clearDiscovery: () => set({ discovery: NO_DISCOVERY }),
+  discoveryOpen: false,
+  setDiscoveryOpen: (discoveryOpen) => set({ discoveryOpen }),
+  setDiscovery: (patch) =>
+    set((state) => ({
+      discovery: { ...state.discovery, ...patch },
+      // Typing keeps the results' page. A new search or filter starts on the first.
+      pages: Object.keys(patch).every((key) => key === 'query')
+        ? state.pages
+        : { ...state.pages, search: 0 },
+    })),
+  clearDiscovery: () =>
+    set((state) => ({ discovery: NO_DISCOVERY, pages: { ...state.pages, search: 0 } })),
   deleteConfirm: null,
   setDeleteConfirm: (deleteConfirm) => set({ deleteConfirm }),
 }));

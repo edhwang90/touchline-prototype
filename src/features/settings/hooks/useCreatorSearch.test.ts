@@ -159,6 +159,43 @@ describe('useCreatorSearch on mocks', () => {
     expect(hook.current).toMatchObject({ query: '', submitted: null, status: 'idle' });
   });
 
+  it('shows seven results a page, and starts a new search or filter on the first', async () => {
+    const ten = Array.from({ length: 10 }, (_, i) =>
+      result({ feedUrl: `https://feeds.example.com/show-${i}`, name: `Show ${i}` }),
+    );
+    vi.spyOn(creatorSearchService, 'search').mockResolvedValue({ results: ten, failed: [] });
+    const { result: hook } = render();
+    act(() => hook.current.setQuery('show'));
+    act(() => hook.current.run());
+    await waitFor(() => expect(hook.current.status).toBe('ready'));
+    expect(hook.current.results).toHaveLength(7);
+    expect(hook.current.pagination).toEqual({ page: 0, pageCount: 2, from: 1, to: 7, total: 10 });
+
+    act(() => hook.current.setPage(1));
+    expect(hook.current.results.map((c) => c.name)).toEqual(['Show 7', 'Show 8', 'Show 9']);
+    act(() => hook.current.setQuery('show 9'));
+    expect(hook.current.pagination.page).toBe(1);
+
+    act(() => hook.current.setPlatform('podcast'));
+    expect(hook.current.pagination.page).toBe(0);
+    act(() => hook.current.setPage(1));
+    act(() => hook.current.run());
+    expect(hook.current.pagination.page).toBe(0);
+  });
+
+  it('opens and closes the search modal, keeping the search', async () => {
+    const { result: hook } = render();
+    expect(hook.current.isOpen).toBe(false);
+    act(() => hook.current.open());
+    expect(hook.current.isOpen).toBe(true);
+    act(() => hook.current.setQuery('kop'));
+    act(() => hook.current.run());
+    await waitFor(() => expect(hook.current.status).toBe('ready'));
+    act(() => hook.current.close());
+    expect(hook.current).toMatchObject({ isOpen: false, submitted: 'kop', status: 'ready' });
+    expect(hook.current.results).toHaveLength(2);
+  });
+
   it('names the directory it couldn’t reach', async () => {
     const { result: hook } = render();
     act(() => hook.current.setQuery('broken'));

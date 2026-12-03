@@ -4,9 +4,11 @@ import { followTargetFixtures, toCrest } from '@/features/following';
 import {
   type CreatorSearchState,
   type FoundCreator,
+  SEARCH_PER_PAGE,
   searchCreators,
   toFoundCreators,
 } from '../../hooks/useCreatorSearch';
+import { paginate } from '../../hooks/usePager';
 import { creatorFixtures, creatorResultFixtures } from '../../mocks/fixtures';
 import type { Discovery } from '../../types/settings.types';
 import { CreatorSearch } from './CreatorSearch';
@@ -23,6 +25,7 @@ const makeSearch = (
   discovery: Partial<Discovery> = {},
   state: Partial<CreatorSearchState> = {},
   found: FoundCreator[] = everything,
+  page = 0,
 ): CreatorSearchState => {
   const current: Discovery = {
     query: 'reds',
@@ -32,16 +35,22 @@ const makeSearch = (
     ...discovery,
   };
   const results = searchCreators(found, followTargetFixtures, current);
+  const pagination = paginate(results.results.length, page, SEARCH_PER_PAGE);
   return {
     ...current,
     ...results,
     status: current.submitted === null ? 'idle' : 'ready',
     failed: [],
     retry: fn(),
-    results: results.results.map((c) => ({
+    results: results.results.slice(pagination.from - 1, pagination.to).map((c) => ({
       ...c,
       tags: c.covers.map((name) => ({ name, crest: crestFor(name) })),
     })),
+    pagination,
+    setPage: fn(),
+    isOpen: true,
+    open: fn(),
+    close: fn(),
     setQuery: fn(),
     run: fn(),
     clear: fn(),
@@ -57,20 +66,28 @@ const link = { link: '', setLink: fn(), linkError: null, submitLink: fn(), canAd
 const meta = {
   title: 'Settings/CreatorSearch',
   component: CreatorSearch,
-  args: { search: makeSearch({ query: '', submitted: null }), creators: link },
+  args: {
+    search: makeSearch({ query: '', submitted: null }, { isOpen: false }),
+    creators: link,
+  },
 } satisfies Meta<typeof CreatorSearch>;
 
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-/** Before a search: just the box and "Have a link?", as designed. */
+/** Closed: the search box, which opens the search modal, and "Have a link?". */
 export const Default: Story = {};
+
+/** The search modal, open before a search. */
+export const Open: Story = { args: { search: makeSearch({ query: '', submitted: null }) } };
 
 export const Loading: Story = { args: { search: makeSearch({}, { status: 'loading' }) } };
 
 export const ErrorState: Story = { args: { search: makeSearch({}, { status: 'error' }) } };
 
 export const Results: Story = { args: { search: makeSearch() } };
+
+export const SecondPage: Story = { args: { search: makeSearch({}, {}, everything, 1) } };
 
 export const OneClubPodcasts: Story = {
   args: { search: makeSearch({ club: 'Liverpool', platform: 'podcast' }) },

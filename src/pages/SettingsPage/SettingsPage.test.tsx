@@ -16,6 +16,9 @@ import { SettingsPage } from './SettingsPage';
 const renderPage = () => renderWithProviders(<SettingsPage />, { route: '/settings' });
 const list = (name: string) => screen.getByRole('list', { name });
 const pager = (name: string | RegExp) => screen.getByRole('navigation', { name });
+// The search box on the page, which opens the search modal.
+const OPEN_SEARCH = 'Search podcasts, YouTube channels, reporters…';
+const searchModal = () => screen.getByRole('dialog', { name: 'Find people and shows' });
 
 describe('SettingsPage', () => {
   beforeEach(() => {
@@ -83,7 +86,7 @@ describe('SettingsPage', () => {
       screen.queryByRole('button', { name: 'Remove Official site (Liverpool)' }),
     ).not.toBeInTheDocument();
     // Only the admin adds creators by link. Everyone searches.
-    expect(screen.getByRole('searchbox')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: OPEN_SEARCH })).toBeInTheDocument();
     expect(
       screen.queryByRole('textbox', { name: 'Podcast feed, YouTube channel or profile URL' }),
     ).not.toBeInTheDocument();
@@ -246,31 +249,38 @@ describe('SettingsPage', () => {
     expect(await screen.findByText('Removed Matchday Wire')).toBeInTheDocument();
   });
 
-  it('searches podcasts and channels, with platform counts and a club filter', async () => {
+  it('searches podcasts and channels in the search modal, with platform counts', async () => {
     renderPage();
-    await userEvent.type(await screen.findByRole('searchbox'), 'liverpool{Enter}');
-    expect(await screen.findByText(/Results for/)).toHaveTextContent('Results for “liverpool” · 4');
-    expect(screen.getByRole('tab', { name: 'Podcasts 2' })).toBeInTheDocument();
-    expect(screen.getByRole('tab', { name: 'YouTube 2' })).toBeInTheDocument();
+    await userEvent.click(await screen.findByRole('button', { name: OPEN_SEARCH }));
+    const modal = searchModal();
+    await userEvent.type(within(modal).getByRole('searchbox'), 'liverpool{Enter}');
+    expect(await within(modal).findByText(/Results for/)).toHaveTextContent(
+      'Results for “liverpool” · 4',
+    );
+    expect(within(modal).getByRole('tab', { name: 'Podcasts 2' })).toBeInTheDocument();
+    expect(within(modal).getByRole('tab', { name: 'YouTube 2' })).toBeInTheDocument();
     // Kop End Weekly's feed is a catalog creator's, which the admin follows.
     expect(
       within(list('Search results')).getByRole('button', {
         name: 'Unfollow Kop End Weekly: a Liverpool FC podcast',
       }),
-    ).toHaveAttribute('aria-pressed', 'true');
+    ).toHaveTextContent('Unfollow');
 
-    await userEvent.click(screen.getByRole('button', { name: 'Clear' }));
-    expect(screen.queryByRole('tablist')).not.toBeInTheDocument();
-    expect(screen.getByRole('searchbox')).toHaveValue('');
+    await userEvent.click(within(modal).getByRole('button', { name: 'Clear' }));
+    expect(within(modal).queryByRole('tablist')).not.toBeInTheDocument();
+    expect(within(modal).getByRole('searchbox')).toHaveValue('');
 
-    await userEvent.type(screen.getByRole('searchbox'), 'tactics{Enter}');
-    expect(await screen.findByRole('tab', { name: 'All 2' })).toBeInTheDocument();
-    const narrow = screen.getByRole('group', { name: 'Narrow to' });
-    await userEvent.click(within(narrow).getByRole('button', { name: 'Premier League' }));
-    expect(screen.getByRole('tab', { name: 'All 1' })).toHaveAttribute('aria-selected', 'true');
+    await userEvent.type(within(modal).getByRole('searchbox'), 'tactics{Enter}');
+    expect(await within(modal).findByRole('tab', { name: 'All 2' })).toBeInTheDocument();
+    // Narrow to is hidden for now (see CreatorSearch.tsx). Uncomment with it.
+    // const narrow = screen.getByRole('group', { name: 'Narrow to' });
+    // await userEvent.click(within(narrow).getByRole('button', { name: 'Premier League' }));
+    // expect(screen.getByRole('tab', { name: 'All 1' })).toHaveAttribute('aria-selected', 'true');
     const results = within(list('Search results')).getAllByRole('listitem');
-    expect(results).toHaveLength(1);
-    expect(results[0]).toHaveTextContent('The Tactics BoardYouTube');
+    expect(results).toHaveLength(2);
+    expect(results.map((row) => row.textContent)).toContainEqual(
+      expect.stringContaining('The Tactics BoardYouTube · @thetacticsboard · 1.2M subscribers'),
+    );
   });
 
   it('puts a podcast the admin follows from search into "You follow"', async () => {
@@ -278,9 +288,15 @@ describe('SettingsPage', () => {
     expect(
       await screen.findByRole('heading', { level: 3, name: 'You follow · 4' }),
     ).toBeInTheDocument();
-    await userEvent.type(screen.getByRole('searchbox'), 'anfield{Enter}');
+    await userEvent.click(screen.getByRole('button', { name: OPEN_SEARCH }));
+    await userEvent.type(within(searchModal()).getByRole('searchbox'), 'anfield{Enter}');
     await userEvent.click(await screen.findByRole('button', { name: 'Follow The Anfield Hour' }));
+    expect(
+      await within(searchModal()).findByRole('button', { name: 'Unfollow The Anfield Hour' }),
+    ).toHaveTextContent('Unfollow');
 
+    // The page behind the modal is inert, so close it to reach "You follow".
+    await userEvent.click(within(searchModal()).getByRole('button', { name: 'Close' }));
     expect(
       await screen.findByRole('heading', { level: 3, name: 'You follow · 5' }),
     ).toBeInTheDocument();
@@ -288,9 +304,6 @@ describe('SettingsPage', () => {
     expect(card).toHaveTextContent(
       'AHThe Anfield HourLiverpool EchoPodcastLILiverpooladded from search',
     );
-    expect(
-      within(list('Search results')).getByRole('button', { name: 'Unfollow The Anfield Hour' }),
-    ).toHaveAttribute('aria-pressed', 'true');
 
     await userEvent.click(within(card!).getByRole('button', { name: 'Unfollow The Anfield Hour' }));
     expect(
@@ -301,7 +314,8 @@ describe('SettingsPage', () => {
   it('keeps a channel a guest follows from search in this browser, until they unfollow it', async () => {
     guestSession.start();
     renderPage();
-    await userEvent.type(await screen.findByRole('searchbox'), 'kop{Enter}');
+    await userEvent.click(await screen.findByRole('button', { name: OPEN_SEARCH }));
+    await userEvent.type(within(searchModal()).getByRole('searchbox'), 'kop{Enter}');
     await userEvent.click(await screen.findByRole('button', { name: 'Follow Kop Talk TV' }));
 
     expect(
@@ -311,6 +325,7 @@ describe('SettingsPage', () => {
       expect.objectContaining({ name: 'Kop Talk TV', platform: 'youtube', handle: '@koptalktv' }),
     ]);
 
+    await userEvent.click(within(searchModal()).getByRole('button', { name: 'Close' }));
     await userEvent.click(
       within(list('People you follow')).getByRole('button', { name: 'Unfollow Kop Talk TV' }),
     );
@@ -320,9 +335,12 @@ describe('SettingsPage', () => {
       ),
     ).toBeInTheDocument();
     expect(localStorage.getItem('touchline.guest.own-creators')).toBe('[]');
+
+    // Closing kept the search, so reopening offers the channel again.
+    await userEvent.click(screen.getByRole('button', { name: OPEN_SEARCH }));
     expect(
       within(list('Search results')).getByRole('button', { name: 'Follow Kop Talk TV' }),
-    ).toHaveAttribute('aria-pressed', 'false');
+    ).toHaveTextContent('+ Follow');
   });
 
   it('switches the theme in Appearance, the only theme control now', async () => {

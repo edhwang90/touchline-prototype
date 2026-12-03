@@ -9,6 +9,10 @@ import { creatorsService, initialsOf } from '../services/creatorsService';
 import type { CoverTag, Creator, CreatorResult, Discovery } from '../types/settings.types';
 import { useCoverTags } from './useCoverTags';
 import { creatorsKeys, useSetCreatorFollowed } from './useCreators';
+import { usePager } from './usePager';
+
+/** Search results shown per page. */
+export const SEARCH_PER_PAGE = 7;
 
 // The id prefix of a result Touchline doesn't know yet.
 const UNKNOWN = 'result:';
@@ -124,14 +128,16 @@ export interface SearchResult extends FoundCreator {
 }
 
 /**
- * "Find people and shows": searches Apple Podcasts and YouTube, filters by platform and club, and
- * follows from the results. A result nobody follows yet is added when followed: to the shared
- * catalog by the admin, in this browser by anyone else.
+ * "Find people and shows": the search modal, which searches Apple Podcasts and YouTube, filters by
+ * platform and club, pages the results, and follows from them. A result nobody follows yet is added
+ * when followed: to the shared catalog by the admin, in this browser by anyone else.
  */
 export const useCreatorSearch = () => {
   const discovery = useSettingsStore((state) => state.discovery);
   const setDiscovery = useSettingsStore((state) => state.setDiscovery);
   const clear = useSettingsStore((state) => state.clearDiscovery);
+  const isOpen = useSettingsStore((state) => state.discoveryOpen);
+  const setOpen = useSettingsStore((state) => state.setDiscoveryOpen);
   const { submitted } = discovery;
   // Keyed by the text searched, so typing doesn't search, and each search runs once.
   const query = useQuery({
@@ -163,6 +169,7 @@ export const useCreatorSearch = () => {
       : c,
   );
   const search = searchCreators(found, targets, discovery);
+  const pager = usePager('search', search.results, SEARCH_PER_PAGE);
 
   return {
     ...discovery,
@@ -172,7 +179,10 @@ export const useCreatorSearch = () => {
     /** The directories this search couldn't reach while the other answered. */
     failed: query.data?.failed ?? [],
     retry: () => void query.refetch(),
-    results: search.results.map((c): SearchResult => ({ ...c, tags: coverTags(c.covers) })),
+    /** This page of the results for the picked club and platform. */
+    results: pager.rows.map((c): SearchResult => ({ ...c, tags: coverTags(c.covers) })),
+    pagination: pager.pagination,
+    setPage: pager.setPage,
     setQuery: (value: string) => setDiscovery({ query: value }),
     /** Searches the box's trimmed text, on All and every club again. An empty box does nothing. */
     run: () => {
@@ -180,6 +190,10 @@ export const useCreatorSearch = () => {
       if (text) setDiscovery({ submitted: text, platform: 'all', club: null });
     },
     clear,
+    /** The search modal. Closing it keeps the search, so reopening shows the same results. */
+    isOpen,
+    open: () => setOpen(true),
+    close: () => setOpen(false),
     setPlatform: (platform: Discovery['platform']) => setDiscovery({ platform }),
     setClub: (club: string | null) => setDiscovery({ club }),
     setFollowed: (id: string, followed: boolean) => {
