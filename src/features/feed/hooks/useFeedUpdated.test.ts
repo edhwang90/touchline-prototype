@@ -1,7 +1,12 @@
 import { act, renderHook } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
 import { useUiStore } from '@/store';
-import { formatUpdateTime, lastFeedUpdate, useFeedUpdated } from './useFeedUpdated';
+import {
+  formatUpdateTime,
+  lastFeedUpdate,
+  nextFeedRefresh,
+  useFeedUpdated,
+} from './useFeedUpdated';
 
 afterEach(() => {
   useUiStore.setState({ clock: '24h', timeZone: null });
@@ -15,6 +20,16 @@ describe('lastFeedUpdate', () => {
     expect(lastFeedUpdate(new Date('2026-11-28T09:00:00Z')).toISOString()).toBe(
       '2026-11-28T09:00:00.000Z',
     );
+  });
+});
+
+describe('nextFeedRefresh', () => {
+  it('lands a minute after the next run, always later than now', () => {
+    const next = (iso: string) => nextFeedRefresh(new Date(iso)).toISOString();
+    expect(next('2026-11-28T08:59:00Z')).toBe('2026-11-28T09:01:00.000Z');
+    expect(next('2026-11-28T09:00:30Z')).toBe('2026-11-28T09:01:00.000Z');
+    expect(next('2026-11-28T09:01:00Z')).toBe('2026-11-28T09:16:00.000Z');
+    expect(next('2026-11-28T09:10:00Z')).toBe('2026-11-28T09:16:00.000Z');
   });
 });
 

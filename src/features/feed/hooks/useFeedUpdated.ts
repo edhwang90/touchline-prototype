@@ -10,6 +10,18 @@ const STEP_MS = FEED_UPDATE_MINUTES * 60 * 1000;
 export const lastFeedUpdate = (now: Date): Date =>
   new Date(Math.floor(now.getTime() / STEP_MS) * STEP_MS);
 
+// A run takes a moment to write its stories, so Home waits a minute after it.
+const RUN_SETTLE_MS = 60 * 1000;
+
+/** When Home next refetches the feed: a minute after the next ingest-feeds run, after `now`. */
+export const nextFeedRefresh = (now: Date): Date =>
+  new Date(
+    lastFeedUpdate(new Date(now.getTime() - RUN_SETTLE_MS)).getTime() + STEP_MS + RUN_SETTLE_MS,
+  );
+
+/** For a query's refetchInterval: how long until `nextFeedRefresh`. */
+export const msToFeedRefresh = (): number => nextFeedRefresh(new Date()).getTime() - Date.now();
+
 /** "08:45" on a 24-hour clock, "07:00 am" on a 12-hour one, in `timeZone` (default: the device's). */
 export const formatUpdateTime = (date: Date, clock: ClockFormat, timeZone?: string): string =>
   clock === '12h'

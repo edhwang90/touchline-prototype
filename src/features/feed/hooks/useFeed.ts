@@ -10,6 +10,7 @@ import {
 import { useFeedFiltersStore } from '@/store';
 import { FEED_MORE_SIZE, feedService, toOwnStories } from '../services/feedService';
 import type { FeedFilter, FeedState, Story } from '../types/feed.types';
+import { msToFeedRefresh } from './useFeedUpdated';
 
 /** Query keys for the feed. */
 export const feedKeys = {
@@ -72,6 +73,8 @@ export const useFeed = (): FeedState => {
     getNextPageParam: (lastPage) => lastPage.nextOffset ?? undefined,
     // Until the follows load, Everything would look empty.
     enabled: follows.status === 'ready',
+    // Fetch the new stories just after each ingest-feeds run, as the header says they are.
+    refetchInterval: msToFeedRefresh,
   });
 
   const ownFeeds = useQuery({ queryKey: customFeedsKeys.all, queryFn: customFeedsService.list });
@@ -93,6 +96,7 @@ export const useFeed = (): FeedState => {
       queryKey: feedKeys.own(url),
       queryFn: () => customFeedsService.getStories(url),
       staleTime: OWN_FEED_STALE_MS,
+      refetchInterval: msToFeedRefresh,
     })),
   });
   const ownStories = reads.flatMap((feed) =>
