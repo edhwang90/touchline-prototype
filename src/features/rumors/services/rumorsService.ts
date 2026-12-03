@@ -74,14 +74,26 @@ export const withUserRatings = (row: ThreadWithReportsRow, sources: NewsSource[]
 };
 
 /**
- * The mock threads, moved by whole days so their "today" is the real today.
- * Keeps "14:05 today", "This wk" and "1 new" reading as designed whenever the mocks run.
+ * The mock threads, moved onto this device's calendar: each report keeps its designed clock time
+ * and its day relative to the design's "today", in the local time zone. Keeps "14:05 today",
+ * "This wk" and "1 new" reading as designed wherever and whenever the mocks run.
  */
 const getMockThreads = async (now: Date): Promise<RumorThread[]> => {
   const sources = await newsSourcesService.getSources();
-  const today = Date.UTC(now.getFullYear(), now.getMonth(), now.getDate());
-  const shiftMs = Math.round((today - MOCK_TODAY) / DAY_MS) * DAY_MS;
-  const shift = (iso: string) => new Date(Date.parse(iso) + shiftMs).toISOString();
+  // The mock times are the design's wall clock, written as UTC. A whole-day shift of the instants
+  // would move them across midnight in zones far from UTC (16:58Z is 01:58 tomorrow in Seoul).
+  const shift = (iso: string) => {
+    const at = new Date(iso);
+    const days = Math.floor((at.getTime() - MOCK_TODAY) / DAY_MS);
+    return new Date(
+      now.getFullYear(),
+      now.getMonth(),
+      now.getDate() + days,
+      at.getUTCHours(),
+      at.getUTCMinutes(),
+      at.getUTCSeconds(),
+    ).toISOString();
+  };
   return (threadRows as ThreadWithReportsRow[]).map((row) =>
     toRumorThread(
       withUserRatings(
