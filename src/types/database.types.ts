@@ -144,59 +144,47 @@ export type Database = {
       }
       matches: {
         Row: {
-          away_code: string
           away_score: number | null
           away_team: string
           competition: string
-          goal_minutes: number[]
-          home_code: string
+          football_data_id: number | null
           home_score: number | null
           home_team: string
           id: string
           kickoff_at: string
-          last_event: string | null
-          minute: number | null
           round: string
           status: Database["public"]["Enums"]["match_status"]
           updated_at: string
-          venue: string
+          venue: string | null
         }
         ComputedFields: never
         Insert: {
-          away_code: string
           away_score?: number | null
           away_team: string
           competition: string
-          goal_minutes?: number[]
-          home_code: string
+          football_data_id?: number | null
           home_score?: number | null
           home_team: string
           id?: string
           kickoff_at: string
-          last_event?: string | null
-          minute?: number | null
           round: string
           status: Database["public"]["Enums"]["match_status"]
           updated_at?: string
-          venue: string
+          venue?: string | null
         }
         Update: {
-          away_code?: string
           away_score?: number | null
           away_team?: string
           competition?: string
-          goal_minutes?: number[]
-          home_code?: string
+          football_data_id?: number | null
           home_score?: number | null
           home_team?: string
           id?: string
           kickoff_at?: string
-          last_event?: string | null
-          minute?: number | null
           round?: string
           status?: Database["public"]["Enums"]["match_status"]
           updated_at?: string
-          venue?: string
+          venue?: string | null
         }
         Relationships: []
       }
@@ -440,33 +428,6 @@ export type Database = {
             columns: ["target_id"]
             isOneToOne: false
             referencedRelation: "follow_targets"
-            referencedColumns: ["id"]
-          },
-        ]
-      }
-      user_pins: {
-        Row: {
-          match_id: string
-          pinned_at: string
-          user_id: string
-        }
-        ComputedFields: never
-        Insert: {
-          match_id: string
-          pinned_at?: string
-          user_id?: string
-        }
-        Update: {
-          match_id?: string
-          pinned_at?: string
-          user_id?: string
-        }
-        Relationships: [
-          {
-            foreignKeyName: "user_pins_match_id_fkey"
-            columns: ["match_id"]
-            isOneToOne: false
-            referencedRelation: "matches"
             referencedColumns: ["id"]
           },
         ]

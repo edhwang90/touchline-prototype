@@ -1,0 +1,409 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Touchline Home — MVP initial</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#120E1A}
+a{color:#ECE8F4;text-decoration:none}a:hover{color:#26FF67}
+button{font:inherit}
+</style>
+</helmet>
+<div style="min-height: 100vh; background: #120E1A; color: #ECE8F4; font-family: Inter, system-ui, sans-serif; font-size: 14px; display: flex; flex-direction: column">
+
+  <header style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; column-gap: 24px; padding: 0 24px; height: 56px; border-bottom: 1px solid #2C2440">
+    <div style="display: flex; align-items: center; gap: 16px; justify-self: start">
+    <span style="font-weight: 700; font-size: 17px; letter-spacing: -0.01em; display: flex; align-items: center; gap: 10px"><span style="width: 14px; height: 14px; border: 2px solid #26FF67; background: #26FF67; border-radius: 3px"></span>Touchline</span>
+    <nav aria-label="Main" style="display: flex; gap: 4px; font-size: 13px"><a href="#" style="padding: 8px 12px; border-radius: 6px 6px 0px 0px; background: rgb(35, 28, 49); box-shadow: rgb(38, 255, 103) 0px -3px 0px inset">Home</a>
+      <a href="MVPSettings-nl1b.dc.html" style="padding: 8px 12px; border-radius: 6px; color: rgb(167, 156, 192)">Settings</a>
+    </nav>
+    </div><footer style="justify-self: end; display: flex; flex-wrap: wrap; gap: 20px; padding: 10px 24px; border-top: 1px solid #2C2440; font-size: 12px; color: #A79CC0; border-style: none; justify-content: flex-start"><span style="margin-left: auto; display: flex; align-items: center; gap: 8px"><span style="width: 8px; height: 8px; border-radius: 50%; background: rgb(38, 255, 103); box-shadow: rgb(30, 92, 52) 0px 0px 0px 3px"><br></span>Connected · updated 12s ago</span>
+  </footer>
+  </header>
+
+  <div style="display: flex; flex-wrap: wrap; flex: 1">
+    <aside aria-label="Following" style="flex: 0 0 200px; box-sizing: border-box; padding: 20px 12px; border-right: 1px solid #2C2440">
+      <h2 style="margin: 0 12px 10px; font-size: 11px; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; color: #A79CC0">Following</h2>
+      <ul style="list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 2px">
+        <sc-for list="{{railItems}}" as="x" hint-placeholder-count="6">
+          <li><button onClick="{{x.pick}}" aria-current="{{x.current}}" style="{{x.rowStyle}}"><span style="{{x.crestStyle}}">{{x.code}}</span><span style="flex: 1 1 0%">{{x.name}}</span><sc-if value="{{x.isNew}}" hint-placeholder-val="{{ false }}"><span style="font-size: 10px; font-weight: 700; color: #26FF67">NEW</span></sc-if></button></li>
+        </sc-for>
+      </ul>
+      <button onClick="{{openAdd}}" aria-haspopup="dialog" style="display: flex; align-items: center; justify-content: flex-start; text-align: left; gap: 8px; width: calc(100% - 8px); margin: 10px 4px 0; padding: 8px 10px; border-radius: 8px; border: 1px dashed #433860; background: transparent; color: #CEC6DE; font-size: 13px; cursor: pointer"><span style="width: 22px; height: 22px; border-radius: 6px; display: grid; place-items: center; background: #123A22; color: #26FF67; font-weight: 700">+</span>Follow a club or league</button>
+      
+    </aside>
+
+    <main style="flex: 999 1 440px; min-width: 0; box-sizing: border-box; padding: 20px 24px">
+      <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 12px">
+        <h1 style="margin: 0; font-size: 18px; font-weight: 600">{{feedTitle}}</h1>
+        <div role="group" aria-label="Filter by type" style="display: flex; gap: 6px; font-size: 12px">
+          <sc-for list="{{typeFilters}}" as="tf" hint-placeholder-count="4">
+            <button onClick="{{tf.pick}}" aria-pressed="{{tf.pressed}}" style="{{tf.style}}">{{tf.label}}</button>
+          </sc-for>
+        </div>
+      </div>
+
+      <sc-if value="{{noStories}}" hint-placeholder-val="{{ false }}"><p style="margin: 24px 0; font-size: 13px; color: #A79CC0">Nothing from {{railSel}} yet. New stories will show up here as they are published.</p></sc-if>
+      <sc-if value="{{hasStories}}" hint-placeholder-val="{{ true }}">
+      <ol style="list-style: none; margin: 0; padding: 0; border: 1px solid #2C2440; border-radius: 10px; overflow: hidden; background: #1A1524">
+        <sc-for list="{{stories}}" as="s" hint-placeholder-count="10">
+          <li style="{{s.rowStyle}}">
+            <span style="display: flex; flex-direction: column; font-family: 'JetBrains Mono', monospace; font-size: 12px; color: #A79CC0; line-height: 1.4"><span>{{s.date}}</span><span style="color: #ECE8F4">{{s.time}}</span></span>
+            <span style="display: flex; flex-direction: column; gap: 6px; min-width: 0">
+              <span style="display: flex; align-items: center; gap: 8px">
+                <span style="{{s.tagStyle}}">{{s.type}}</span>
+                <a href="#" style="{{s.headStyle}}">{{s.headline}}</a>
+              </span>
+              <span style="display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: 12px; color: #A79CC0">
+                <span style="display: inline-flex; align-items: center; gap: 6px; color: #ECE8F4; font-weight: 500"><span style="{{s.crestStyle}}">{{s.crest}}</span>{{s.club}}</span>
+                <span aria-hidden="true">·</span><span>{{s.comp}}</span>
+                <span aria-hidden="true">·</span><span>{{s.source}}</span>
+                <span role="img" aria-label="{{s.relLabel}}" title="{{s.relLabel}}" style="display: inline-flex; align-items: center; gap: 4px; margin-left: 2px"><span style="letter-spacing: 1px; color: #FFD23F">{{s.starsOn}}</span><span style="letter-spacing: 1px; color: #433860; margin-left: -4px">{{s.starsOff}}</span><span style="font-family: 'JetBrains Mono', monospace; font-size: 11px; color: #A79CC0">{{s.rating}}/5</span></span>
+              </span>
+            </span>
+          </li>
+        </sc-for>
+      </ol>
+      <div style="display: flex; flex-direction: column; align-items: center; gap: 8px; margin-top: 14px; font-size: 12px; color: #A79CC0">
+        <sc-if value="{{hasMoreStories}}" hint-placeholder-val="{{ true }}">
+          <button onClick="{{loadMore}}" style="padding: 8px 18px; border-radius: 8px; border: 1px solid #433860; background: #1A1524; color: #ECE8F4; font-size: 13px; font-weight: 600; cursor: pointer">{{moreLabel}}</button>
+        </sc-if>
+        <span>Showing {{feedCount}} of {{feedTotal}}</span>
+        <sc-if value="{{feedDone}}" hint-placeholder-val="{{ false }}"><span>You're all caught up.</span></sc-if>
+      </div>
+      </sc-if>
+    </main>
+
+    <aside aria-labelledby="fixtures-title" style="flex: 1 1 340px; max-width: 420px; box-sizing: border-box; padding: 20px 20px; border-left: 1px solid #2C2440; background: #151120">
+      <div style="display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 4px">
+        <h2 id="fixtures-title" style="margin: 0; font-size: 18px; font-weight: 600">Fixtures</h2>
+        <span style="font-size: 12px; color: #A79CC0">Sat 28 Nov</span>
+      </div>
+      <sc-if value="{{showScope}}" hint-placeholder-val="{{ true }}">
+        <div role="group" aria-label="Which matches" style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; padding: 4px; margin: 8px 0 8px; background: #231C31; border-radius: 10px; font-size: 13px">
+          <sc-for list="{{scopeOptions}}" as="o" hint-placeholder-count="2">
+            <button onClick="{{o.pick}}" aria-pressed="{{o.pressed}}" style="{{o.style}}">{{o.label}} <span style="font-family: 'JetBrains Mono', monospace; font-size: 12px">{{o.count}}</span></button>
+          </sc-for>
+        </div>
+      </sc-if>
+      <p style="margin: 0 0 14px; font-size: 12px; color: #A79CC0">{{fixturesCaption}}</p>
+      <h3 style="margin: 0 0 8px; font-size: 11px; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; color: #A79CC0">Upcoming</h3>
+      <ul style="list-style: none; margin: 0 0 20px; padding: 0; display: flex; flex-direction: column; gap: 8px">
+        <sc-for list="{{upcoming}}" as="m" hint-placeholder-count="4">
+          <li style="display: grid; grid-template-columns: 52px 1fr auto; align-items: center; gap: 12px; padding: 10px 12px 10px 10px; border-radius: 10px; background: #1A1524; border: 1px solid #2C2440">
+            <span aria-hidden="true" style="display: flex; flex-direction: column; align-items: center; border-radius: 8px; overflow: hidden; border: 1px solid #433860; background: #1A1524">
+              <span style="width: 100%; text-align: center; font-size: 10px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; background: #231C31; color: #CEC6DE; padding: 2px 0">{{m.dow}}</span>
+              <span style="font-family: 'JetBrains Mono', monospace; font-size: 20px; font-weight: 700; line-height: 1.15; padding-top: 2px">{{m.day}}</span>
+              <span style="font-size: 10px; font-weight: 600; text-transform: uppercase; color: #A79CC0; padding-bottom: 3px">{{m.mon}}</span>
+            </span>
+            <span style="min-width: 0; display: flex; flex-direction: column; gap: 3px">
+              <span style="font-size: 14px"><span style="{{m.homeStyle}}">{{m.home}}</span> v <span style="{{m.awayStyle}}">{{m.away}}</span></span>
+              <span style="font-size: 12px; color: #A79CC0">{{m.meta}}</span>
+            </span>
+            <span style="display: flex; flex-direction: column; align-items: flex-end; gap: 4px">
+              <time style="font-family: 'JetBrains Mono', monospace; font-size: 18px; font-weight: 700">{{m.time}}</time>
+              <span style="font-size: 11px; font-weight: 600; color: #BFFFD2; background: #123A22; border-radius: 999px; padding: 1px 8px; white-space: nowrap">{{m.when}}</span>
+            </span>
+            <span style="position: absolute; left: -9999px">{{m.srLabel}}</span>
+          </li>
+        </sc-for>
+      </ul>
+      <sc-if value="{{upcomingMore}}" hint-placeholder-val="{{ true }}"><button onClick="{{toggleUpcoming}}" aria-expanded="{{upcomingExpanded}}" style="display: block; width: 100%; margin: -12px 0 20px; padding: 7px 10px; border-radius: 8px; border: 1px solid #433860; background: transparent; color: #CEC6DE; font-size: 12px; font-weight: 600; cursor: pointer">{{upcomingMoreLabel}}</button></sc-if>
+
+      <h3 style="margin: 0 0 8px; font-size: 11px; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; color: #A79CC0">Results</h3>
+      <ul style="list-style: none; margin: 0; padding: 0; background: #1A1524; border: 1px solid #2C2440; border-radius: 10px; overflow: hidden">
+        <sc-for list="{{results}}" as="m" hint-placeholder-count="5">
+          <li style="{{m.rowStyle}}">
+            <span style="display: flex; flex-direction: column; font-family: 'JetBrains Mono', monospace; font-size: 11px; line-height: 1.4; color: #A79CC0"><span>{{m.dow}} {{m.day}}</span><span>{{m.mon}}</span></span>
+            <span style="min-width: 0; display: flex; flex-direction: column; gap: 3px">
+              <span style="display: grid; grid-template-columns: 1fr auto auto; align-items: center; gap: 2px 8px; font-size: 13px">
+                <span style="{{m.homeStyle}}">{{m.home}}</span><span style="{{m.scoreStyle}}">{{m.hs}}</span><span aria-label="{{m.homeResultLabel}}" style="{{m.homeResultStyle}}">{{m.homeResult}}</span>
+                <span style="{{m.awayStyle}}">{{m.away}}</span><span style="{{m.scoreStyle}}">{{m.as}}</span><span aria-label="{{m.awayResultLabel}}" style="{{m.awayResultStyle}}">{{m.awayResult}}</span>
+              </span>
+              <span style="font-size: 11px; color: #A79CC0">{{m.meta}}</span>
+            </span>
+          </li>
+        </sc-for>
+      </ul>
+      <sc-if value="{{resultsMore}}" hint-placeholder-val="{{ true }}"><button onClick="{{toggleResults}}" aria-expanded="{{resultsExpanded}}" style="display: block; width: 100%; margin: 8px 0 0; padding: 7px 10px; border-radius: 8px; border: 1px solid #433860; background: transparent; color: #CEC6DE; font-size: 12px; font-weight: 600; cursor: pointer">{{resultsMoreLabel}}</button></sc-if>
+    </aside>
+  </div>
+
+  
+
+  <sc-if value="{{addOpen}}" hint-placeholder-val="{{ false }}">
+    <div style="position: fixed; inset: 0; z-index: 50; display: grid; place-items: center; padding: 24px">
+      <button onClick="{{closeAdd}}" aria-label="Close" tabindex="-1" style="position: absolute; inset: 0; border: 0; padding: 0; background: rgba(0, 0, 0, 0.6); cursor: default"></button>
+      <div role="dialog" aria-modal="true" aria-labelledby="follow-modal-title" style="position: relative; width: 100%; max-width: 440px; max-height: 80vh; overflow: auto; box-sizing: border-box; padding: 20px; border-radius: 14px; background: #1A1524; border: 1px solid #433860; box-shadow: 0 24px 60px rgba(0, 0, 0, 0.5); color: #ECE8F4">
+        <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 12px">
+          <div>
+            <h2 id="follow-modal-title" style="margin: 0; font-size: 18px; font-weight: 700">Follow a club or league</h2>
+            <p style="margin: 4px 0 0; font-size: 13px; color: #A79CC0">Search, or pick from the suggestions.</p>
+          </div>
+          <button onClick="{{closeAdd}}" aria-label="Close" style="flex: none; width: 32px; height: 32px; display: grid; place-items: center; border-radius: 8px; border: 1px solid #433860; background: transparent; color: #CEC6DE; cursor: pointer"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button>
+        </div>
+        <label style="display: flex; align-items: center; gap: 8px; margin-top: 16px; padding: 9px 12px; border-radius: 8px; border: 1px solid #433860">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#A79CC0" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path></svg>
+            <span style="position: absolute; left: -9999px">Search clubs or leagues</span>
+            <input value="{{addQuery}}" onInput="{{onAddQuery}}" placeholder="Club or league" style="border: 0; background: transparent; color: #ECE8F4; outline: none; font: inherit; font-size: 14px; width: 100%; min-width: 0" autofocus="">
+          </label>
+        <ul style="list-style: none; margin: 12px 0 0; padding: 0; display: flex; flex-direction: column">
+            <sc-for list="{{addSuggestions}}" as="g" hint-placeholder-count="4">
+              <li style="{{g.rowStyle}}">
+                <span style="min-width: 0"><span style="display: block">{{g.name}}</span><span style="display: block; font-size: 11px; color: #A79CC0">{{g.kind}}</span></span>
+                <button onClick="{{g.add}}" aria-label="{{g.aria}}" style="align-self: flex-start; margin-top: 6px; padding: 3px 10px; border-radius: 6px; font-size: 12px; border: 1px solid #26FF67; background: #123A22; color: #26FF67; font-weight: 700; cursor: pointer">+ Follow</button>
+              </li>
+            </sc-for>
+          </ul>
+        <sc-if value="{{noSuggestions}}" hint-placeholder-val="{{ false }}"><p style="margin: 6px 4px 0; font-size: 12px; color: #A79CC0">No matches. Try Settings for the full list.</p></sc-if>
+      </div>
+    </div>
+  </sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1360}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { fxScope: 'everything', upcomingOpen: false, resultsOpen: false, addOpen: false, addQuery: '', extraFollows: [], feedShown: 10, typeFilter: 'All', railSel: 'Everything' };
+  }
+  renderVals() {
+    const { railSel } = this.state;
+    const followed = ['Liverpool', 'Real Madrid'];
+    const tag = {
+      Transfer: 'color: #C9D2FF; background: #1F2440; border: 1px solid #3E4778',
+      News: 'color: #CEC6DE; border: 1px solid #433860',
+      Rumour: 'color: #C9A7FF; border: 1px dashed #C9A7FF',
+    };
+    const crests = {
+      Liverpool: ['LI', 'background: #3A1C1F; color: #F2B8BD; border-radius: 50%'],
+      'Real Madrid': ['RM', 'background: #25283F; color: #C9D2FF; border-radius: 50%'],
+      'Premier League': ['PL', 'background: #123A22; color: #BFFFD2; border-radius: 4px'],
+      'Champions League': ['CL', 'background: #123A22; color: #BFFFD2; border-radius: 4px'],
+      'La Liga': ['LL', 'background: #123A22; color: #BFFFD2; border-radius: 4px'],
+    };
+    const raw = [
+      { date: 'Sat 28 Nov', time: '17:21', type: 'News', headline: 'Chelsea level at the Anfield: how the equaliser came about', club: 'Liverpool', comp: 'Premier League', source: 'Beat reporter' },
+      { date: 'Sat 28 Nov', time: '16:58', type: 'Transfer', headline: 'Liverpool agree fee for midfielder ahead of January window', club: 'Liverpool', comp: 'Premier League', source: 'Official site' },
+      { date: 'Sat 28 Nov', time: '15:40', type: 'News', headline: 'Manager confirms two starters back in training before Napoli', club: 'Real Madrid', comp: 'La Liga', source: 'Beat reporter' },
+      { date: 'Sat 28 Nov', time: '14:05', type: 'Rumour', headline: 'Scouts reportedly watched young winger in midweek cup tie', club: 'Liverpool', comp: 'Premier League', source: 'Transfer blog' },
+      { date: 'Sat 28 Nov', time: '11:30', type: 'News', headline: 'What each league-phase result means for the knockout draw', club: 'Champions League', comp: 'Champions League', source: 'League site' },
+      { date: 'Fri 27 Nov', time: '22:10', type: 'Rumour', headline: 'Full-back linked with summer move as contract talks stall', club: 'Real Madrid', comp: 'La Liga', source: 'National paper' },
+      { date: 'Fri 27 Nov', time: '18:45', type: 'Transfer', headline: 'Academy goalkeeper joins second-tier side on loan', club: 'Liverpool', comp: 'Premier League', source: 'Official site' },
+      { date: 'Fri 27 Nov', time: '16:20', type: 'News', headline: 'Squad list: two academy players travel for the Sevilla game', club: 'Real Madrid', comp: 'La Liga', source: 'Official site' },
+      { date: 'Fri 27 Nov', time: '13:05', type: 'News', headline: 'Pre-match press conference: five things we learned', club: 'Liverpool', comp: 'Premier League', source: 'Beat reporter' },
+      { date: 'Fri 27 Nov', time: '09:40', type: 'Rumour', headline: "Striker's agent in Madrid for early talks, reports claim", club: 'Real Madrid', comp: 'La Liga', source: 'Transfer blog' },
+      { date: 'Thu 26 Nov', time: '21:15', type: 'News', headline: 'December TV picks confirmed, two Liverpool games moved', club: 'Premier League', comp: 'Premier League', source: 'League site' },
+      { date: 'Thu 26 Nov', time: '18:30', type: 'Transfer', headline: 'Captain signs contract extension to 2028', club: 'Real Madrid', comp: 'La Liga', source: 'Official site' },
+      { date: 'Thu 26 Nov', time: '15:50', type: 'Rumour', headline: 'Liverpool among clubs tracking Bundesliga centre-back', club: 'Liverpool', comp: 'Premier League', source: 'National paper' },
+      { date: 'Thu 26 Nov', time: '12:10', type: 'News', headline: 'Winger out for three weeks with a hamstring strain', club: 'Liverpool', comp: 'Premier League', source: 'Beat reporter' },
+      { date: 'Wed 25 Nov', time: '23:40', type: 'News', headline: 'Late winner in Bruges keeps Real Madrid top of the table', club: 'Real Madrid', comp: 'Champions League', source: 'League site' },
+      { date: 'Wed 25 Nov', time: '22:55', type: 'News', headline: 'Liverpool held in Lisbon after a stoppage-time equaliser', club: 'Liverpool', comp: 'Champions League', source: 'Beat reporter' },
+      { date: 'Wed 25 Nov', time: '17:30', type: 'Rumour', headline: 'Former midfielder open to a return next summer', club: 'Real Madrid', comp: 'La Liga', source: 'Transfer blog' },
+      { date: 'Wed 25 Nov', time: '10:15', type: 'News', headline: 'New dates set for the postponed matchday 11 fixtures', club: 'La Liga', comp: 'La Liga', source: 'League site' },
+      { date: 'Tue 24 Nov', time: '20:00', type: 'Transfer', headline: 'Young full-back signs his first professional contract', club: 'Liverpool', comp: 'Premier League', source: 'Official site' },
+      { date: 'Tue 24 Nov', time: '14:30', type: 'News', headline: 'Podcast: the case for rotating the squad in Europe', club: 'Liverpool', comp: 'Premier League', source: 'Club podcast' },
+      { date: 'Tue 24 Nov', time: '09:05', type: 'Rumour', headline: 'Scouts spotted at the Brazilian cup final', club: 'Real Madrid', comp: 'La Liga', source: 'National paper' },
+    ];
+    const reliability = { 'Official site': 5, 'League site': 5, 'Beat reporter': 4, 'National paper': 4, 'Transfer blog': 2, 'Club podcast': 3 };
+    const typeOf = { News: 'News', Transfers: 'Transfer', Rumours: 'Rumour' };
+    const byRail = railSel === 'Everything' ? raw : raw.filter((s) => s.club === railSel || s.comp === railSel);
+    const feed = this.state.typeFilter === 'All' ? byRail : byRail.filter((s) => s.type === typeOf[this.state.typeFilter]);
+    const typeFilters = ['All', 'News', 'Transfers', 'Rumours'].map((label) => ({
+      label,
+      pressed: this.state.typeFilter === label ? 'true' : 'false',
+      style: 'padding: 6px 12px; border-radius: 999px; cursor: pointer; ' + (this.state.typeFilter === label ? 'border: 1px solid #26FF67; background: #123A22; color: #ECE8F4' : 'border: 1px solid #433860; background: transparent; color: #CEC6DE'),
+      pick: () => this.setState({ typeFilter: label, feedShown: 10 }),
+    }));
+    const stories = feed.slice(0, this.state.feedShown).map((s, i) => ({
+      ...s,
+      isRumour: s.type === 'Rumour',
+      rating: reliability[s.source],
+      starsOn: '★'.repeat(reliability[s.source]),
+      starsOff: '★'.repeat(5 - reliability[s.source]),
+      relLabel: 'Source reliability: ' + reliability[s.source] + ' out of 5 stars',
+      tagStyle: 'flex: none; font-size: 10px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; padding: 2px 7px; border-radius: 4px; ' + tag[s.type],
+      headStyle: 'font-size: 15px; font-weight: 400',
+      crest: crests[s.club][0],
+      crestStyle: 'width: 18px; height: 18px; display: inline-grid; place-items: center; font-size: 8px; font-weight: 700; ' + crests[s.club][1],
+      rowStyle: 'display: grid; grid-template-columns: 84px 1fr; gap: 14px; align-items: start; padding: 12px 16px; ' + (i === 0 ? '' : 'border-top: 1px solid #2C2440'),
+    }));
+
+
+    // Matches the design knows about. "Now" is Sat 28 Nov, 23:00. Times are local, 24-hour.
+    const allMatches = [
+      { home: 'Liverpool', away: 'Chelsea', hs: 1, as: 1, comp: 'Premier League', round: 'Matchday 13', at: '2026-11-28T16:30' },
+      { home: 'Real Madrid', away: 'Sevilla', hs: 2, as: 1, comp: 'La Liga', round: 'Matchday 14', at: '2026-11-28T16:15' },
+      { home: 'Aston Villa', away: 'Man City', hs: 1, as: 2, comp: 'Premier League', round: 'Matchday 13', at: '2026-11-28T17:30' },
+      { home: 'Barcelona', away: 'Atlético', hs: 3, as: 1, comp: 'La Liga', round: 'Matchday 14', at: '2026-11-28T21:00' },
+      { home: 'Club Brugge', away: 'Real Madrid', hs: 1, as: 2, comp: 'Champions League', round: 'League phase', at: '2026-11-25T21:00' },
+      { home: 'Arsenal', away: 'Brighton', hs: 2, as: 0, comp: 'Premier League', round: 'Matchday 13', at: '2026-11-28T15:00' },
+      { home: 'Napoli', away: 'Torino', hs: 2, as: 2, comp: 'Serie A', round: 'Matchday 12', at: '2026-11-22T18:00' },
+      { home: 'Bayern', away: 'Dortmund', hs: 3, as: 1, comp: 'Bundesliga', round: 'Matchday 12', at: '2026-11-28T18:30' },
+      { home: 'Inter', away: 'Juventus', hs: 1, as: 0, comp: 'Serie A', round: 'Matchday 13', at: '2026-11-28T20:45' },
+      { home: 'PSG', away: 'Lyon', hs: 2, as: 0, comp: 'Ligue 1', round: 'Matchday 14', at: '2026-11-28T21:05' },
+      { home: 'Newcastle', away: 'Tottenham', hs: 2, as: 0, comp: 'Premier League', round: 'Matchday 13', at: '2026-11-28T15:00' },
+      { home: 'Everton', away: 'Wolves', hs: 0, as: 0, comp: 'Premier League', round: 'Matchday 13', at: '2026-11-28T15:00' },
+      { home: 'Villarreal', away: 'Betis', hs: 1, as: 1, comp: 'La Liga', round: 'Matchday 14', at: '2026-11-28T18:30' },
+      { home: 'Sporting CP', away: 'Liverpool', hs: 1, as: 1, comp: 'Champions League', round: 'League phase', at: '2026-11-25T21:00' },
+      { home: 'Inter', away: 'PSV', hs: 2, as: 1, comp: 'Champions League', round: 'League phase', at: '2026-11-25T18:45' },
+      { home: 'Everton', away: 'Liverpool', comp: 'Premier League', round: 'Matchday 14', ground: 'Hill Dickinson Stadium', at: '2026-12-05T17:30' },
+      { home: 'Real Madrid', away: 'Girona', comp: 'La Liga', round: 'Matchday 15', ground: 'Bernabéu', at: '2026-12-06T21:00' },
+      { home: 'Atlético', away: 'Villarreal', comp: 'La Liga', round: 'Matchday 15', ground: 'Metropolitano', at: '2026-12-06T16:15' },
+      { home: 'PSG', away: 'Man City', comp: 'Champions League', round: 'League phase', ground: 'Parc des Princes', at: '2026-12-01T21:00' },
+      { home: 'Napoli', away: 'Real Madrid', comp: 'Champions League', round: 'League phase', ground: 'Maradona', at: '2026-12-01T21:00' },
+      { home: 'Liverpool', away: 'Bayern', comp: 'Champions League', round: 'League phase', ground: 'Anfield', at: '2026-12-02T21:00' },
+      { home: 'Arsenal', away: 'Man United', comp: 'Premier League', round: 'Matchday 14', ground: 'Emirates', at: '2026-12-05T12:30' },
+      { home: 'Chelsea', away: 'Leeds', comp: 'Premier League', round: 'Matchday 14', ground: 'Stamford Bridge', at: '2026-12-05T15:00' },
+      { home: 'Valencia', away: 'Barcelona', comp: 'La Liga', round: 'Matchday 15', ground: 'Mestalla', at: '2026-12-05T18:30' },
+      { home: 'Milan', away: 'Roma', comp: 'Serie A', round: 'Matchday 13', ground: 'San Siro', at: '2026-11-29T20:45' },
+      { home: 'Leverkusen', away: 'RB Leipzig', comp: 'Bundesliga', round: 'Matchday 12', ground: 'BayArena', at: '2026-11-29T17:30' },
+      { home: 'Marseille', away: 'Monaco', comp: 'Ligue 1', round: 'Matchday 14', ground: 'Vélodrome', at: '2026-11-29T20:45' },
+    ];
+    const DOW = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+    const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+    const parts = (at) => {
+      const [date, time] = at.split('T');
+      const [y, mo, d] = date.split('-').map(Number);
+      return { dow: DOW[new Date(y, mo - 1, d).getDay()], day: d, mon: MON[mo - 1], time, dayIndex: Date.UTC(y, mo - 1, d) / 86400000 };
+    };
+    const today = parts('2026-11-28T00:00').dayIndex;
+    const resultStyles = {
+      W: 'color: #062B12; background: #26FF67',
+      D: 'color: #CEC6DE; background: #231C31; box-shadow: inset 0 0 0 1px #433860',
+      L: 'color: #F2B8BD; background: #3A1C1F; box-shadow: inset 0 0 0 1px #6B2A31',
+    };
+    const resultWords = { W: 'Won', D: 'Drew', L: 'Lost' };
+
+    const addCatalog = [
+      { name: 'Chelsea', code: 'CH', kind: 'Club · Premier League', club: true },
+      { name: 'Arsenal', code: 'AR', kind: 'Club · Premier League', club: true },
+      { name: 'Napoli', code: 'NA', kind: 'Club · Serie A', club: true },
+      { name: 'Bayern', code: 'BA', kind: 'Club · Bundesliga', club: true },
+      { name: 'Serie A', code: 'SA', kind: 'League · Italy', club: false },
+      { name: 'Bundesliga', code: 'BL', kind: 'League · Germany', club: false },
+      { name: 'Ligue 1', code: 'L1', kind: 'League · France', club: false },
+    ];
+    const addCrest = (x) => 'flex: none; width: 22px; height: 22px; display: grid; place-items: center; font-size: 10px; font-weight: 700; ' +
+      (x.club ? 'border-radius: 50%; background: #2E2547; color: #CEC6DE' : 'border-radius: 6px; background: #123A22; color: #BFFFD2');
+    const addQ = this.state.addQuery.trim().toLowerCase();
+    const addSuggestions = addCatalog
+      .filter((x) => !this.state.extraFollows.some((e) => e.name === x.name))
+      .filter((x) => !addQ || (x.name + ' ' + x.kind).toLowerCase().includes(addQ))
+      .slice(0, 5)
+      .map((x, i) => ({ ...x, rowStyle: 'display: flex; flex-direction: column; padding: 8px 4px; font-size: 13px; ' + (i ? 'border-top: 1px solid #2C2440' : ''), aria: 'Follow ' + x.name, add: () => this.setState({ extraFollows: [...this.state.extraFollows, x], addQuery: '' }) }));
+
+    const railCrest = 'flex: none; width: 22px; height: 22px; display: grid; place-items: center; font-size: 10px; font-weight: 700; ';
+    const railItems = [
+      { name: 'Everything', code: 'ALL', crestStyle: railCrest + 'border-radius: 6px; background: #2A2238; color: #ECE8F4' },
+      { name: 'Liverpool', code: 'LI', isClub: true, crestStyle: railCrest + 'border-radius: 50%; background: #3A1C1F; color: #F2B8BD' },
+      { name: 'Real Madrid', code: 'RM', isClub: true, crestStyle: railCrest + 'border-radius: 50%; background: #25283F; color: #C9D2FF' },
+      { name: 'Premier League', code: 'PL', crestStyle: railCrest + 'border-radius: 6px; background: #123A22; color: #BFFFD2' },
+      { name: 'La Liga', code: 'LL', crestStyle: railCrest + 'border-radius: 6px; background: #123A22; color: #BFFFD2' },
+      { name: 'Champions League', code: 'CL', crestStyle: railCrest + 'border-radius: 6px; background: #123A22; color: #BFFFD2' },
+    ].map((x) => ({ ...x, isNew: false }))
+      .concat(this.state.extraFollows.map((x) => ({ name: x.name, code: x.code, isNew: true, isClub: x.club, crestStyle: addCrest(x) })))
+      .map((x) => ({
+        ...x,
+        current: railSel === x.name ? 'true' : 'false',
+        rowStyle: 'display: flex; align-items: center; gap: 10px; width: 100%; box-sizing: border-box; padding: 9px 12px; border: 0; border-radius: 6px; color: inherit; font-size: 14px; text-align: left; cursor: pointer; background: ' + (railSel === x.name ? '#231C31' : 'transparent'),
+        pick: () => this.setState({ railSel: x.name, feedShown: 10, upcomingOpen: false, resultsOpen: false }),
+      }));
+
+    // Followed leagues bring all their matches; followed clubs bring their last result and next match.
+    // Merged, de-duplicated and ordered by kick-off.
+    const followedItems = railItems.filter((x) => x.name !== 'Everything' && (railSel === 'Everything' || railSel === x.name));
+    const followedClubs = railItems.filter((x) => x.isClub).map((x) => x.name);
+    const involves = (m, x) => (x.isClub ? m.home === x.name || m.away === x.name : m.comp === x.name);
+    const played = allMatches.filter((m) => m.hs !== undefined).sort((a, b) => b.at.localeCompare(a.at));
+    const coming = allMatches.filter((m) => m.hs === undefined).sort((a, b) => a.at.localeCompare(b.at));
+    const pick = (list) => [...new Set(followedItems.flatMap((x) => (x.isClub ? [list.find((m) => involves(m, x))] : list.filter((m) => involves(m, x)))).filter(Boolean))];
+    const SHOWN = 5;
+    // "Following" keeps only matches with a club you follow; "Everything" adds the rest of your leagues' matches.
+    const leagueInPlay = followedItems.some((x) => !x.isClub);
+    const scope = leagueInPlay ? this.state.fxScope : 'following';
+    const hasClub = (m) => followedClubs.includes(m.home) || followedClubs.includes(m.away);
+    const inScope = (list) => (scope === 'everything' ? list : list.filter(hasClub));
+    const bold = (name) => (followedClubs.includes(name) ? 'font-weight: 700' : 'font-weight: 400; color: #CEC6DE');
+
+    const upcomingAll = inScope(pick(coming)).sort((a, b) => a.at.localeCompare(b.at)).map((m) => {
+      const d = parts(m.at);
+      const days = d.dayIndex - today;
+      const when = days <= 0 ? 'Today' : days === 1 ? 'Tomorrow' : 'in ' + days + ' days';
+      return {
+        ...m, ...d, when,
+        meta: m.comp + ' · ' + m.round + ' · ' + m.ground,
+        homeStyle: followedClubs.includes(m.home) ? 'font-weight: 700' : 'font-weight: 400',
+        awayStyle: followedClubs.includes(m.away) ? 'font-weight: 700' : 'font-weight: 400',
+        srLabel: d.dow + ' ' + d.day + ' ' + d.mon + ', kick-off ' + d.time + ', ' + when,
+      };
+    });
+
+    const resultsAll = inScope(pick(played)).sort((a, b) => b.at.localeCompare(a.at)).map((m, i) => {
+      const d = parts(m.at);
+      const outcome = (us, them) => (us > them ? 'W' : us < them ? 'L' : 'D');
+      const badge = (r) => "font-family: 'JetBrains Mono', monospace; font-size: 10px; font-weight: 700; width: 18px; text-align: center; line-height: 16px; border-radius: 4px; " + resultStyles[r];
+      const homeResult = outcome(m.hs, m.as);
+      const awayResult = outcome(m.as, m.hs);
+      return {
+        ...m, ...d,
+        meta: m.comp + ' · ' + m.round,
+        homeStyle: bold(m.home), awayStyle: bold(m.away),
+        scoreStyle: "font-family: 'JetBrains Mono', monospace; font-weight: 700; padding-left: 12px",
+        homeResult, awayResult,
+        homeResultStyle: badge(homeResult), awayResultStyle: badge(awayResult),
+        homeResultLabel: m.home + ' ' + resultWords[homeResult].toLowerCase(),
+        awayResultLabel: m.away + ' ' + resultWords[awayResult].toLowerCase(),
+        rowStyle: 'display: grid; grid-template-columns: 52px 1fr; gap: 12px; align-items: start; padding: 10px 12px; ' + (i ? 'border-top: 1px solid #2C2440' : ''),
+      };
+    });
+
+    return {
+      showScope: leagueInPlay,
+      scopeOptions: [['following', 'Following'], ['everything', 'Everything']].map(([id, label]) => {
+        const n = (id === 'everything' ? pick(coming).length + pick(played).length : pick(coming).filter(hasClub).length + pick(played).filter(hasClub).length);
+        return {
+          label, count: n, pressed: scope === id ? 'true' : 'false',
+          pick: () => this.setState({ fxScope: id, upcomingOpen: false, resultsOpen: false }),
+          style: 'padding: 7px 10px; border-radius: 7px; border: 0; cursor: pointer; display: flex; justify-content: center; align-items: center; gap: 6px; ' + (scope === id ? 'background: #1A1524; color: #ECE8F4; font-weight: 600; box-shadow: 0 0 0 1px #26FF67' : 'background: transparent; color: #A79CC0'),
+        };
+      }),
+      upcoming: this.state.upcomingOpen ? upcomingAll : upcomingAll.slice(0, SHOWN),
+      results: this.state.resultsOpen ? resultsAll : resultsAll.slice(0, SHOWN),
+      upcomingMore: upcomingAll.length > SHOWN, resultsMore: resultsAll.length > SHOWN,
+      upcomingExpanded: this.state.upcomingOpen ? 'true' : 'false', resultsExpanded: this.state.resultsOpen ? 'true' : 'false',
+      upcomingMoreLabel: this.state.upcomingOpen ? 'Show less' : 'Show ' + (upcomingAll.length - SHOWN) + ' more',
+      resultsMoreLabel: this.state.resultsOpen ? 'Show less' : 'Show ' + (resultsAll.length - SHOWN) + ' more',
+      toggleUpcoming: () => this.setState({ upcomingOpen: !this.state.upcomingOpen }),
+      toggleResults: () => this.setState({ resultsOpen: !this.state.resultsOpen }),
+      fixturesCaption: scope === 'following'
+        ? (leagueInPlay ? 'Only matches with a club you follow.' : 'Last result and next match for ' + railSel + '.')
+        : railSel === 'Everything' ? 'Every match in the leagues you follow, plus the last and next match for your clubs.' : 'Every ' + railSel + ' match.',
+      stories, typeFilters, railItems, railSel,
+      feedTitle: railSel === 'Everything' ? 'Latest from what you follow' : 'Latest from ' + railSel,
+      hasStories: feed.length > 0, noStories: feed.length === 0,
+      feedCount: Math.min(this.state.feedShown, feed.length), feedTotal: feed.length,
+      hasMoreStories: this.state.feedShown < feed.length, feedDone: this.state.feedShown >= feed.length,
+      moreLabel: 'Load ' + Math.min(8, feed.length - this.state.feedShown) + ' more',
+      loadMore: () => this.setState({ feedShown: this.state.feedShown + 8 }),
+      addOpen: this.state.addOpen, addClosed: !this.state.addOpen, addQuery: this.state.addQuery,
+      openAdd: () => this.setState({ addOpen: true }),
+      toggleAdd: () => this.setState({ addOpen: !this.state.addOpen, addQuery: '' }),
+      addExpanded: this.state.addOpen ? 'true' : 'false',
+      closeAdd: () => this.setState({ addOpen: false, addQuery: '' }),
+      onAddQuery: (e) => this.setState({ addQuery: e.target.value }),
+      extraFollows: this.state.extraFollows.map((x) => ({ ...x, crestStyle: addCrest(x) })),
+      addSuggestions, noSuggestions: addSuggestions.length === 0,
+    };
+  }
+}
+</script>
+</body>
+</html>

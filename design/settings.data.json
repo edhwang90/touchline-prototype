@@ -260,8 +260,8 @@
     },
     {
       "id": "stages",
-      "label": "Rumor stage changes",
-      "hint": "For rumors you chose to be notified about"
+      "label": "Rumour stage changes",
+      "hint": "For rumours you chose to be notified about"
     },
     {
       "id": "breaking",

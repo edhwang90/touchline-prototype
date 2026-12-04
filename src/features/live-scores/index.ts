@@ -1,30 +1,15 @@
-// Live matches for Home: pinned matches, matches grouped by league, Next up and Results.
-// Live changes arrive through Realtime and go straight into the query cache.
-export { GoalAlert } from './components/GoalAlert';
-export type { GoalAlertProps } from './components/GoalAlert';
-export { LiveMatchCard } from './components/LiveMatchCard';
-export type { LiveMatchCardProps } from './components/LiveMatchCard';
-export { LiveMatchRow } from './components/LiveMatchRow';
-export type { LiveMatchRowProps } from './components/LiveMatchRow';
-export { LivePanel } from './components/LivePanel';
-export type { LivePanelProps } from './components/LivePanel';
-export { PinButton } from './components/PinButton';
-export type { PinButtonProps } from './components/PinButton';
-export { matchesKeys, useLiveMatches, usePinMatch } from './hooks/useLiveMatches';
-export {
-  buildLivePanel,
-  matchAnchorId,
-  PANEL_LIST_LIMIT,
-  useLivePanel,
-} from './hooks/useLivePanel';
-export type { LivePanelState } from './hooks/useLivePanel';
+// Matches for Home's Fixtures panel: upcoming matches and results, without live scores.
+// Changes arrive through Realtime and go straight into the query cache.
+export { FixturesPanel } from './components/FixturesPanel';
+export type { FixturesPanelProps } from './components/FixturesPanel';
+export { buildFixtures, FIXTURES_SHOWN, useFixtures } from './hooks/useFixtures';
+export type { FixturesList, FixturesState } from './hooks/useFixtures';
+export { matchesKeys, useLiveMatches } from './hooks/useLiveMatches';
 export type {
-  LivePanelData,
+  FixtureResult,
+  FixtureSide,
+  FixturesData,
   Match,
-  MatchGroup,
-  PanelMatch,
-  PanelSide,
-  PanelUpdate,
-  ResultMatch,
-  ScoreChange,
+  ResultSide,
+  UpcomingFixture,
 } from './types/liveScores.types';

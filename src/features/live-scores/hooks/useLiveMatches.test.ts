@@ -1,31 +1,46 @@
 import { act, renderHook, waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { createQueryWrapper } from '@/test/renderWithProviders';
-import { MOCK_GOAL_DELAY_MS } from '../services/matchesService';
+import { matchesService } from '../services/matchesService';
+import type { Match } from '../types/liveScores.types';
 import { useLiveMatches } from './useLiveMatches';
 
 describe('useLiveMatches', () => {
   afterEach(() => {
-    vi.useRealTimers();
+    vi.restoreAllMocks();
   });
 
-  it('puts a pushed goal into the cache and reports the score change until dismissed', async () => {
-    vi.useFakeTimers({ shouldAdvanceTime: true });
+  it('puts each match Realtime pushes into the cache', async () => {
+    let push: (match: Match) => void = () => {};
+    vi.spyOn(matchesService, 'subscribe').mockImplementation((onChange) => {
+      push = onChange;
+      return () => {};
+    });
     const { result } = renderHook(useLiveMatches, { wrapper: createQueryWrapper() });
     await waitFor(() => expect(result.current.status).toBe('ready'));
-    expect(result.current.scoreChange).toBeNull();
-
-    // On mocks, the service pushes Liverpool's 61st-minute goal after a delay.
-    act(() => vi.advanceTimersByTime(MOCK_GOAL_DELAY_MS));
-    await waitFor(() => expect(result.current.scoreChange).not.toBeNull());
-    expect(result.current.scoreChange).toMatchObject({
-      matchId: 'm-liv-che',
-      before: { home: 1, away: 1 },
-    });
+    const count = result.current.matches.length;
     const match = result.current.matches.find((m) => m.id === 'm-liv-che');
-    expect(match).toMatchObject({ minute: 61, home: { score: 2 }, away: { score: 1 } });
+    if (!match) throw new Error('No mock match m-liv-che');
 
-    act(() => result.current.dismissScoreChange());
-    expect(result.current.scoreChange).toBeNull();
+    // Full time: the match is updated in place.
+    act(() =>
+      push({
+        ...match,
+        status: 'finished',
+        home: { ...match.home, score: 2 },
+        away: { ...match.away, score: 1 },
+      }),
+    );
+    // TanStack Query tells React on a timer, so the change shows up a tick later.
+    await waitFor(() =>
+      expect(result.current.matches.find((m) => m.id === 'm-liv-che')).toMatchObject({
+        status: 'finished',
+        home: { score: 2 },
+      }),
+    );
+
+    // A new fixture is added.
+    act(() => push({ ...match, id: 'm-new' }));
+    await waitFor(() => expect(result.current.matches).toHaveLength(count + 1));
   });
 });

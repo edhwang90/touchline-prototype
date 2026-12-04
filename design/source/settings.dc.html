@@ -37,8 +37,8 @@
   --color-transfer-border: #C9C2EC;
   --color-on-transfer: #FFFFFF;
   --color-indigo-tint: #E6E4F5;
-  --color-rumor: #6D3FC0;
-  --color-rumor-border: #C9B5EE;
+  --color-rumour: #6D3FC0;
+  --color-rumour-border: #C9B5EE;
   --color-red-tint: #F7E1E3;
   --color-red-text: #8A1C26;
   --color-red-border: #E8B4BA;
@@ -75,8 +75,8 @@
   --color-transfer-border: #3E4778;
   --color-on-transfer: #1A1F3D;
   --color-indigo-tint: #25283F;
-  --color-rumor: #C9A7FF;
-  --color-rumor-border: #5A3F8F;
+  --color-rumour: #C9A7FF;
+  --color-rumour-border: #5A3F8F;
   --color-red-tint: #3A1C1F;
   --color-red-text: #F2B8BD;
   --color-red-border: #6B2A31;
@@ -99,7 +99,7 @@ button,input,select{font:inherit}
     <span style="font-weight: 700; font-size: 17px; letter-spacing: -0.01em; display: flex; align-items: center; gap: 10px"><span style="width: 14px; height: 14px; border: 2px solid #26FF67; background: #26FF67; border-radius: 3px"></span>Touchline</span>
     <nav aria-label="Main" style="display: flex; gap: 4px; font-size: 13px">
       <a href="home.dc.html" style="padding: 8px 12px; border-radius: 6px; color: var(--color-text-muted)">Home</a>
-      <a href="rumors.dc.html" style="padding: 8px 12px; border-radius: 6px; color: var(--color-text-muted)">Rumor tracker</a>
+      <a href="rumours.dc.html" style="padding: 8px 12px; border-radius: 6px; color: var(--color-text-muted)">Rumour tracker</a>
       <a href="settings.dc.html" aria-current="page" style="padding: 8px 12px; border-radius: 6px 6px 0 0; background: var(--color-active); box-shadow: inset 0 -3px 0 #26FF67">Settings</a>
     </nav>
     <span style="margin-left: auto; display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--color-text-muted)"><span style="width: 8px; height: 8px; border-radius: 50%; background: #26FF67; box-shadow: 0 0 0 3px var(--color-accent-halo)"></span>Connected · updated 12s ago</span>
@@ -123,13 +123,13 @@ button,input,select{font:inherit}
 
       <!-- Following -->
       <div style="display: flex; gap: 10px; align-items: flex-start; padding: 10px 12px; margin: 0; border-radius: 8px; background: var(--color-sunken); border: 1px solid var(--color-border); font-size: 12px; color: var(--color-text-secondary); line-height: 1.5">
-        <span aria-hidden="true" style="color: var(--color-rumor); font-weight: 700">i</span>
+        <span aria-hidden="true" style="color: var(--color-rumour); font-weight: 700">i</span>
         <span>Changes save to your Touchline server as you make them. Nothing is sent anywhere else.</span>
       </div>
 
       <section id="following" aria-labelledby="h-following">
         <h2 id="h-following" style="margin: 0; font-size: 20px; font-weight: 700">Following</h2>
-        <p style="margin: 4px 0 16px; font-size: 13px; color: var(--color-text-muted)">Everything on Home, the scores panel and the rumor tracker is filtered to these.</p>
+        <p style="margin: 4px 0 16px; font-size: 13px; color: var(--color-text-muted)">Everything on Home, the scores panel and the rumour tracker is filtered to these.</p>
         <label style="display: flex; align-items: center; gap: 8px; background: var(--color-surface); border: 1px solid var(--color-border-strong); border-radius: 8px; padding: 9px 12px">
           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" style="color: var(--color-text-muted)"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path></svg>
           <span style="position: absolute; left: -9999px">Add a club or competition</span>
@@ -184,7 +184,7 @@ button,input,select{font:inherit}
       <!-- News sources -->
       <section id="sources" aria-labelledby="h-sources">
         <h2 id="h-sources" style="margin: 0; font-size: 20px; font-weight: 700">News sources</h2>
-        <p style="margin: 4px 0 16px; font-size: 13px; color: var(--color-text-muted)">RSS feeds Touchline reads for news, transfers and rumors. Your star rating shows on every story and weights rumor confidence.</p>
+        <p style="margin: 4px 0 16px; font-size: 13px; color: var(--color-text-muted)">RSS feeds Touchline reads for news, transfers and rumours. Your star rating shows on every story and weights rumour confidence.</p>
         <ul style="list-style: none; margin: 0; padding: 0; background: var(--color-surface); border: 1px solid var(--color-border); border-radius: 10px; overflow: hidden">
           <sc-for list="{{sources}}" as="s" hint-placeholder-count="6">
             <li style="{{s.rowStyle}}">
@@ -239,7 +239,7 @@ button,input,select{font:inherit}
         <h2 id="h-people" style="margin: 0; font-size: 20px; font-weight: 700">Journalists &amp; creators</h2>
         <p style="margin: 4px 0 12px; font-size: 13px; color: var(--color-text-muted)">Follow individual reporters, insiders and creators. Their posts appear in your feed tagged with their name and your rating.</p>
         <div style="display: flex; gap: 10px; align-items: flex-start; padding: 10px 12px; margin-bottom: 12px; border-radius: 8px; background: var(--color-sunken); border: 1px solid var(--color-border); font-size: 12px; color: var(--color-text-secondary); line-height: 1.5">
-          <span aria-hidden="true" style="color: var(--color-rumor); font-weight: 700">i</span>
+          <span aria-hidden="true" style="color: var(--color-rumour); font-weight: 700">i</span>
           <span>Bluesky, Mastodon, YouTube, podcasts and newsletters work through their public feeds. X (Twitter) needs a paid API key on your server, so it's off until you add one in Server &amp; data.</span>
         </div>
         <div style="background: var(--color-sunken); border: 1px solid var(--color-border); border-radius: 12px; padding: 16px; margin-bottom: 18px">
@@ -577,7 +577,7 @@ class Component extends DCLogic {
         toggle: () => this.setState({ people: on ? st.people.filter((x) => x !== p.id) : [...st.people, p.id] }),
         cardStyle: 'display: flex; align-items: flex-start; gap: 12px; padding: 12px 14px; border-radius: 10px; background: var(--color-surface); border: 1px solid ' + (on ? '#26FF67' : 'var(--color-border)'),
         avatarStyle: 'flex: none; width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; font-size: 12px; font-weight: 700; background: var(--color-neutral-tint); color: var(--color-text-secondary)',
-        platformStyle: 'font-weight: 700; padding: 1px 7px; border-radius: 4px; ' + (p.locked ? 'color: var(--color-text-secondary); border: 1px solid var(--color-border-strong)' : 'color: var(--color-rumor); border: 1px solid var(--color-rumor-border)'),
+        platformStyle: 'font-weight: 700; padding: 1px 7px; border-radius: 4px; ' + (p.locked ? 'color: var(--color-text-secondary); border: 1px solid var(--color-border-strong)' : 'color: var(--color-rumour); border: 1px solid var(--color-rumour-border)'),
       };
     });
 
@@ -585,7 +585,7 @@ class Component extends DCLogic {
       { id: 'goals', label: 'Goals in pinned matches', hint: 'One notification per goal, never for other matches' },
       { id: 'ft', label: 'Full time for your clubs', hint: 'Final score as soon as the match ends' },
       { id: 'signings', label: 'Confirmed signings', hint: 'Only when an official source confirms' },
-      { id: 'stages', label: 'Rumor stage changes', hint: 'For rumors you chose to be notified about' },
+      { id: 'stages', label: 'Rumour stage changes', hint: 'For rumours you chose to be notified about' },
       { id: 'breaking', label: 'Breaking news from 5-star sources', hint: 'Club statements and injury news' },
     ];
     const alerts = alertMeta.map((a, i) => {
@@ -614,7 +614,7 @@ class Component extends DCLogic {
       { id: 'ledger', name: 'Transfer Ledger', platform: 'Newsletter', club: 'Premier League', about: 'Weekly transfer round-up with sources', stat: 'Weekly', fresh: 'Last issue Friday', via: 'RSS', initials: 'TL' },
     ];
     const platformBadge = (pl) => 'font-size: 11px; font-weight: 700; padding: 1px 7px; border-radius: 4px; ' +
-      (pl === 'YouTube' ? 'color: var(--color-transfer); background: var(--color-transfer-tint); border: 1px solid var(--color-transfer-border)' : pl === 'Podcast' ? 'color: var(--color-rumor); border: 1px solid var(--color-rumor-border)' : 'color: var(--color-text-secondary); border: 1px solid var(--color-border-strong)');
+      (pl === 'YouTube' ? 'color: var(--color-transfer); background: var(--color-transfer-tint); border: 1px solid var(--color-transfer-border)' : pl === 'Podcast' ? 'color: var(--color-rumour); border: 1px solid var(--color-rumour-border)' : 'color: var(--color-text-secondary); border: 1px solid var(--color-border-strong)');
     const q = st.discQuery.trim().toLowerCase();
     const words = q.split(/\s+/).filter((w) => w && !['podcast', 'podcasts', 'channel', 'channels', 'show', 'shows'].includes(w));
     const matches = discData.filter((r) => words.every((w) => (r.name + ' ' + r.about + ' ' + r.club + ' ' + r.platform).toLowerCase().includes(w)));

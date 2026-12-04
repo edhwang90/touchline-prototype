@@ -2,15 +2,15 @@
 
 ## Overview
 
-Touchline lets users track their favorite soccer clubs and leagues. It provides comprehensive coverage of news, transfers, rumors, and live game data. It is a desktop optimized experience, with the smallest width being 1080px. Screens are designed at 1440px.
+Touchline lets users track their favorite soccer clubs and leagues. It provides comprehensive coverage of news, transfers, rumors, and fixtures and results. It is a desktop optimized experience, with the smallest width being 1080px. Screens are designed at 1440px.
 
-Anyone can use Touchline as a guest, with no account and no email. Each user follows their own clubs and leagues, pins their own matches, and keeps their own news sources, ratings and creators, and everything in the app is filtered to what they follow. A guest's choices are saved in their browser. There are two roles: `admin` (only the owner, who signs in with a magic link) and `guest` (everyone else). The admin also curates the shared catalog.
+Anyone can use Touchline as a guest, with no account and no email. Each user follows their own clubs and leagues, and keeps their own news sources, ratings and creators, and everything in the app is filtered to what they follow. A guest's choices are saved in their browser. There are two roles: `admin` (only the owner, who signs in with a magic link) and `guest` (everyone else). The admin also curates the shared catalog.
 
 ### Screens
 
 The visual reference is the Claude Design canvas "Touchline — Home screen directions", Page 2. Every screen has a light and a dark version. If a screen or state isn't in the designs, ask before inventing one.
 
-* **Home** (`/`): the Following rail on the left, with the Follow modal. The news feed in the middle, with All / News / Transfers / Rumors filters and Load more. The live panel on the right, with pinned matches, matches grouped by league, Next up, and Results.
+* **Home** (`/`): the Following rail on the left, with the Follow modal. The news feed in the middle, with All / News / Transfers / Rumors filters and Load more. Fixtures on the right: Upcoming and Results for what the Following rail shows, five of each before Show more, with Following / Everything when a followed league is in play. A match in progress is upcoming and says "Currently underway". There are no live scores.
 * **Rumor tracker** (`/rumors`): rumor threads on the left, newest activity first, each card naming its club, with club filters and Show more. The selected thread on the right shows the deal stage, confidence, weekly reports, first reported, and the report timeline.
 * **Settings** (`/settings`):
   * Following
@@ -34,7 +34,7 @@ touchline/
 │   │   ├── ingest-feeds/          # RSS/Atom, podcast and YouTube feeds → stories, rumor reports
 │   │   ├── read-feed/             # Reads one feed for the app: the Add feed check, own feeds and followed creators on Home
 │   │   ├── search-youtube/        # YouTube Data API → soccer channels, for "Find people and shows"
-│   │   └── poll-scores/           # API-Football → matches (pushed to the app via Realtime)
+│   │   └── poll-scores/           # football-data.org → matches (pushed to the app via Realtime)
 │   └── seed.sql
 ├── src/
 │   ├── assets/
@@ -138,10 +138,12 @@ Do not add a dependency without asking first, and explain why it's needed.
 * **Creator search**: "Find people and shows" in Settings searches two directories at once and lists only active soccer shows.
   * Apple Podcasts: the browser calls the iTunes Search API directly (`creatorSearchService`, by `fetch`). It needs no key and allows any origin. Results are kept when their genres include Soccer and they had an episode in the last 90 days.
   * YouTube: the browser calls the `search-youtube` Edge Function, which reads the `YOUTUBE_API_KEY` Supabase secret. It's public like `read-feed` (publishable key, `verify_jwt` off). It keeps channels with the Association football topic and at least 1,000 subscribers (hidden counts stay), and caches each search for 6 hours in a warm isolate. Each search costs 101 of the 10,000 daily quota units, so about 99 searches a day for the whole app.
-* **Scores**: the `poll-scores` Edge Function calls API-Football every 15 minutes while any user's followed match is live, then writes `matches`. The app receives live changes through Realtime.
+* **Fixtures**: the `poll-scores` Edge Function syncs fixtures and final results for the 6 catalog competitions from football-data.org, 14 days either side of today, and upserts `matches` on `football_data_id`, writing only rows that changed. pg_cron calls it every 3 hours, at 5 past, the way it calls `ingest-feeds` (same Vault secrets, `secret:cron`, `verify_jwt` off). It reads the token from the `FOOTBALL_DATA_TOKEN` Supabase secret.
+  * There's no live scoring: scores are saved only once a match is finished, and the app shows a match past kick-off that isn't finished as "Currently underway". Postponed, suspended and cancelled fixtures are deleted. The app receives changes through Realtime.
+  * Teams take their catalog name, matched by name, the `aliases.ts` nicknames, or `API_NAMES` in `poll-scores/sync.ts` for football-data.org's spellings, trying each team's full name and then its short name. A team it can't match keeps football-data.org's short name, and each run's response lists those under `unmatched`.
 * **Shared and per-user data**: every table has RLS on.
   * Shared, readable by anyone, signed in or not (`anon` and `authenticated`): `follow_targets`, `news_sources`, `creators`, `stories`, `rumor_threads`, `rumor_reports`, `matches`. Only Edge Functions (service role) write them, except that the admin adds sources and creators by URL, and creators from search.
-  * Per user: `user_follows`, `user_pins`, `user_sources`, `user_creators`. Each has `user_id` (default `auth.uid()`, deleted with its `auth.users` row) and one policy: a user reads and writes only rows where `user_id = auth.uid()`.
+  * Per user: `user_follows`, `user_sources`, `user_creators`. Each has `user_id` (default `auth.uid()`, deleted with its `auth.users` row) and one policy: a user reads and writes only rows where `user_id = auth.uid()`.
   * Guests have no account, so their per-user rows live in their browser's localStorage under `touchline.guest.*` keys, in the same shapes without `user_id`. Services read and write them through `localUserTable` (in `features/auth`), which keeps the mock admin's rows in memory instead. Signing out keeps a guest's rows. Delete my data removes them.
   * The views `my_stories` (stories from sources the user lists and has on, at their rating) and `my_rumor_reports` (every report, at the user's rating or else the catalog's `default_rating`) use `security_invoker`, so the policies above apply. Guests get the same rules in the browser, through `toMyStories` and `withUserRatings`.
 * **Roles**: `profiles` holds each account's role (`admin` or `guest`). Guests have no account or profile, and the app treats them as `guest`. Sign-ups are off in Supabase Auth, so accounts are made by hand in the dashboard (Authentication → Users → Add user). The `handle_new_user` trigger gives each new account a guest profile and the default sources. The app can't insert or change profiles, so nobody can change their own role, and at most one profile can be admin. `is_admin()` gates catalog writes. It also gates `app_settings`, which nothing reads since Server & data was removed. Make the owner admin once, in the SQL editor:
@@ -166,7 +168,7 @@ Do not add a dependency without asking first, and explain why it's needed.
 
 * **TanStack Query** holds all server data: stories, matches, rumor threads and reports, follows, sources, creators, and settings. Never copy server data into Zustand. A guest's rows in localStorage count as server data: only services read and write them.
 * **Zustand** holds client-only state: UI state and in-progress form state before it's first saved.
-  * UI state includes feed filters, the selected rumor thread, pinned matches before they are saved, open modals, and pager pages.
+  * UI state includes feed filters, the selected rumor thread, the Fixtures scope, open modals, and pager pages.
 * **Realtime**: subscriptions live in hooks (e.g. `useLiveMatches`). They update the TanStack Query cache with `queryClient.setQueryData` and never write to Zustand.
 * **Auth session**: the Supabase client owns the session and its tokens. Never store tokens in Zustand. An app-level `useAuth` hook subscribes to `onAuthStateChange` and to `guestSession`, and exposes the status (`loading`, `signed-out`, `guest` or `signed-in`) and, when signed in, the user id. `useRole` reads the user's role, and admin-only UI renders only once it says `admin`.
 
@@ -223,7 +225,6 @@ Page/Component → query hook (useQuery/useMutation) → service → supabase | 
 * Use ARIA only when semantic HTML can't express it.
 * Everything works with the keyboard, with a visible focus style.
 * Modals trap focus and close on Escape.
-* Live score changes are announced with a polite live region.
 * Respect `prefers-reduced-motion`.
 * Text meets WCAG AA contrast in both light and dark themes.
 
@@ -248,13 +249,14 @@ Page/Component → query hook (useQuery/useMutation) → service → supabase | 
   * A guest or a guest-role account keeps their own creators in the browser (guests: `touchline.guest.own-creators`, erased by Delete my data; accounts: `touchline.account.<userId>.own-creators`), and removing one deletes it.
   * The admin's follows and links add the creator to the shared `creators` catalog for good (it's suggested to everyone), with the stars picked as its `default_rating` (3 from search), and follow it. Everyone can follow and remove catalog creators but not delete them.
   * Switches and ratings are per follower, like `user_sources`: `user_creators.enabled` and `user_creators.rating` (null: the catalog's `default_rating`) for accounts, the same fields on a guest's follow rows, and on own creators.
-* Settings has no Server & data section. The scores provider is fixed (API-Football), and its key is a Supabase secret, set outside the app.
+* Settings has no Server & data section. The scores provider is fixed (football-data.org), and its token is a Supabase secret, set outside the app.
 * Guests delete their data in Settings → Account ("Delete my data"), confirmed by typing DELETE. It removes everything saved in this browser. A guest-role account gets "Delete my account" instead. The admin can't delete themselves there.
 * Privacy: a public `/privacy` page, linked from Sign in and Settings. Its text lives in `src/pages/PrivacyPage/privacyPolicy.ts` as structured sections (paragraphs, bullet lists, bold labels), effective December 3, 2026. Change the text there, and the effective date with it.
 * Appearance (theme, time zone, clock) belongs to the device, in `uiStore`, not to the account.
 * Feedback: the header's Feedback button opens a Tally form, and Tally writes each response to a Google Sheet. The Administration dashboard reads that sheet's first tab from the Google Sheets API and works out each column's kind from its title and answers (`classifyColumn`), so it follows edits to the form. Hand-picked charts and card labels live in `QUESTIONS` (in `useFeedback`), by each question's exact title: rename a question in Tally and update it there. Pie slices use the `--color-category-*` tokens, in their fixed order. Highcharts, its chart library, loads only with the Administration page. Highcharts is free for personal and non-commercial use, and commercial use needs a paid license.
 * Hosting: the frontend is hosted on Google Firebase Hosting. Supabase hosts the backend.
-* Scores provider: API-Football, on the free plan (100 requests a day). `poll-scores` refreshes live scores every 15 minutes, and only while a followed match is live.
+* Scores provider: football-data.org, on the free tier (10 requests a minute, the current season of all 6 catalog competitions). API-Football was dropped because its free plan has no current season. No live scoring, so `poll-scores` only syncs fixtures and results every 3 hours: 6 requests a run, one per competition.
+* Fixtures replaces the live panel (pinned matches, matches by league, the GOAL alert), and pins are gone. It won't come back.
 * `ingest-feeds` runs every 15 minutes, and stories are kept for 14 days. It skips feed items that name no club in `follow_targets`, because every story needs a club and a competition. It writes stories only until rumor threads are built on API-Football squads. Two libraries are imported only inside the function, never in the app: its RSS parser, fast-xml-parser (through the function's `deno.json`), and `@supabase/server`, Supabase's helper for checking the cron key.
 * The catalog of clubs and leagues is the big five leagues and the Champions League for the current season, with every club in them, including Champions League clubs from other leagues. It's loaded by migration, from each competition's Wikipedia season page.
 * Crests: every club's crest is indigo and every league's is green. The colour comes from the kind, so no club or league has its own. The Everything item in the Following rail stays grey.
@@ -265,7 +267,7 @@ Page/Component → query hook (useQuery/useMutation) → service → supabase | 
 
 Ask before deciding any of these.
 
-* What `poll-scores` counts as "a followed match is live". Guests' follows stay in their browsers, so the server sees only accounts' follows. It could poll while any catalog club or league has a live match, or only for the admin's follows.
+* None at the moment.
 
 ## Working Rules for Claude
 

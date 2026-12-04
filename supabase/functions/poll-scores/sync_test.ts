@@ -1,0 +1,162 @@
+import assert from 'node:assert/strict';
+import {
+  type ApiMatch,
+  changedRows,
+  createTeamMatcher,
+  parseMatches,
+  teamKey,
+  toMatchRows,
+  toRound,
+} from './sync.ts';
+
+const CLUBS = [
+  'Liverpool',
+  'Bayern Munich',
+  'Köln',
+  'Inter Milan',
+  'AC Milan',
+  'Roma',
+  'Paris Saint-Germain',
+  'Paris FC',
+  'Brest',
+  'Brighton',
+  'Tottenham Hotspur',
+  'Atlético Madrid',
+  'Real Betis',
+  'Bodø/Glimt',
+  'Club Brugge',
+  'Lyon',
+  'Rennes',
+];
+
+Deno.test('names rounds the way Fixtures shows them', () => {
+  assert.equal(toRound('REGULAR_SEASON', 14), 'Matchday 14');
+  assert.equal(toRound('LEAGUE_STAGE', 6), 'League phase');
+  assert.equal(toRound('LAST_16', null), 'Round of 16');
+  assert.equal(toRound('THIRD_PLACE', null), 'Third place');
+});
+
+Deno.test('reduces team names to compare them', () => {
+  assert.equal(teamKey('1. FC Köln'), 'koln');
+  assert.equal(teamKey('Club Brugge KV'), 'club brugge');
+  assert.equal(teamKey('FK Bodø/Glimt'), 'bodo glimt');
+});
+
+Deno.test('matches football-data.org teams to catalog clubs, by full name or short name', () => {
+  const match = createTeamMatcher(CLUBS);
+  const club = (name: string, shortName: string | null = null) => match({ name, shortName });
+  assert.equal(club('Liverpool FC', 'Liverpool'), 'Liverpool');
+  assert.equal(club('FC Bayern München', 'Bayern'), 'Bayern Munich');
+  assert.equal(club('1. FC Köln', 'Köln'), 'Köln');
+  assert.equal(club('FC Internazionale Milano', 'Inter'), 'Inter Milan');
+  assert.equal(club('AC Milan', 'Milan'), 'AC Milan');
+  assert.equal(club('AS Roma', 'Roma'), 'Roma');
+  assert.equal(club('Paris Saint-Germain FC', 'PSG'), 'Paris Saint-Germain');
+  assert.equal(club('Paris FC', 'Paris FC'), 'Paris FC');
+  assert.equal(club('Stade Brestois 29', 'Brest'), 'Brest');
+  assert.equal(club('Brighton & Hove Albion FC', 'Brighton Hove'), 'Brighton');
+  assert.equal(club('Olympique Lyonnais', 'Olympique Lyon'), 'Lyon');
+  assert.equal(club('Stade Rennais FC 1901', 'Stade Rennais'), 'Rennes');
+  assert.equal(club('Tottenham Hotspur FC', 'Tottenham'), 'Tottenham Hotspur');
+  assert.equal(club('Club Atlético de Madrid', 'Atleti'), 'Atlético Madrid');
+  assert.equal(club('Real Betis Balompié', 'Real Betis'), 'Real Betis');
+  assert.equal(club('FK Bodø/Glimt', 'Bodø/Glimt'), 'Bodø/Glimt');
+  assert.equal(club('Club Brugge KV', 'Club Brugge'), 'Club Brugge');
+  assert.equal(club('Wolverhampton Wanderers FC', 'Wolves'), null);
+});
+
+const match = (overrides: Partial<ApiMatch> = {}): ApiMatch => ({
+  id: 1,
+  utcDate: '2026-12-05T15:00:00Z',
+  status: 'TIMED',
+  stage: 'REGULAR_SEASON',
+  matchday: 15,
+  venue: null,
+  home: { name: 'Liverpool FC', shortName: 'Liverpool' },
+  away: { name: 'Tottenham Hotspur FC', shortName: 'Tottenham' },
+  homeGoals: null,
+  awayGoals: null,
+  ...overrides,
+});
+
+Deno.test('reads matches, skipping ties whose teams aren’t known yet', () => {
+  const body = {
+    matches: [
+      {
+        id: 7,
+        utcDate: '2026-12-05T15:00:00Z',
+        status: 'FINISHED',
+        stage: 'REGULAR_SEASON',
+        matchday: 15,
+        homeTeam: { name: 'Liverpool FC', shortName: 'Liverpool' },
+        awayTeam: { name: 'Tottenham Hotspur FC', shortName: 'Tottenham' },
+        score: { fullTime: { home: 2, away: 0 } },
+      },
+      {
+        id: 8,
+        utcDate: '2027-03-10T20:00:00Z',
+        status: 'TIMED',
+        stage: 'LAST_16',
+        homeTeam: { name: null },
+        awayTeam: { name: null },
+      },
+    ],
+  };
+  assert.deepEqual(parseMatches(body), [
+    match({ id: 7, status: 'FINISHED', homeGoals: 2, awayGoals: 0 }),
+  ]);
+  assert.throws(() => parseMatches({ message: 'nope' }), /no matches list/);
+});
+
+Deno.test('keeps scores only for finished matches, and takes postponed ones off', () => {
+  const result = toMatchRows(
+    [
+      match({ id: 1, status: 'FINISHED', homeGoals: 2, awayGoals: 1 }),
+      match({
+        id: 2,
+        status: 'IN_PLAY',
+        homeGoals: 1,
+        awayGoals: 0,
+        away: { name: 'Wolverhampton Wanderers FC', shortName: 'Wolves' },
+      }),
+      match({ id: 3, status: 'POSTPONED' }),
+      match({ id: 4, status: 'SOMETHING_NEW' }),
+    ],
+    'Premier League',
+    createTeamMatcher(CLUBS),
+  );
+  assert.deepEqual(
+    result.rows.map((r) => [r.football_data_id, r.status, r.home_score, r.away_score, r.away_team]),
+    [
+      [1, 'finished', 2, 1, 'Tottenham Hotspur'],
+      [2, 'live', null, null, 'Wolves'],
+    ],
+  );
+  assert.equal(result.rows[0]?.round, 'Matchday 15');
+  assert.equal(result.rows[0]?.kickoff_at, '2026-12-05T15:00:00.000Z');
+  assert.deepEqual(result.off, [3]);
+  assert.deepEqual(result.unmatched, ['Wolverhampton Wanderers FC']);
+  assert.deepEqual(result.unknownStatus, ['SOMETHING_NEW']);
+});
+
+Deno.test('writes only new and changed rows', () => {
+  const { rows } = toMatchRows(
+    [
+      match({ id: 1 }),
+      match({ id: 2, status: 'FINISHED', homeGoals: 1, awayGoals: 1 }),
+      match({ id: 3 }),
+    ],
+    'Premier League',
+    createTeamMatcher(CLUBS),
+  );
+  const stored = [
+    // Unchanged, as Postgres returns it: a different but equal timestamp.
+    { ...rows[0], kickoff_at: '2026-12-05T15:00:00+00:00' },
+    // It was scheduled; now it's finished.
+    { ...rows[1], status: 'scheduled', home_score: null, away_score: null },
+  ];
+  assert.deepEqual(
+    changedRows(rows, stored).map((r) => r.football_data_id),
+    [2, 3],
+  );
+});

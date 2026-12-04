@@ -37,8 +37,8 @@
   --color-transfer-border: #C9C2EC;
   --color-on-transfer: #FFFFFF;
   --color-indigo-tint: #E6E4F5;
-  --color-rumor: #6D3FC0;
-  --color-rumor-border: #C9B5EE;
+  --color-rumour: #6D3FC0;
+  --color-rumour-border: #C9B5EE;
   --color-red-tint: #F7E1E3;
   --color-red-text: #8A1C26;
   --color-red-border: #E8B4BA;
@@ -75,8 +75,8 @@
   --color-transfer-border: #3E4778;
   --color-on-transfer: #1A1F3D;
   --color-indigo-tint: #25283F;
-  --color-rumor: #C9A7FF;
-  --color-rumor-border: #5A3F8F;
+  --color-rumour: #C9A7FF;
+  --color-rumour-border: #5A3F8F;
   --color-red-tint: #3A1C1F;
   --color-red-text: #F2B8BD;
   --color-red-border: #6B2A31;
@@ -378,7 +378,7 @@ class Component extends DCLogic {
     const tag = {
       Transfer: 'color: var(--color-transfer); background: var(--color-transfer-tint); border: 1px solid var(--color-transfer-border)',
       News: 'color: var(--color-text-secondary); border: 1px solid var(--color-border-strong)',
-      Rumor: 'color: var(--color-rumor); border: 1px dashed var(--color-rumor)',
+      Rumour: 'color: var(--color-rumour); border: 1px dashed var(--color-rumour)',
     };
     const crests = {
       Liverpool: ['LI', 'background: var(--color-red-tint); color: var(--color-red-text); border-radius: 50%'],
@@ -391,30 +391,30 @@ class Component extends DCLogic {
       { date: 'Sat 28 Nov', time: '17:21', type: 'News', headline: 'Chelsea level at the Anfield: how the equaliser came about', club: 'Liverpool', comp: 'Premier League', source: 'Beat reporter' },
       { date: 'Sat 28 Nov', time: '16:58', type: 'Transfer', headline: 'Liverpool agree fee for midfielder ahead of January window', club: 'Liverpool', comp: 'Premier League', source: 'Official site' },
       { date: 'Sat 28 Nov', time: '15:40', type: 'News', headline: 'Manager confirms two starters back in training before Napoli', club: 'Real Madrid', comp: 'La Liga', source: 'Beat reporter' },
-      { date: 'Sat 28 Nov', time: '14:05', type: 'Rumor', headline: 'Scouts reportedly watched young winger in midweek cup tie', club: 'Liverpool', comp: 'Premier League', source: 'Transfer blog' },
+      { date: 'Sat 28 Nov', time: '14:05', type: 'Rumour', headline: 'Scouts reportedly watched young winger in midweek cup tie', club: 'Liverpool', comp: 'Premier League', source: 'Transfer blog' },
       { date: 'Sat 28 Nov', time: '11:30', type: 'News', headline: 'What each league-phase result means for the knockout draw', club: 'Champions League', comp: 'Champions League', source: 'League site' },
-      { date: 'Fri 27 Nov', time: '22:10', type: 'Rumor', headline: 'Full-back linked with summer move as contract talks stall', club: 'Real Madrid', comp: 'La Liga', source: 'National paper' },
+      { date: 'Fri 27 Nov', time: '22:10', type: 'Rumour', headline: 'Full-back linked with summer move as contract talks stall', club: 'Real Madrid', comp: 'La Liga', source: 'National paper' },
       { date: 'Fri 27 Nov', time: '18:45', type: 'Transfer', headline: 'Academy goalkeeper joins second-tier side on loan', club: 'Liverpool', comp: 'Premier League', source: 'Official site' },
       { date: 'Fri 27 Nov', time: '16:20', type: 'News', headline: 'Squad list: two academy players travel for the Sevilla game', club: 'Real Madrid', comp: 'La Liga', source: 'Official site' },
       { date: 'Fri 27 Nov', time: '13:05', type: 'News', headline: 'Pre-match press conference: five things we learned', club: 'Liverpool', comp: 'Premier League', source: 'Beat reporter' },
-      { date: 'Fri 27 Nov', time: '09:40', type: 'Rumor', headline: "Striker's agent in Madrid for early talks, reports claim", club: 'Real Madrid', comp: 'La Liga', source: 'Transfer blog' },
+      { date: 'Fri 27 Nov', time: '09:40', type: 'Rumour', headline: "Striker's agent in Madrid for early talks, reports claim", club: 'Real Madrid', comp: 'La Liga', source: 'Transfer blog' },
       { date: 'Thu 26 Nov', time: '21:15', type: 'News', headline: 'December TV picks confirmed, two Liverpool games moved', club: 'Premier League', comp: 'Premier League', source: 'League site' },
       { date: 'Thu 26 Nov', time: '18:30', type: 'Transfer', headline: 'Captain signs contract extension to 2028', club: 'Real Madrid', comp: 'La Liga', source: 'Official site' },
-      { date: 'Thu 26 Nov', time: '15:50', type: 'Rumor', headline: 'Liverpool among clubs tracking Bundesliga centre-back', club: 'Liverpool', comp: 'Premier League', source: 'National paper' },
+      { date: 'Thu 26 Nov', time: '15:50', type: 'Rumour', headline: 'Liverpool among clubs tracking Bundesliga centre-back', club: 'Liverpool', comp: 'Premier League', source: 'National paper' },
       { date: 'Thu 26 Nov', time: '12:10', type: 'News', headline: 'Winger out for three weeks with a hamstring strain', club: 'Liverpool', comp: 'Premier League', source: 'Beat reporter' },
       { date: 'Wed 25 Nov', time: '23:40', type: 'News', headline: 'Late winner in Bruges keeps Real Madrid top of the table', club: 'Real Madrid', comp: 'Champions League', source: 'League site' },
       { date: 'Wed 25 Nov', time: '22:55', type: 'News', headline: 'Liverpool held in Lisbon after a stoppage-time equaliser', club: 'Liverpool', comp: 'Champions League', source: 'Beat reporter' },
-      { date: 'Wed 25 Nov', time: '17:30', type: 'Rumor', headline: 'Former midfielder open to a return next summer', club: 'Real Madrid', comp: 'La Liga', source: 'Transfer blog' },
+      { date: 'Wed 25 Nov', time: '17:30', type: 'Rumour', headline: 'Former midfielder open to a return next summer', club: 'Real Madrid', comp: 'La Liga', source: 'Transfer blog' },
       { date: 'Wed 25 Nov', time: '10:15', type: 'News', headline: 'New dates set for the postponed matchday 11 fixtures', club: 'La Liga', comp: 'La Liga', source: 'League site' },
       { date: 'Tue 24 Nov', time: '20:00', type: 'Transfer', headline: 'Young full-back signs his first professional contract', club: 'Liverpool', comp: 'Premier League', source: 'Official site' },
       { date: 'Tue 24 Nov', time: '14:30', type: 'News', headline: 'Podcast: the case for rotating the squad in Europe', club: 'Liverpool', comp: 'Premier League', source: 'Club podcast' },
-      { date: 'Tue 24 Nov', time: '09:05', type: 'Rumor', headline: 'Scouts spotted at the Brazilian cup final', club: 'Real Madrid', comp: 'La Liga', source: 'National paper' },
+      { date: 'Tue 24 Nov', time: '09:05', type: 'Rumour', headline: 'Scouts spotted at the Brazilian cup final', club: 'Real Madrid', comp: 'La Liga', source: 'National paper' },
     ];
     const reliability = { 'Official site': 5, 'League site': 5, 'Beat reporter': 4, 'National paper': 4, 'Transfer blog': 2, 'Club podcast': 3 };
-    const typeOf = { News: 'News', Transfers: 'Transfer', Rumors: 'Rumor' };
+    const typeOf = { News: 'News', Transfers: 'Transfer', Rumours: 'Rumour' };
     const byRail = railSel === 'Everything' ? raw : raw.filter((s) => s.club === railSel || s.comp === railSel);
     const feed = this.state.typeFilter === 'All' ? byRail : byRail.filter((s) => s.type === typeOf[this.state.typeFilter]);
-    const typeFilters = ['All', 'News', 'Transfers', 'Rumors'].map((label) => ({
+    const typeFilters = ['All', 'News', 'Transfers', 'Rumours'].map((label) => ({
       label,
       pressed: this.state.typeFilter === label ? 'true' : 'false',
       style: 'padding: 6px 12px; border-radius: 999px; cursor: pointer; ' + (this.state.typeFilter === label ? 'border: 1px solid #26FF67; background: var(--color-accent-tint); color: var(--color-text)' : 'border: 1px solid var(--color-border-strong); background: transparent; color: var(--color-text-secondary)'),
@@ -422,7 +422,7 @@ class Component extends DCLogic {
     }));
     const stories = feed.slice(0, this.state.feedShown).map((s, i) => ({
       ...s,
-      isRumor: s.type === 'Rumor',
+      isRumour: s.type === 'Rumour',
       rating: reliability[s.source],
       starsOn: '★'.repeat(reliability[s.source]),
       starsOff: '★'.repeat(5 - reliability[s.source]),
