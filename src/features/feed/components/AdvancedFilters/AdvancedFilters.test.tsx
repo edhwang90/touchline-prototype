@@ -77,6 +77,24 @@ describe('AdvancedFilters', () => {
     expect(all).toHaveProperty('indeterminate', false);
   });
 
+  it('shows only the source double-clicked, and says so on hover', async () => {
+    useFeedFiltersStore.setState({ advancedOpen: true, excludedSources: [] });
+    renderWithProviders(<AdvancedFilters />);
+    const sources = await screen.findByRole('group', { name: 'Sources' });
+    // Followed creators load on their own: wait for the mock admin's podcast too.
+    await within(sources).findByRole('group', { name: 'Podcasts' });
+    const blog = within(sources).getByRole('checkbox', { name: 'Transfer blog' });
+
+    await userEvent.hover(blog);
+    expect(screen.getByRole('tooltip')).toHaveTextContent('Double-click for exclusive filter');
+    await userEvent.unhover(blog);
+    expect(screen.queryByRole('tooltip')).not.toBeInTheDocument();
+
+    await userEvent.dblClick(blog);
+    const ticked = within(sources).getAllByRole('checkbox', { checked: true });
+    expect(ticked.map((box) => box.closest('label')?.textContent)).toEqual(['Transfer blog']);
+  });
+
   it('clears the type, search, dates and sources, but not the sort or what the rail hides', async () => {
     useFeedFiltersStore.setState({
       advancedOpen: true,

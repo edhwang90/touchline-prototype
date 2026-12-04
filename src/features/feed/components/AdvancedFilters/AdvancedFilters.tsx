@@ -1,6 +1,6 @@
 import { FunnelX, Search, X } from 'lucide-react';
 import type { ChangeEvent } from 'react';
-import { Button } from '@/components/ui';
+import { Button, Tooltip } from '@/components/ui';
 import { useFeedFiltersStore } from '@/store';
 import { selectableDays } from '../../hooks/useFeed';
 import { useSourceFilter } from '../../hooks/useSourceFilter';
@@ -134,14 +134,25 @@ export const AdvancedFilters = () => {
                 <ul className="advanced-filters-sources">
                   {group.sources.map((source) => (
                     <li key={source.name}>
-                      <label className="advanced-filters-check">
-                        <input
-                          type="checkbox"
-                          checked={source.checked}
-                          onChange={() => sourceFilter.toggle(source.name)}
-                        />
-                        {source.name}
-                      </label>
+                      <Tooltip
+                        className="advanced-filters-hint"
+                        trigger={
+                          // A double-click's two clicks tick and untick it, then it's the only one.
+                          <label
+                            className="advanced-filters-check"
+                            onDoubleClick={() => sourceFilter.solo(source.name)}
+                          >
+                            <input
+                              type="checkbox"
+                              checked={source.checked}
+                              onChange={() => sourceFilter.toggle(source.name)}
+                            />
+                            {source.name}
+                          </label>
+                        }
+                      >
+                        Double-click for exclusive filter
+                      </Tooltip>
                     </li>
                   ))}
                 </ul>

@@ -33,6 +33,8 @@ export interface SourceFilterState {
   /** Some sources are ticked and some aren't. */
   someChecked: boolean;
   toggle: (name: string) => void;
+  /** Double-click: ticks only this source and unticks the rest. */
+  solo: (name: string) => void;
   /** Unticks every source when all are ticked, and otherwise ticks them all. */
   toggleAll: () => void;
 }
@@ -97,6 +99,7 @@ export const useSourceFilter = (): SourceFilterState => {
     allChecked: checked.length === names.length,
     someChecked: checked.length > 0 && checked.length < names.length,
     toggle,
+    solo: (name) => setExcluded(names.filter((n) => n !== name)),
     toggleAll: () => setExcluded(checked.length === names.length ? names : []),
   };
 };

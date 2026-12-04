@@ -145,6 +145,7 @@
   font-size: var(--text-md);
   color: var(--color-text);
   cursor: pointer;
+  user-select: none; // a double-click selects the source, not its words
 
   input {
     flex: none;
@@ -172,6 +173,11 @@
   font-size: var(--text-sm);
   font-weight: 600;
   color: var(--color-text-muted);
+}
+
+// The source row's tooltip, as wide as the row.
+.advanced-filters-hint {
+  display: flex;
 }
 
 .advanced-filters-sources {
