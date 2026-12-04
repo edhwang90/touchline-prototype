@@ -2,6 +2,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { guestSession } from '@/features/auth';
 import type { FakeQuery } from '@/test/fakeSupabase';
 import { feedService } from './feedService';
+import type { FeedQuery } from '../types/feed.types';
 
 // Mocks off: a guest's feed comes from Supabase's shared tables.
 vi.mock('@/config/env', () => ({ env: { useMocks: false } }));
@@ -24,10 +25,26 @@ vi.mock('@/lib/supabase', async () => {
 
 const storiesQuery = () => db.queries.findLast((q) => q.table === 'stories');
 
+/** A feed query for `type` and `about`, newest first with no search unless `rest` says otherwise. */
+const feedQuery = (
+  type: FeedQuery['type'],
+  about: readonly string[],
+  rest: Partial<FeedQuery> = {},
+): FeedQuery => ({
+  type,
+  about,
+  sort: 'newest',
+  search: '',
+  since: null,
+  before: null,
+  excludedSources: [],
+  ...rest,
+});
+
 describe('feedService for a guest, with mocks off', () => {
   it('asks for stories from the guest’s listed, switched-on sources, and rates them their way', async () => {
     guestSession.start();
-    const page = await feedService.getStories('rumor', ['Liverpool'], 0);
+    const page = await feedService.getStories(feedQuery('rumor', ['Liverpool']), 0);
 
     expect(storiesQuery()?.calls).toEqual([
       ['select', '*', { count: 'exact' }],
@@ -64,7 +81,7 @@ describe('feedService for a guest, with mocks off', () => {
     localStorage.setItem('touchline.guest.sources', '[]');
     const asked = db.queries.length;
 
-    expect(await feedService.getStories('all', ['Liverpool'], 0)).toEqual({
+    expect(await feedService.getStories(feedQuery('all', ['Liverpool']), 0)).toEqual({
       stories: [],
       total: 0,
       nextOffset: null,
@@ -74,17 +91,78 @@ describe('feedService for a guest, with mocks off', () => {
 
   it('asks for stories about any club or league followed, quoting each name', async () => {
     guestSession.start();
-    await feedService.getStories('all', ['Manchester United', 'Premier League'], 0);
+    await feedService.getStories(feedQuery('all', ['Manchester United', 'Premier League']), 0);
     expect(storiesQuery()?.calls).toContainEqual([
       'or',
       'club.in.("Manchester United","Premier League"),competition.in.("Manchester United","Premier League")',
     ]);
   });
 
+  it('asks for stories whose headline, club or league holds the search, or from a source so named', async () => {
+    guestSession.start();
+    await feedService.getStories(feedQuery('all', ['Liverpool'], { search: 'Transfer Blog' }), 0);
+    expect(storiesQuery()?.calls).toContainEqual([
+      'or',
+      'headline.ilike."*Transfer Blog*",club.ilike."*Transfer Blog*",competition.ilike."*Transfer Blog*",source_id.in.("ns-blog")',
+    ]);
+  });
+
+  it('keeps a search’s commas and brackets literal, and turns wildcards and quotes into _', async () => {
+    guestSession.start();
+    await feedService.getStories(
+      feedQuery('all', ['Liverpool'], { search: 'a, (b) 100% *"\\' }),
+      0,
+    );
+    expect(storiesQuery()?.calls).toContainEqual([
+      'or',
+      'headline.ilike."*a, (b) 100_ ___*",club.ilike."*a, (b) 100_ ___*",competition.ilike."*a, (b) 100_ ___*"',
+    ]);
+  });
+
+  it('asks for stories published in the date range: from its start, before its end', async () => {
+    guestSession.start();
+    const since = '2026-11-25T15:00:00.000Z';
+    const before = '2026-11-27T15:00:00.000Z';
+    await feedService.getStories(feedQuery('all', ['Liverpool'], { since, before }), 0);
+    expect(storiesQuery()?.calls).toContainEqual(['gte', 'published_at', since]);
+    expect(storiesQuery()?.calls).toContainEqual(['lt', 'published_at', before]);
+  });
+
+  it('asks only for the sources the query doesn’t exclude, and nothing when it excludes all', async () => {
+    guestSession.start();
+    await feedService.getStories(
+      feedQuery('all', ['Liverpool'], { excludedSources: ['Transfer blog', 'Official site'] }),
+      0,
+    );
+    expect(storiesQuery()?.calls).toContainEqual([
+      'in',
+      'source_id',
+      ['ns-league', 'ns-league-ll', 'ns-beat', 'ns-paper'],
+    ]);
+
+    const asked = db.queries.length;
+    const everything = [
+      'Official site',
+      'League site',
+      'Beat reporter',
+      'National paper',
+      'Transfer blog',
+    ];
+    expect(
+      (
+        await feedService.getStories(
+          feedQuery('all', ['Liverpool'], { excludedSources: everything }),
+          0,
+        )
+      ).total,
+    ).toBe(0);
+    expect(db.queries.slice(asked).map((q) => q.table)).toEqual(['news_sources']);
+  });
+
   it('shows an empty feed, without asking anything, when nothing is followed', async () => {
     guestSession.start();
     const asked = db.queries.length;
-    expect((await feedService.getStories('all', [], 0)).total).toBe(0);
+    expect((await feedService.getStories(feedQuery('all', []), 0)).total).toBe(0);
     expect(db.queries.length).toBe(asked);
   });
 });

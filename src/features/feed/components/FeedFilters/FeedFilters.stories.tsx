@@ -12,12 +12,25 @@ type Story = StoryObj<typeof meta>;
 
 export const AllSelected: Story = {
   beforeEach: () => {
-    useFeedFiltersStore.setState({ type: 'all' });
+    useFeedFiltersStore.setState({ type: 'all', sort: 'newest', advancedOpen: false });
   },
 };
 
 export const RumorsSelected: Story = {
   beforeEach: () => {
-    useFeedFiltersStore.setState({ type: 'rumor' });
+    useFeedFiltersStore.setState({ type: 'rumor', sort: 'newest', advancedOpen: false });
+  },
+};
+
+export const OldestFirst: Story = {
+  beforeEach: () => {
+    useFeedFiltersStore.setState({ type: 'all', sort: 'oldest', advancedOpen: false });
+  },
+};
+
+/** The Advanced filters button while its panel is open. */
+export const AdvancedOpen: Story = {
+  beforeEach: () => {
+    useFeedFiltersStore.setState({ type: 'all', sort: 'newest', advancedOpen: true });
   },
 };

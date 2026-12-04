@@ -1,0 +1,181 @@
+@use '@/assets/styles/mixins' as *;
+
+// Slides in over the right of the window, its full height, so the feed keeps its width.
+.advanced-filters {
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 20; // above the feed's tooltips (10)
+  width: 340px;
+  padding: 1.25rem 1.25rem 5rem; // the Following rail's room at the end
+  border-left: 1px solid var(--color-border);
+  background: var(--color-sunken);
+  box-shadow: -12px 0 28px var(--color-shadow);
+  overflow-y: auto;
+  transform: translateX(100%);
+  visibility: hidden;
+  // Hidden, shadow and all, only once the slide out ends.
+  transition:
+    transform 200ms ease-out,
+    visibility 0s 200ms;
+}
+
+.advanced-filters-open {
+  transform: none;
+  visibility: visible;
+  transition: transform 200ms ease-out;
+}
+
+.advanced-filters-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+// Borderless and red, apart from the panel's other buttons. Nested to outrank Button's hover border.
+.advanced-filters .advanced-filters-clear {
+  border-color: transparent;
+  color: var(--color-red-text);
+
+  &:hover:not(:disabled) {
+    border-color: transparent;
+    background: var(--color-red-tint);
+  }
+}
+
+.advanced-filters-close {
+  flex: none;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+}
+
+.advanced-filters-field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+  margin-top: var(--space-lg);
+}
+
+.advanced-filters-label {
+  @include section-label;
+  padding: 0; // as a legend, too
+}
+
+// The Follow modal's search box.
+.advanced-filters-search {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  padding: 0.5625rem 0.75rem;
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+
+  &:focus-within {
+    border-color: var(--color-accent);
+  }
+}
+
+.advanced-filters-search-icon {
+  flex: none;
+  color: var(--color-text-muted);
+}
+
+.advanced-filters-input {
+  width: 100%;
+  min-width: 0;
+  border: 0;
+  background: transparent;
+  font-size: var(--text-md);
+  outline: none;
+}
+
+// A fieldset (Date range, Sources) without the browser's frame.
+.advanced-filters-group {
+  min-width: 0;
+  margin-inline: 0;
+  padding: 0;
+  border: 0;
+}
+
+.advanced-filters-dates {
+  display: flex;
+  gap: 0.75rem;
+  margin-top: var(--space-sm); // the legend sits outside the fieldset's flex gap
+}
+
+.advanced-filters-date {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--space-xs);
+  min-width: 0;
+  font-size: var(--text-sm);
+  color: var(--color-text-secondary);
+}
+
+.advanced-filters-date-input {
+  min-width: 0;
+  padding: 0.5rem 0.625rem;
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font-size: var(--text-md);
+
+  &:focus-visible {
+    border-color: var(--color-accent);
+  }
+}
+
+.advanced-filters-note {
+  margin: var(--space-sm) 0 0;
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
+}
+
+.advanced-filters-check {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  padding: var(--space-xs) 0;
+  font-size: var(--text-md);
+  color: var(--color-text);
+  cursor: pointer;
+
+  input {
+    flex: none;
+    width: 16px;
+    height: 16px;
+    margin: 0;
+    accent-color: var(--color-accent-text);
+    cursor: pointer;
+  }
+}
+
+.advanced-filters-check-all {
+  margin-top: var(--space-xs);
+  padding-bottom: var(--space-sm);
+  border-bottom: 1px solid var(--color-border);
+  font-weight: 600;
+}
+
+.advanced-filters-type {
+  margin-top: var(--space-xs);
+}
+
+.advanced-filters-type-label {
+  padding: 0;
+  font-size: var(--text-sm);
+  font-weight: 600;
+  color: var(--color-text-muted);
+}
+
+.advanced-filters-sources {
+  margin: var(--space-xs) 0 0;
+  padding: 0;
+  list-style: none;
+}

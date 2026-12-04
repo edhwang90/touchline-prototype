@@ -36,6 +36,10 @@ export const FeedList = ({ feed }: FeedListProps) => {
     );
   }
 
+  if (feed.stories.length === 0 && feed.filtered) {
+    return <p className="feed-list-message">No stories match these filters.</p>;
+  }
+
   if (feed.stories.length === 0) {
     return (
       <p className="feed-list-message">

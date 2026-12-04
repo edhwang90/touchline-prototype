@@ -1,4 +1,29 @@
 .feed-filters {
   display: flex;
+  flex-wrap: wrap;
+  align-items: center;
   gap: 0.375rem;
+}
+
+.feed-filters-types {
+  display: flex;
+  gap: 0.375rem;
+}
+
+// Borderless, unlike the pills beside them. Nested to outrank Button's own hover border.
+.feed-filters .feed-filters-action {
+  border-color: transparent;
+
+  &:hover:not(:disabled) {
+    border-color: transparent;
+    color: var(--color-text);
+  }
+
+  &[aria-expanded='true'] {
+    color: var(--color-accent-text);
+  }
+}
+
+.feed-filters-sort {
+  margin-left: auto;
 }

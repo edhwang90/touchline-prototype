@@ -12,6 +12,7 @@ const meta = {
       total: storyFixtures.length,
       scope: null,
       allHidden: false,
+      filtered: false,
       status: 'ready',
       hasMore: true,
       nextCount: 8,
@@ -53,6 +54,13 @@ export const Empty: Story = {
 
 export const EmptyForClub: Story = {
   args: { feed: { ...meta.args.feed, scope: 'Liverpool', stories: [], total: 0, hasMore: false } },
+};
+
+/** A type, search or date range matches nothing. */
+export const NoFilterMatches: Story = {
+  args: {
+    feed: { ...meta.args.feed, filtered: true, stories: [], total: 0, hasMore: false },
+  },
 };
 
 /** The rail hides every club and league the user follows. */

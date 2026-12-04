@@ -6,7 +6,7 @@ import { creatorsService, customFeedsService, newsSourcesService } from '@/featu
 import { useFeedFiltersStore } from '@/store';
 import { createQueryWrapper } from '@/test/renderWithProviders';
 import type { Story } from '../types/feed.types';
-import { mergeStories, useFeed } from './useFeed';
+import { mergeStories, selectableDays, toDayRange, useFeed } from './useFeed';
 
 const story = (id: string, publishedAt: string, url = `https://${id}.example/`): Story => ({
   id,
@@ -59,9 +59,46 @@ describe('mergeStories', () => {
     expect(last.stories.map((s) => s.id)).toEqual(['s1', 'o-new', 's2', 's3', 'o-old']);
   });
 
+  it('sorts oldest first, holding back own stories newer than the newest loaded', () => {
+    const oldestFirst = server.toReversed();
+    const own = [story('o-mid', '2026-11-28T10:00:00Z'), story('o-new', '2026-11-29T10:00:00Z')];
+    const more = mergeStories(oldestFirst, own, true, 'oldest');
+    expect(more.stories.map((s) => s.id)).toEqual(['s3', 's2', 'o-mid', 's1']);
+    expect(more.ownTotal).toBe(2);
+
+    const last = mergeStories(oldestFirst, own, false, 'oldest');
+    expect(last.stories.map((s) => s.id)).toEqual(['s3', 's2', 'o-mid', 's1', 'o-new']);
+  });
+
   it('shows only own stories when the server has none', () => {
     const own = [story('o-1', '2026-11-28T10:00:00Z')];
     expect(mergeStories([], own, false).stories).toEqual(own);
+  });
+});
+
+describe('selectableDays', () => {
+  it('runs from 14 days back, when stories are pruned, to today', () => {
+    expect(selectableDays(new Date(2026, 11, 4, 15, 30))).toEqual({
+      earliest: '2026-11-20',
+      latest: '2026-12-04',
+    });
+  });
+});
+
+describe('toDayRange', () => {
+  it('runs from midnight on the first day to midnight after the last, on the device’s clock', () => {
+    expect(toDayRange('2026-11-28', '2026-11-30')).toEqual({
+      since: new Date(2026, 10, 28).toISOString(),
+      before: new Date(2026, 11, 1).toISOString(),
+    });
+  });
+
+  it('leaves an empty end open', () => {
+    expect(toDayRange('', '')).toEqual({ since: null, before: null });
+    expect(toDayRange('2026-11-28', '')).toEqual({
+      since: new Date(2026, 10, 28).toISOString(),
+      before: null,
+    });
   });
 });
 

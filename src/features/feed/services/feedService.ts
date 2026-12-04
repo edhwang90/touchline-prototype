@@ -10,7 +10,7 @@ import { supabase } from '@/lib/supabase';
 import type { Database } from '@/types/database.types';
 import storyRows from '../mocks/stories.json';
 import { storySchema } from '../schemas/story.schema';
-import type { FeedFilter, FeedPage, Story } from '../types/feed.types';
+import type { FeedPage, FeedQuery, Story } from '../types/feed.types';
 
 /** A `stories` table row, as the mock JSON and a guest's query hold it. */
 export type StoryTableRow = Database['public']['Tables']['stories']['Row'];
@@ -51,27 +51,47 @@ export const toMyStories = (rows: StoryTableRow[], sources: NewsSource[]): Story
     return [{ ...row, source_name: source.name, source_rating: source.rating }];
   });
 
+/** Whether any of `fields` contains `search`, ignoring case. An empty search matches everything. */
+const matchesSearch = (search: string, fields: ReadonlyArray<string | null>) => {
+  const term = search.toLowerCase();
+  return term === '' || fields.some((field) => field?.toLowerCase().includes(term));
+};
+
+/** Whether `publishedAt` falls in the query's date range: at or after `since`, before `before`. */
+const inDateRange = (publishedAt: string, query: FeedQuery) => {
+  const at = Date.parse(publishedAt);
+  return (
+    (query.since === null || at >= Date.parse(query.since)) &&
+    (query.before === null || at < Date.parse(query.before))
+  );
+};
+
 /**
  * One of the user's own feeds' or followed creators' stories as parsed feed stories, under the
- * feed's name and rating, kept to `filter` and to the clubs and leagues in `about`, as a server
- * page is.
+ * feed's name and rating, kept to the query's type, clubs and leagues, search and dates, and none
+ * at all when the query leaves out the feed's name, as a server page is.
  */
 export const toOwnStories = (
   feed: Pick<CustomFeed, 'id' | 'name' | 'rating'>,
   rows: CustomFeedStory[],
-  filter: FeedFilter,
-  about: readonly string[],
+  query: FeedQuery,
 ): Story[] =>
-  rows
-    .filter((row) => filter === 'all' || row.type === filter)
-    .filter((row) => about.includes(row.club) || about.includes(row.competition))
-    .map((row) =>
-      storySchema.parse({
-        ...row,
-        id: `${feed.id}:${row.url}`,
-        source: { name: feed.name, rating: feed.rating },
-      }),
-    );
+  query.excludedSources.includes(feed.name)
+    ? []
+    : rows
+        .filter((row) => query.type === 'all' || row.type === query.type)
+        .filter((row) => query.about.includes(row.club) || query.about.includes(row.competition))
+        .filter((row) =>
+          matchesSearch(query.search, [row.headline, feed.name, row.club, row.competition]),
+        )
+        .filter((row) => inDateRange(row.publishedAt, query))
+        .map((row) =>
+          storySchema.parse({
+            ...row,
+            id: `${feed.id}:${row.url}`,
+            source: { name: feed.name, rating: feed.rating },
+          }),
+        );
 
 const toPage = (rows: StoryRow[], total: number, offset: number): FeedPage => {
   const next = offset + rows.length;
@@ -80,51 +100,71 @@ const toPage = (rows: StoryRow[], total: number, offset: number): FeedPage => {
 
 const EMPTY_PAGE: FeedPage = { stories: [], total: 0, nextOffset: null };
 
-const getMockPage = async (
-  filter: FeedFilter,
-  about: readonly string[],
-  offset: number,
-): Promise<FeedPage> => {
+const getMockPage = async (query: FeedQuery, offset: number): Promise<FeedPage> => {
   const sources = await newsSourcesService.getSources();
-  // Newest first. Sorted as table rows, whose dates can't be null, before becoming view rows.
-  const newestFirst = (storyRows as StoryTableRow[]).toSorted((a, b) =>
-    b.published_at.localeCompare(a.published_at),
+  // Sorted as table rows, whose dates can't be null, before becoming view rows.
+  const sorted = (storyRows as StoryTableRow[]).toSorted((a, b) =>
+    query.sort === 'newest'
+      ? b.published_at.localeCompare(a.published_at)
+      : a.published_at.localeCompare(b.published_at),
   );
-  const matching = toMyStories(newestFirst, sources)
-    .filter((row) => filter === 'all' || row.type === filter)
+  const matching = toMyStories(sorted, sources)
+    .filter((row) => query.type === 'all' || row.type === query.type)
     .filter((row) =>
-      [row.club, row.competition].some((name) => name !== null && about.includes(name)),
-    );
+      [row.club, row.competition].some((name) => name !== null && query.about.includes(name)),
+    )
+    .filter((row) =>
+      matchesSearch(query.search, [row.headline, row.source_name, row.club, row.competition]),
+    )
+    .filter((row) => row.published_at !== null && inDateRange(row.published_at, query))
+    .filter((row) => !query.excludedSources.includes(row.source_name ?? ''));
   return toPage(matching.slice(offset, offset + pageSize(offset)), matching.length, offset);
 };
 
+/** Values for a PostgREST `in` list. PostgREST needs values with spaces or commas double-quoted. */
+const quoted = (values: readonly string[]) =>
+  values.map((value) => `"${value.replaceAll('"', '\\"')}"`).join(',');
+
 /** A PostgREST or-filter for stories about any of `about`, or played in any of them. */
-const aboutFilter = (about: readonly string[]) => {
-  // PostgREST needs values with spaces or commas double-quoted.
-  const list = about.map((name) => `"${name.replaceAll('"', '\\"')}"`).join(',');
-  return `club.in.(${list}),competition.in.(${list})`;
+const aboutFilter = (about: readonly string[]) =>
+  `club.in.(${quoted(about)}),competition.in.(${quoted(about)})`;
+
+/**
+ * A PostgREST or-filter for rows whose `columns` contain `search`, any case. The value is quoted,
+ * so commas and brackets stay literal. The LIKE wildcards % and * and the quote's own \ and " turn
+ * into _, which matches any one character.
+ */
+const searchFilter = (search: string, columns: readonly string[]) => {
+  const pattern = `"*${search.replace(/[%*\\"]/g, '_')}*"`;
+  return columns.map((column) => `${column}.ilike.${pattern}`).join(',');
 };
 
 /** A guest's feed: what `my_stories` does, with the guest's list from this browser. */
-const getGuestPage = async (
-  filter: FeedFilter,
-  about: readonly string[],
-  offset: number,
-): Promise<FeedPage> => {
-  const sources = await newsSourcesService.getSources();
-  const ids = sources.filter((s) => s.addedAt && s.enabled).map((s) => s.id);
+const getGuestPage = async (query: FeedQuery, offset: number): Promise<FeedPage> => {
+  const sources = (await newsSourcesService.getSources()).filter((s) => s.addedAt && s.enabled);
+  const ids = sources.filter((s) => !query.excludedSources.includes(s.name)).map((s) => s.id);
   if (ids.length === 0) return EMPTY_PAGE;
 
   // shortcut: the source ids travel in the URL, which tops out around a few hundred ids. Move the
   // filter into an RPC that takes the ids in its body if guests can list that many sources.
-  let query = supabase
+  let request = supabase
     .from('stories')
     .select('*', { count: 'exact' })
     .in('source_id', ids)
-    .or(aboutFilter(about));
-  if (filter !== 'all') query = query.eq('type', filter);
-  const { data, error, count } = await query
-    .order('published_at', { ascending: false })
+    .or(aboutFilter(query.about));
+  if (query.type !== 'all') request = request.eq('type', query.type);
+  if (query.since) request = request.gte('published_at', query.since);
+  if (query.before) request = request.lt('published_at', query.before);
+  if (query.search) {
+    // Source names live in this browser's list, so a name match becomes its sources' ids.
+    const named = sources.filter((s) => matchesSearch(query.search, [s.name])).map((s) => s.id);
+    const bySource = named.length > 0 ? `,source_id.in.(${quoted(named)})` : '';
+    request = request.or(
+      searchFilter(query.search, ['headline', 'club', 'competition']) + bySource,
+    );
+  }
+  const { data, error, count } = await request
+    .order('published_at', { ascending: query.sort === 'oldest' })
     .range(offset, offset + pageSize(offset) - 1);
   if (error) throw error;
   return toPage(toMyStories(data, sources), count ?? data.length, offset);
@@ -136,23 +176,33 @@ const getGuestPage = async (
  */
 export const feedService = {
   /**
-   * Returns one page of stories, newest first, from the sources the user has on, about the clubs
-   * and leagues named in `about` or played in them: the one picked in the Following rail, or
-   * everything the user follows. An empty `about` is an empty feed.
+   * Returns one page of stories from the sources the user has on, for `query`: its type, in its
+   * order, matching its search, date range and sources, about the clubs and leagues it names or
+   * played in them (the one picked in the Following rail, or everything the user follows). An
+   * empty `about` is an empty feed.
    */
-  async getStories(
-    filter: FeedFilter,
-    about: readonly string[],
-    offset: number,
-  ): Promise<FeedPage> {
-    if (about.length === 0) return EMPTY_PAGE;
-    if (env.useMocks) return getMockPage(filter, about, offset);
-    if (isGuest()) return getGuestPage(filter, about, offset);
+  async getStories(query: FeedQuery, offset: number): Promise<FeedPage> {
+    if (query.about.length === 0) return EMPTY_PAGE;
+    if (env.useMocks) return getMockPage(query, offset);
+    if (isGuest()) return getGuestPage(query, offset);
 
-    let query = supabase.from('my_stories').select('*', { count: 'exact' }).or(aboutFilter(about));
-    if (filter !== 'all') query = query.eq('type', filter);
-    const { data, error, count } = await query
-      .order('published_at', { ascending: false })
+    let request = supabase
+      .from('my_stories')
+      .select('*', { count: 'exact' })
+      .or(aboutFilter(query.about));
+    if (query.type !== 'all') request = request.eq('type', query.type);
+    if (query.since) request = request.gte('published_at', query.since);
+    if (query.before) request = request.lt('published_at', query.before);
+    if (query.excludedSources.length > 0) {
+      request = request.not('source_name', 'in', `(${quoted(query.excludedSources)})`);
+    }
+    if (query.search) {
+      request = request.or(
+        searchFilter(query.search, ['headline', 'source_name', 'club', 'competition']),
+      );
+    }
+    const { data, error, count } = await request
+      .order('published_at', { ascending: query.sort === 'oldest' })
       .range(offset, offset + pageSize(offset) - 1);
     if (error) throw error;
     return toPage(data, count ?? data.length, offset);

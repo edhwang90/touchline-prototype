@@ -11,6 +11,7 @@ const feed = (overrides: Partial<FeedState> = {}): FeedState => ({
   total: storyFixtures.length,
   scope: null,
   allHidden: false,
+  filtered: false,
   status: 'ready',
   hasMore: true,
   nextCount: 8,
@@ -67,6 +68,13 @@ describe('FeedList', () => {
   it('shows an empty message', () => {
     renderWithProviders(<FeedList feed={feed({ stories: [], total: 0, hasMore: false })} />);
     expect(screen.getByText(/Nothing from what you follow yet/)).toBeInTheDocument();
+  });
+
+  it('says when nothing matches the filters', () => {
+    renderWithProviders(
+      <FeedList feed={feed({ stories: [], total: 0, hasMore: false, filtered: true })} />,
+    );
+    expect(screen.getByText('No stories match these filters.')).toBeInTheDocument();
   });
 
   it('says so when the rail hides everything the user follows', () => {

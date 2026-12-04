@@ -10,6 +10,25 @@ export type StoryType = Story['type'];
 /** Feed filter: one story type, or everything. */
 export type FeedFilter = StoryType | 'all';
 
+/** Feed order by publish time. */
+export type FeedSort = 'newest' | 'oldest';
+
+/** Which stories the Home feed shows, and in what order. */
+export interface FeedQuery {
+  type: FeedFilter;
+  /** The clubs and leagues a story must be about or played in. Empty shows nothing. */
+  about: readonly string[];
+  sort: FeedSort;
+  /** Text the headline, source, club or league must contain, any case. Empty matches all. */
+  search: string;
+  /** Earliest publish time shown, an ISO instant, or null for no limit. */
+  since: string | null;
+  /** Publish time every story shown is before, an ISO instant, or null for no limit. */
+  before: string | null;
+  /** Source names whose stories don't show, as story rows name them. Empty shows every source. */
+  excludedSources: readonly string[];
+}
+
 /** One page of the feed, as returned by the feed service. */
 export interface FeedPage {
   stories: Story[];
@@ -27,6 +46,8 @@ export interface FeedState {
   scope: string | null;
   /** The rail hides every club and league the user follows, so the feed has nothing to show. */
   allHidden: boolean;
+  /** A type, search, date range or source narrows the feed: what Clear filters would undo. */
+  filtered: boolean;
   status: 'loading' | 'error' | 'ready';
   hasMore: boolean;
   /** How many stories the next Load more adds. */
