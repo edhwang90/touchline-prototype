@@ -134,6 +134,7 @@ describe('toOwnStories', () => {
       id: 'custom:1',
       url: 'https://matchday-wire.example/rss',
       name: 'My wire',
+      kind: null,
       rating: 2,
       enabled: true,
       addedAt: '2026-11-28T09:00:00Z',

@@ -40,7 +40,7 @@ describe('SettingsPage', () => {
     expect(
       await screen.findByText('Changes save in this browser as you make them.'),
     ).toBeInTheDocument();
-    expect(await screen.findByText('Your feed')).toBeInTheDocument();
+    expect(await screen.findByText('Mine')).toBeInTheDocument();
     await userEvent.click(await screen.findByRole('button', { name: 'Delete my data' }));
     const dialog = screen.getByRole('dialog', { name: 'Delete my data' });
     await userEvent.type(
@@ -210,6 +210,7 @@ describe('SettingsPage', () => {
     const field = await screen.findByRole('textbox', { name: 'RSS feed URL' });
     const stars = screen.getByRole('radiogroup', { name: 'Reliability for the new feed' });
     await userEvent.click(within(stars).getByRole('radio', { name: '3 stars' }));
+    await userEvent.selectOptions(screen.getByRole('combobox', { name: 'Feed type' }), 'Blog');
     const paste = async (url: string) => {
       await userEvent.clear(field);
       await userEvent.paste(url);
@@ -236,12 +237,13 @@ describe('SettingsPage', () => {
     expect(pager('News source pages')).toHaveTextContent('Showing 1–5 of 8');
   });
 
-  it('checks a pasted feed, saves it as the user’s own, and lists it as "Your feed"', async () => {
+  it('checks a pasted feed, saves it as the user’s own, and lists it under its type', async () => {
     renderPage();
     const field = await screen.findByRole('textbox', { name: 'RSS feed URL' });
     const stars = screen.getByRole('radiogroup', { name: 'Reliability for the new feed' });
     expect(stars).toHaveTextContent('–/5');
     await userEvent.click(within(stars).getByRole('radio', { name: '4 stars' }));
+    await userEvent.selectOptions(screen.getByRole('combobox', { name: 'Feed type' }), 'Newspaper');
     await userEvent.click(field);
     await userEvent.paste('https://www.newfeed.example/rss');
     await userEvent.click(
@@ -252,7 +254,7 @@ describe('SettingsPage', () => {
         'Saved Matchday Wire. 6 recent stories, 4 about clubs and leagues in the catalog.',
       ),
     ).toBeInTheDocument();
-    await waitFor(() => expect(list('News sources')).toHaveTextContent('Matchday WireYour feed'));
+    await waitFor(() => expect(list('News sources')).toHaveTextContent('Matchday WireNewspaper'));
     expect(field).toHaveValue('');
     expect(stars).toHaveTextContent('–/5');
     expect(pager('News source pages')).toHaveTextContent('Showing 6–9 of 9');

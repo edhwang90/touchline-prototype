@@ -46,6 +46,8 @@ export const customFeedSchema = z.object({
   url: z.url({ protocol: /^https?$/ }),
   /** What the user typed, else the feed's own title, else its host. */
   name: z.string().min(1),
+  /** What kind of outlet it is, picked when it's added. Null for a feed saved before feeds had one. */
+  kind: z.enum(SOURCE_KINDS).nullable().default(null),
   /** The user's reliability rating, 1–5. */
   rating: z.number().int().min(1).max(5),
   enabled: z.boolean(),

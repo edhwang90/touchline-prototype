@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { toast } from 'sonner';
 import { useRole } from '@/features/auth';
 import { parseHttpUrl } from '@/utils';
+import { SOURCE_KINDS } from '../schemas/newsSource.schema';
 import { customFeedsService } from '../services/customFeedsService';
 import { newsSourcesService } from '../services/newsSourcesService';
 import type {
@@ -34,8 +35,8 @@ export type ListedSource = (NewsSource & { origin: 'catalog' }) | (CustomFeed & 
 export type SourceRow = ListedSource & {
   /** e.g. "Official site (Liverpool)": tells same-named sources apart in control names. */
   label: string;
-  /** The catalog's kind ("Club"), "Your feed" for the user's own, or null. */
-  kindLabel: string | null;
+  /** The source's kind ("Club"), or "Other" when it has none. */
+  kindLabel: string;
   /** "23 this month", "Just added" or "Paused". Empty for the user's own feed while it's on. */
   activity: string;
   tags: CoverTag[];
@@ -86,6 +87,9 @@ export const savedFeedMessage = (name: string, check: FeedCheck): string => {
 // Add feed's stars start empty: the user picks a rating rather than accepting one.
 const NO_RATING = 0;
 
+/** Add feed's types: the source kinds, then Other for a feed that's none of them (saved without one). */
+export const FEED_TYPES = [...SOURCE_KINDS, 'Other'] as const;
+
 /**
  * News sources: the list five at a time (catalog sources and the user's own feeds), switches,
  * ratings, remove, suggestions, and Add feed, which checks a feed before saving it.
@@ -116,11 +120,14 @@ export const useNewsSources = () => {
   });
   // Check first, and save only a feed read-feed could read.
   const addOwn = useMutation({
-    mutationFn: async (feed: { url: string; name: string; rating: number; host: string }) => {
+    mutationFn: async (
+      feed: Pick<CustomFeed, 'url' | 'name' | 'kind' | 'rating'> & { host: string },
+    ) => {
       const check = await customFeedsService.check(feed.url);
       const saved = await customFeedsService.add({
         url: feed.url,
         name: feed.name || check.title || feed.host,
+        kind: feed.kind,
         rating: feed.rating,
       });
       return savedFeedMessage(saved.name, check);
@@ -130,9 +137,12 @@ export const useNewsSources = () => {
   const coverTags = useCoverTags();
   const [url, setUrl] = useState('');
   const [name, setName] = useState('');
+  // '' until the user picks one, like the stars.
+  const [kind, setKind] = useState<(typeof FEED_TYPES)[number] | ''>('');
   const [rating, setRating] = useState(NO_RATING);
   const [error, setError] = useState<string | null>(null);
   const [ratingError, setRatingError] = useState<string | null>(null);
+  const [kindError, setKindError] = useState<string | null>(null);
 
   const sources = query.data ?? [];
   const ownFeeds = ownQuery.data ?? [];
@@ -177,13 +187,16 @@ export const useNewsSources = () => {
   const clearForm = () => {
     setUrl('');
     setName('');
+    setKind('');
     setRating(NO_RATING);
     setRatingError(null);
+    setKindError(null);
   };
 
   const submit = () => {
     if (addOwn.isPending) return;
     setRatingError(null);
+    setKindError(null);
     const fail = (text: string) => setError(text);
     const link = parseHttpUrl(url);
     if (!link) return fail('Enter a feed URL that starts with http:// or https://.');
@@ -201,10 +214,18 @@ export const useNewsSources = () => {
       return setError(null);
     }
     setError(null);
-    // Only a new feed needs stars: a catalog source above keeps the catalog's rating.
-    if (rating === NO_RATING) return setRatingError('Pick a star rating for the feed.');
+    // Only a new feed needs a type and stars: a catalog source above keeps the catalog's.
+    if (kind === '') setKindError('Pick a type for the feed.');
+    if (rating === NO_RATING) setRatingError('Pick a star rating for the feed.');
+    if (kind === '' || rating === NO_RATING) return;
     addOwn.mutate(
-      { url: link.url, name: name.trim(), rating, host: link.host },
+      {
+        url: link.url,
+        name: name.trim(),
+        kind: kind === 'Other' ? null : kind,
+        rating,
+        host: link.host,
+      },
       {
         onSuccess: (message) => {
           clearForm();
@@ -222,7 +243,7 @@ export const useNewsSources = () => {
       ? {
           ...source,
           label: source.name,
-          kindLabel: 'Your feed',
+          kindLabel: source.kind ?? 'Other',
           activity: source.enabled ? '' : 'Paused',
           tags: [],
           removable: true,
@@ -230,7 +251,7 @@ export const useNewsSources = () => {
       : {
           ...source,
           label: sourceLabel(source),
-          kindLabel: source.kind,
+          kindLabel: source.kind ?? 'Other',
           activity: sourceActivity(source),
           tags: coverTags(source.covers),
           removable: isAdmin,
@@ -269,7 +290,7 @@ export const useNewsSources = () => {
         : change(source, { addedAt: null }, done);
     },
     add,
-    /** The Add feed form: a feed's URL, an optional name and its stars. */
+    /** The Add feed form: a feed's URL, an optional name, its type and its stars. */
     addFeed: {
       url,
       setUrl: (value: string) => {
@@ -278,6 +299,13 @@ export const useNewsSources = () => {
       },
       name,
       setName,
+      /** The feed's type, one of FEED_TYPES: '' until the user picks one. */
+      kind,
+      /** Takes a select's value: one of FEED_TYPES, else none. */
+      setKind: (value: string) => {
+        setKind(FEED_TYPES.find((t) => t === value) ?? '');
+        setKindError(null);
+      },
       /** 0 until the user picks stars. */
       rating,
       setRating: (value: number) => {
@@ -290,6 +318,8 @@ export const useNewsSources = () => {
       status: addOwn.isPending ? 'Checking…' : '',
       /** Why the URL was refused or the feed couldn't be read, or null. */
       error,
+      /** Asks for a type when a new feed is added without one, or null. */
+      kindError,
       /** Asks for stars when a new feed is added without any, or null. */
       ratingError,
     },

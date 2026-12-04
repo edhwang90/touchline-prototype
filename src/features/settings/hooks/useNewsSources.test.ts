@@ -54,6 +54,7 @@ describe('buildNewsSources', () => {
       id,
       url: `https://${id.slice(7)}.example/rss`,
       name: id,
+      kind: null,
       rating: 3,
       enabled: true,
       addedAt,
@@ -117,8 +118,14 @@ describe('useNewsSources Add feed', () => {
     return result;
   };
 
-  // Picks `rating` stars (0 picks none), enters the URL and presses Add feed.
-  const submit = (result: Awaited<ReturnType<typeof renderSources>>, url: string, rating = 3) => {
+  // Picks a type ('' picks none) and `rating` stars (0 picks none), enters the URL and presses Add feed.
+  const submit = (
+    result: Awaited<ReturnType<typeof renderSources>>,
+    url: string,
+    rating = 3,
+    kind = 'Blog',
+  ) => {
+    act(() => result.current.addFeed.setKind(kind));
     act(() => result.current.addFeed.setRating(rating));
     act(() => result.current.addFeed.setUrl(url));
     act(() => result.current.addFeed.submit());
@@ -146,21 +153,28 @@ describe('useNewsSources Add feed', () => {
       ),
     );
     expect(result.current.addFeed.status).toBe('');
-    // The form empties, stars included, ready for the next feed.
-    expect(result.current.addFeed).toMatchObject({ url: '', name: '', rating: 0, error: null });
+    // The form empties, type and stars included, ready for the next feed.
+    expect(result.current.addFeed).toMatchObject({
+      url: '',
+      name: '',
+      kind: '',
+      rating: 0,
+      error: null,
+    });
     // Seven default sources, then the new feed on page 2.
     await waitFor(() => expect(result.current.pagination).toMatchObject({ page: 1, total: 8 }));
     expect(result.current.sources.at(-1)).toMatchObject({
       origin: 'own',
       name: 'Matchday Wire',
-      kindLabel: 'Your feed',
+      kind: 'Blog',
+      kindLabel: 'Blog',
       url: FEED_URL,
       rating: 4,
       enabled: true,
     });
   });
 
-  it('saves a feed under the name typed, and says when none of its stories name a club', async () => {
+  it('saves a feed under the name typed and the type Other as none, and says when none of its stories name a club', async () => {
     vi.spyOn(customFeedsService, 'check').mockResolvedValue({
       title: 'Quiet feed',
       stories: [],
@@ -168,14 +182,17 @@ describe('useNewsSources Add feed', () => {
     });
     const result = await renderSources();
     act(() => result.current.addFeed.setName('  My podcast  '));
-    submit(result, FEED_URL);
+    submit(result, FEED_URL, 3, 'Other');
 
     await waitFor(() =>
       expect(toast.success).toHaveBeenCalledWith(
         'Saved My podcast, but none of its recent stories name a club in the catalog yet.',
       ),
     );
-    expect((await customFeedsService.list()).map((f) => f.name)).toEqual(['My podcast']);
+    expect((await customFeedsService.list()).map((f) => [f.name, f.kind])).toEqual([
+      ['My podcast', null],
+    ]);
+    await waitFor(() => expect(result.current.sources.at(-1)?.kindLabel).toBe('Other'));
   });
 
   it('keeps the URL and saves nothing when the feed can’t be read', async () => {
@@ -224,6 +241,24 @@ describe('useNewsSources Add feed', () => {
 
     act(() => result.current.addFeed.setRating(2));
     expect(result.current.addFeed.ratingError).toBeNull();
+  });
+
+  it('asks for a type before checking a new feed, and for stars when they are missing too', async () => {
+    const check = vi.spyOn(customFeedsService, 'check');
+    const result = await renderSources();
+
+    submit(result, FEED_URL, 0, '');
+    expect(result.current.addFeed).toMatchObject({
+      kindError: 'Pick a type for the feed.',
+      ratingError: 'Pick a star rating for the feed.',
+    });
+    expect(check).not.toHaveBeenCalled();
+
+    act(() => result.current.addFeed.setKind('Agency'));
+    expect(result.current.addFeed).toMatchObject({ kind: 'Agency', kindError: null });
+    // Only a source kind is taken.
+    act(() => result.current.addFeed.setKind('Podcast'));
+    expect(result.current.addFeed.kind).toBe('');
   });
 
   it('switches on a catalog source with the same URL rather than copying it', async () => {

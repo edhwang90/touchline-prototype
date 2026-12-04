@@ -50,17 +50,20 @@ export const customFeedsService = {
     return (await myFeeds()).read() ?? [];
   },
 
-  /** Saves a new feed, switched on, and returns it. */
+  /** Saves a new feed, switched on, and returns it. Without a kind, it's unclassified. */
   async add({
     url,
     name,
+    kind = null,
     rating,
-  }: Pick<CustomFeed, 'url' | 'name' | 'rating'>): Promise<CustomFeed> {
+  }: Pick<CustomFeed, 'url' | 'name' | 'rating'> &
+    Partial<Pick<CustomFeed, 'kind'>>): Promise<CustomFeed> {
     const table = await myFeeds();
     const feed = customFeedSchema.parse({
       id: `custom:${crypto.randomUUID()}`,
       url,
       name,
+      kind,
       rating,
       enabled: true,
       addedAt: new Date().toISOString(),

@@ -38,8 +38,8 @@ describe('useSourceFilter', () => {
     expect(result.current).toMatchObject({ allChecked: true, someChecked: false });
   });
 
-  it('lists own feeds after news sources and before creators, and unclassified sources last', async () => {
-    // A feed added by URL that nobody has classified yet.
+  it('lists own feeds under their type, and sources and feeds with none last, under Other', async () => {
+    // A catalog source nobody has classified.
     const sources = await newsSourcesService.getSources();
     const getSources = vi
       .spyOn(newsSourcesService, 'getSources')
@@ -50,7 +50,14 @@ describe('useSourceFilter', () => {
     const wire = await customFeedsService.add({
       url: 'https://matchday-wire.example/rss',
       name: 'My wire',
+      kind: 'Agency',
       rating: 4,
+    });
+    // Saved without a type, or as Other.
+    const old = await customFeedsService.add({
+      url: 'https://old.example/rss',
+      name: 'Old feed',
+      rating: 3,
     });
     try {
       const result = await load();
@@ -60,14 +67,14 @@ describe('useSourceFilter', () => {
           ['Clubs', ['Official site']],
           ['Leagues', ['League site']],
           ['Newspapers', ['Beat reporter', 'National paper']],
-          ['Your feeds', ['My wire']],
+          ['Agencies', ['My wire']],
           ['Podcasts', ['Kop End Weekly']],
-          ['Other', ['Transfer blog']],
+          ['Other', ['Old feed', 'Transfer blog']],
         ]),
       );
     } finally {
       getSources.mockRestore();
-      await customFeedsService.remove(wire.id);
+      for (const feed of [wire, old]) await customFeedsService.remove(feed.id);
     }
   });
 

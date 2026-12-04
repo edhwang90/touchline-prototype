@@ -30,11 +30,12 @@ const rows: SourceRow[] = [
     id: 'custom:1',
     url: 'https://matchday-wire.example/rss',
     name: 'Matchday Wire',
+    kind: 'Blog',
     rating: 2,
     enabled: true,
     addedAt: '2026-11-28T09:00:00Z',
     label: 'Matchday Wire',
-    kindLabel: 'Your feed',
+    kindLabel: 'Blog',
     activity: '',
     tags: [],
     removable: true,
@@ -63,12 +64,15 @@ const makeSources = (
     setUrl: vi.fn(),
     name: '',
     setName: vi.fn(),
+    kind: '',
+    setKind: vi.fn(),
     rating: 3,
     setRating: vi.fn(),
     submit: vi.fn(),
     isChecking: false,
     status: '',
     error: null,
+    kindError: null,
     ratingError: null,
     ...addFeed,
   },
@@ -94,13 +98,13 @@ describe('NewsSourcesSettings', () => {
     expect(second).toHaveTextContent('Paused');
   });
 
-  it('labels the user’s own feed "Your feed", with the same switch, stars and remove', async () => {
+  it('shows the user’s own feed with its type, the same switch and stars, and remove', async () => {
     const sources = makeSources();
     render(<NewsSourcesSettings sources={sources} />);
     const own = within(screen.getByRole('list', { name: 'News sources' })).getAllByRole(
       'listitem',
     )[2]!;
-    expect(own).toHaveTextContent('Matchday WireYour feed');
+    expect(own).toHaveTextContent('Matchday WireBlog');
     expect(own).toHaveTextContent('https://matchday-wire.example/rss');
 
     await userEvent.click(within(own).getByRole('switch', { name: 'Turn off Matchday Wire' }));
@@ -138,13 +142,21 @@ describe('NewsSourcesSettings', () => {
     expect(sources.add).toHaveBeenCalledWith(regional);
   });
 
-  it('takes a feed URL, a name and stars, and submits them', async () => {
+  it('takes a feed URL, a name, a type and stars, and submits them', async () => {
     const sources = makeSources({}, { url: 'https://feeds.example.com/rs', name: 'Pod' });
     render(<NewsSourcesSettings sources={sources} />);
     await userEvent.type(screen.getByRole('textbox', { name: 'RSS feed URL' }), 's');
     expect(sources.addFeed.setUrl).toHaveBeenLastCalledWith('https://feeds.example.com/rss');
     await userEvent.type(screen.getByRole('textbox', { name: 'Feed name (optional)' }), 's');
     expect(sources.addFeed.setName).toHaveBeenLastCalledWith('Pods');
+    const type = screen.getByRole('combobox', { name: 'Feed type' });
+    expect(
+      within(type)
+        .getAllByRole('option')
+        .map((o) => o.textContent),
+    ).toEqual(['Type', 'Club', 'League', 'Newspaper', 'Blog', 'Aggregator', 'Agency', 'Other']);
+    await userEvent.selectOptions(type, 'Newspaper');
+    expect(sources.addFeed.setKind).toHaveBeenCalledWith('Newspaper');
     const stars = screen.getByRole('radiogroup', { name: 'Reliability for the new feed' });
     expect(stars).toHaveTextContent('3/5');
     await userEvent.click(within(stars).getByRole('radio', { name: '5 stars' }));
@@ -167,6 +179,16 @@ describe('NewsSourcesSettings', () => {
     expect(screen.getByRole('textbox', { name: 'RSS feed URL' })).toHaveAttribute(
       'aria-invalid',
       'false',
+    );
+  });
+
+  it('asks for a type, marking the type box', () => {
+    const kindError = 'Pick a type for the feed.';
+    render(<NewsSourcesSettings sources={makeSources({}, { kindError })} />);
+    expect(screen.getByRole('alert')).toHaveTextContent(kindError);
+    expect(screen.getByRole('combobox', { name: 'Feed type' })).toHaveAttribute(
+      'aria-invalid',
+      'true',
     );
   });
 

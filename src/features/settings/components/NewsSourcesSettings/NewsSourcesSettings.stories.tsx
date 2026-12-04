@@ -17,6 +17,7 @@ const ownFeed: CustomFeed = {
   id: 'custom:story',
   url: 'https://matchday-wire.example/rss',
   name: 'Matchday Wire',
+  kind: 'Blog',
   rating: 3,
   enabled: true,
   addedAt: '2026-11-28T09:00:00Z',
@@ -28,11 +29,11 @@ const crestFor = (name: string) => {
 };
 const toRow = (s: (typeof listed)[number]): SourceRow =>
   s.origin === 'own'
-    ? { ...s, label: s.name, kindLabel: 'Your feed', activity: '', tags: [], removable: true }
+    ? { ...s, label: s.name, kindLabel: s.kind ?? 'Other', activity: '', tags: [], removable: true }
     : {
         ...s,
         label: sourceLabel(s),
-        kindLabel: s.kind,
+        kindLabel: s.kind ?? 'Other',
         activity: sourceActivity(s),
         tags: s.covers.map((name) => ({ name, crest: crestFor(name) })),
         // The admin's view: catalog sources can be removed too. A guest's rows set this false.
@@ -58,6 +59,8 @@ const makeSources = (
     setUrl: fn(),
     name: '',
     setName: fn(),
+    kind: '',
+    setKind: fn(),
     // Empty until the user picks stars.
     rating: 0,
     setRating: fn(),
@@ -65,6 +68,7 @@ const makeSources = (
     isChecking: false,
     status: '',
     error: null,
+    kindError: null,
     ratingError: null,
     ...addFeed,
   },
@@ -82,7 +86,7 @@ type Story = StoryObj<typeof meta>;
 
 export const Default: Story = {};
 
-/** The last page, where the user's own feed sits with its "Your feed" label. */
+/** The last page, where the user's own feed sits with its type. */
 export const OwnFeed: Story = {
   args: {
     sources: makeSources({

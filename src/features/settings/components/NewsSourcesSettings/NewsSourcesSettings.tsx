@@ -1,7 +1,7 @@
 import { Trash2 } from 'lucide-react';
 import { useId } from 'react';
 import { Button, Chip, Pager, StarRating, Switch } from '@/components/ui';
-import type { NewsSourcesState } from '../../hooks/useNewsSources';
+import { FEED_TYPES, type NewsSourcesState } from '../../hooks/useNewsSources';
 import { CoverTags } from '../CoverTags';
 import { SettingsSection } from '../SettingsSection';
 import './NewsSourcesSettings.scss';
@@ -67,9 +67,7 @@ export const NewsSourcesSettings = ({ sources }: NewsSourcesSettingsProps) => {
                     >
                       {source.name}
                     </span>
-                    {source.kindLabel && (
-                      <span className="news-sources-settings-kind">{source.kindLabel}</span>
-                    )}
+                    <span className="news-sources-settings-kind">{source.kindLabel}</span>
                     <CoverTags tags={source.tags} />
                   </span>
                   <span className="news-sources-settings-url">{source.url}</span>
@@ -136,29 +134,50 @@ export const NewsSourcesSettings = ({ sources }: NewsSourcesSettingsProps) => {
             aria-describedby={addFeed.error ? errorId : undefined}
           />
         </label>
-        <label className="news-sources-settings-field news-sources-settings-field-name">
-          <span className="visually-hidden">Feed name (optional)</span>
-          <input
-            type="text"
-            className="news-sources-settings-input news-sources-settings-input-name"
-            placeholder="Name (optional)"
-            value={addFeed.name}
-            onChange={(event) => addFeed.setName(event.target.value)}
+        <div className="news-sources-settings-add-row">
+          <label className="news-sources-settings-field">
+            <span className="visually-hidden">Feed name (optional)</span>
+            <input
+              type="text"
+              className="news-sources-settings-input news-sources-settings-input-name"
+              placeholder="Name (optional)"
+              value={addFeed.name}
+              onChange={(event) => addFeed.setName(event.target.value)}
+            />
+          </label>
+          <label>
+            <span className="visually-hidden">Feed type</span>
+            <select
+              className="news-sources-settings-type"
+              required
+              value={addFeed.kind}
+              onChange={(event) => addFeed.setKind(event.target.value)}
+              aria-invalid={addFeed.kindError !== null}
+            >
+              <option value="" disabled>
+                Type
+              </option>
+              {FEED_TYPES.map((kind) => (
+                <option key={kind} value={kind}>
+                  {kind}
+                </option>
+              ))}
+            </select>
+          </label>
+          <StarRating
+            label="Reliability for the new feed"
+            value={addFeed.rating}
+            onChange={addFeed.setRating}
           />
-        </label>
-        <StarRating
-          label="Reliability for the new feed"
-          value={addFeed.rating}
-          onChange={addFeed.setRating}
-        />
-        <Button
-          type="submit"
-          variant="primary"
-          className="news-sources-settings-submit"
-          disabled={addFeed.isChecking}
-        >
-          Add feed
-        </Button>
+          <Button
+            type="submit"
+            variant="primary"
+            className="news-sources-settings-submit"
+            disabled={addFeed.isChecking}
+          >
+            Add feed
+          </Button>
+        </div>
       </form>
       <p className="news-sources-settings-status" role="status">
         {addFeed.status}
@@ -166,6 +185,11 @@ export const NewsSourcesSettings = ({ sources }: NewsSourcesSettingsProps) => {
       {addFeed.error && (
         <p id={errorId} className="news-sources-settings-error" role="alert">
           {addFeed.error}
+        </p>
+      )}
+      {addFeed.kindError && (
+        <p className="news-sources-settings-error" role="alert">
+          {addFeed.kindError}
         </p>
       )}
       {addFeed.ratingError && (

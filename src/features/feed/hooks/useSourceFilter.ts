@@ -17,7 +17,7 @@ export interface SourceOption {
 
 /** One type of source in the Advanced filters' list, under its heading. */
 export interface SourceGroup {
-  /** The type as a heading: "Newspapers", "Your feeds", "Podcasts"… */
+  /** The type as a heading: "Newspapers", "Podcasts", "Other"… */
   label: string;
   /** A to Z, each once by name. */
   sources: SourceOption[];
@@ -25,7 +25,7 @@ export interface SourceGroup {
 
 /** The Advanced filters' source list, as returned by `useSourceFilter`. */
 export interface SourceFilterState {
-  /** Every source feeding Home, by type: news sources by kind, own feeds, creators, then Other. */
+  /** Every source feeding Home, by type: news sources and own feeds by kind, creators by platform, then Other. */
   groups: SourceGroup[];
   status: 'loading' | 'error' | 'ready';
   /** Every source is ticked: the feed shows them all. */
@@ -64,19 +64,22 @@ export const useSourceFilter = (): SourceFilterState => {
   const toggle = useFeedFiltersStore((state) => state.toggleSource);
   const setExcluded = useFeedFiltersStore((state) => state.setExcludedSources);
 
-  const sources = (listed.data ?? []).filter((s) => s.addedAt && s.enabled);
+  // The news sources they list and have on, and their own feeds: both have a kind.
+  const sources = [
+    ...(listed.data ?? []).filter((s) => s.addedAt && s.enabled),
+    ...reads.flatMap((r) => (r.platform === null ? [r] : [])),
+  ];
   // In this order, each with its sources' names.
   const types = [
     ...SOURCE_KINDS.map((kind) => ({
       label: KIND_HEADINGS[kind],
       names: sources.filter((s) => s.kind === kind).map((s) => s.name),
     })),
-    { label: 'Your feeds', names: reads.filter((r) => r.platform === null).map((r) => r.name) },
     ...CREATOR_PLATFORMS.map((platform) => ({
       label: PLATFORM[platform].tab,
       names: reads.filter((r) => r.platform === platform).map((r) => r.name),
     })),
-    // Feeds added by URL that nobody has classified yet.
+    // Catalog sources nobody has classified, and own feeds saved before feeds had a type.
     { label: 'Other', names: sources.filter((s) => s.kind === null).map((s) => s.name) },
   ];
   const names = [...new Set(types.flatMap((type) => type.names))];
