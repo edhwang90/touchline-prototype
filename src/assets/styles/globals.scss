@@ -65,3 +65,14 @@ p {
     scroll-behavior: auto !important;
   }
 }
+
+// Sonner's rich colours in the theme's: a saved change in green, a failure in red. `html` outranks
+// the toaster's own light and dark values.
+html [data-sonner-toaster][data-sonner-theme] {
+  --success-bg: var(--color-accent-tint);
+  --success-border: var(--color-accent-mid);
+  --success-text: var(--color-accent-tint-text);
+  --error-bg: var(--color-red-tint);
+  --error-border: var(--color-red-border);
+  --error-text: var(--color-red-text);
+}
