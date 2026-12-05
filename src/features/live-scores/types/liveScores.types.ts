@@ -75,7 +75,7 @@ export interface LivePanelData {
   followingGroups: MatchGroup[];
   /** Live matches on the Followed Clubs tab, pinned ones included. */
   followingCount: number;
-  /** Every live match, by competition, followed leagues first. */
+  /** Live matches of followed clubs and followed leagues, by competition, followed leagues first. */
   allGroups: MatchGroup[];
   /** Fixtures to come, soonest first, for each tab: see `buildLivePanel`. */
   nextUp: Record<LiveTab, PanelMatch[]>;

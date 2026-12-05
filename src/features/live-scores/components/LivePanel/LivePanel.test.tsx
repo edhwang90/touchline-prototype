@@ -1,9 +1,15 @@
 import { screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
+import { followTargetFixtures } from '@/features/following';
 import { renderWithProviders } from '@/test/renderWithProviders';
-import type { LivePanelState } from '../../hooks/useLivePanel';
-import { FIXTURE_NOW, goalPanelFixture, livePanelFixture } from '../../mocks/fixtures';
+import { buildLivePanel, type LivePanelState } from '../../hooks/useLivePanel';
+import {
+  FIXTURE_NOW,
+  goalPanelFixture,
+  livePanelFixture,
+  matchFixtures,
+} from '../../mocks/fixtures';
 import { LivePanel } from './LivePanel';
 
 const panel = (overrides: Partial<LivePanelState> = {}): LivePanelState => ({
@@ -48,15 +54,19 @@ describe('LivePanel', () => {
     expect(p.setTab).toHaveBeenCalledWith('all');
   });
 
-  it('lists every league on All matches and follows one', async () => {
-    const p = panel({ tab: 'all' });
+  it('lists only followed clubs’ and leagues’ matches on All matches, and follows a league', async () => {
+    const targets = followTargetFixtures.map((t) =>
+      t.id === 'ft-bayern' ? { ...t, followedAt: '2026-11-02T10:00:00Z' } : t,
+    );
+    const p = panel({ tab: 'all', data: buildLivePanel(matchFixtures, targets, FIXTURE_NOW) });
     renderWithProviders(<LivePanel panel={p} />);
     expect(
       within(screen.getByRole('region', { name: 'Premier League' })).getByText('Following'),
     ).toBeInTheDocument();
-    expect(screen.getAllByRole('img', { name: 'A club you follow' })).toHaveLength(2);
-    await userEvent.click(screen.getByRole('button', { name: 'Follow Serie A' }));
-    expect(p.followLeague).toHaveBeenCalledWith('ft-serie-a');
+    expect(screen.queryByRole('region', { name: 'Serie A' })).not.toBeInTheDocument();
+    expect(screen.getAllByRole('img', { name: 'A club you follow' })).toHaveLength(3);
+    await userEvent.click(screen.getByRole('button', { name: 'Follow Bundesliga' }));
+    expect(p.followLeague).toHaveBeenCalledWith('ft-bundesliga');
   });
 
   it('says so on All matches when no match is on', () => {

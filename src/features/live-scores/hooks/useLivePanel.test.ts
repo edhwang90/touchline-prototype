@@ -20,16 +20,20 @@ describe('buildLivePanel', () => {
     expect(panel.followingCount).toBe(4);
   });
 
-  it('lists every live match with followed leagues first, in follow order', () => {
-    const panel = build();
-    expect(panel.allGroups.map((g) => [g.competition, g.followed])).toEqual([
+  it('lists live matches in followed leagues only on All matches, in follow order', () => {
+    expect(build().allGroups.map((g) => [g.competition, g.followed])).toEqual([
       ['Premier League', true],
       ['La Liga', true],
-      ['Serie A', false],
-      ['Bundesliga', false],
-      ['Ligue 1', false],
     ]);
-    expect(panel.allGroups[2]?.followId).toBe('ft-serie-a');
+  });
+
+  it('adds a followed club’s live match in a league you don’t follow, with Follow', () => {
+    const targets = followTargetFixtures.map((t) =>
+      t.id === 'ft-bayern' ? { ...t, followedAt: '2026-11-02T10:00:00Z' } : t,
+    );
+    const league = build(targets).allGroups.find((g) => g.competition === 'Bundesliga');
+    expect(names(league?.matches ?? [])).toEqual(['Bayern v Dortmund']);
+    expect(league?.followId).toBe('ft-bundesliga');
   });
 
   it('marks followed clubs and gives them their crest colour', () => {

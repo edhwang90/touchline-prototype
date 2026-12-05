@@ -59,8 +59,8 @@ const summarise = (
 /**
  * Sorts matches into what the live panel shows. Pure, so it's tested without React.
  * "Following" means a followed club plays, or it's in a followed league.
- * Next up and Results list followed clubs' matches on Following, and every match in a followed
- * league as well on All matches.
+ * Next up and Results list followed clubs' matches on Following. All matches lists, live and in
+ * Next up and Results, followed clubs' matches and every match in a followed league.
  * A goal in a pinned or followed match becomes the GOAL alert; other score changes are only announced.
  */
 export const buildLivePanel = (
@@ -115,16 +115,15 @@ export const buildLivePanel = (
         return followedAt(a).localeCompare(followedAt(b));
       });
 
-  const inFollowedLeague = (m: PanelMatch) => followed(m.competition, 'league');
+  const isFollowedMatch = (m: PanelMatch) =>
+    m.involvesFollowed || followed(m.competition, 'league');
   const live = panel.filter(isLive);
   const pinned = live.filter((m) => m.pinned);
-  const unpinnedFollowing = live.filter(
-    (m) => !m.pinned && (m.involvesFollowed || inFollowedLeague(m)),
-  );
+  const unpinnedFollowing = live.filter((m) => !m.pinned && isFollowedMatch(m));
   const byKickoff = (a: PanelMatch, b: PanelMatch) => a.kickoffAt.localeCompare(b.kickoffAt);
   const byTab = <T extends PanelMatch>(list: T[]): Record<LiveTab, T[]> => ({
     following: list.filter((m) => m.involvesFollowed),
-    all: list.filter((m) => m.involvesFollowed || inFollowedLeague(m)),
+    all: list.filter(isFollowedMatch),
   });
 
   const changed = change && live.find((m) => m.id === change.matchId);
@@ -145,7 +144,7 @@ export const buildLivePanel = (
     pinned,
     followingGroups: group(unpinnedFollowing),
     followingCount: pinned.length + unpinnedFollowing.length,
-    allGroups: group(live),
+    allGroups: group(live.filter(isFollowedMatch)),
     nextUp: byTab(
       panel.filter((m) => m.status === 'scheduled' && new Date(m.kickoffAt) >= now).sort(byKickoff),
     ),
