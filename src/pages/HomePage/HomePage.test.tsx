@@ -8,11 +8,11 @@ import { HomePage } from './HomePage';
 describe('HomePage', () => {
   beforeEach(() => {
     useFeedFiltersStore.setState({ type: 'all', hidden: [] });
-    const { followModalOpen, fixturesScope } = useUiStore.getInitialState();
-    useUiStore.setState({ followModalOpen, fixturesScope });
+    const { followModalOpen, liveTab } = useUiStore.getInitialState();
+    useUiStore.setState({ followModalOpen, liveTab });
   });
 
-  it('shows the rail, the feed and Fixtures, with no live panel', async () => {
+  it('shows the rail, the feed and the live panel, on Following', async () => {
     renderWithProviders(<HomePage />);
     expect(
       screen.getByRole('heading', { name: 'Latest from what you follow' }),
@@ -20,12 +20,11 @@ describe('HomePage', () => {
     expect(await screen.findByRole('button', { name: 'Liverpool' })).toBeInTheDocument();
     // 21 stories from the server, and 3 from Kop End Weekly, a creator the mock admin follows.
     expect(await screen.findByText('Showing 13 of 24')).toBeInTheDocument();
-    const fixtures = screen.getByRole('complementary', { name: 'Fixtures' });
-    expect(await within(fixtures).findByRole('tab', { name: /^Following/ })).toHaveAttribute(
+    const live = screen.getByRole('complementary', { name: 'Live now' });
+    expect(await within(live).findByRole('tab', { name: 'Followed Clubs' })).toHaveAttribute(
       'aria-selected',
       'true',
     );
-    expect(screen.queryByRole('heading', { name: 'Live now' })).not.toBeInTheDocument();
   });
 
   it('shows any mix of clubs and leagues from the rail, and remembers it in this browser', async () => {

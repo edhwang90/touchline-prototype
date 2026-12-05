@@ -7,8 +7,8 @@ export type ThemePreference = 'system' | 'light' | 'dark';
 /** The Appearance clock setting. */
 export type ClockFormat = '24h' | '12h';
 
-/** Which matches Fixtures lists: only those with a followed club, or every match in play. */
-export type FixturesScope = 'following' | 'everything';
+/** Which matches the live panel lists. */
+export type LiveTab = 'following' | 'all';
 
 interface UiState {
   theme: ThemePreference;
@@ -20,8 +20,8 @@ interface UiState {
   setClock: (clock: ClockFormat) => void;
   followModalOpen: boolean;
   setFollowModalOpen: (open: boolean) => void;
-  fixturesScope: FixturesScope;
-  setFixturesScope: (scope: FixturesScope) => void;
+  liveTab: LiveTab;
+  setLiveTab: (tab: LiveTab) => void;
 }
 
 /**
@@ -39,8 +39,8 @@ export const useUiStore = create<UiState>()(
       setClock: (clock) => set({ clock }),
       followModalOpen: false,
       setFollowModalOpen: (followModalOpen) => set({ followModalOpen }),
-      fixturesScope: 'following',
-      setFixturesScope: (fixturesScope) => set({ fixturesScope }),
+      liveTab: 'following',
+      setLiveTab: (liveTab) => set({ liveTab }),
     }),
     {
       name: 'touchline-ui',

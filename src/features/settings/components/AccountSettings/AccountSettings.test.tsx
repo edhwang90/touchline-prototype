@@ -91,7 +91,7 @@ describe('AccountSettings', () => {
     );
     expect(
       screen.getByText(
-        'Your follows, sources and ratings are saved in this browser only. Clearing your browser data deletes them.',
+        'Your follows, pins, sources and ratings are saved in this browser only. Clearing your browser data deletes them.',
       ),
     ).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Delete my account' })).not.toBeInTheDocument();

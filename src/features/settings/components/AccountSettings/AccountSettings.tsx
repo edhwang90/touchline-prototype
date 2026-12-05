@@ -7,7 +7,7 @@ import './AccountSettings.scss';
 const COPY = {
   browser: {
     intro:
-      'Your follows, sources and ratings are saved in this browser only. Clearing your browser data deletes them.',
+      'Your follows, pins, sources and ratings are saved in this browser only. Clearing your browser data deletes them.',
     deleteLabel: 'Delete my data',
     description:
       'Deletes everything you follow, pin and rate from this browser. This can’t be undone.',

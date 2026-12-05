@@ -1,15 +1,15 @@
 import { FollowingRail, FollowModal } from '@/components/shared';
 import { AdvancedFilters, FeedFilters, FeedList, useFeed } from '@/features/feed';
 import { useFollowingRail, useFollowModal } from '@/features/following';
-import { FixturesPanel, useFixtures } from '@/features/live-scores';
+import { LivePanel, useLivePanel } from '@/features/live-scores';
 import './HomePage.scss';
 
-/** Home: the Following rail, the news feed and Fixtures. */
+/** Home: the Following rail, the news feed and the live panel. */
 export const HomePage = () => {
   const feed = useFeed();
   const rail = useFollowingRail();
   const followModal = useFollowModal();
-  const fixtures = useFixtures();
+  const livePanel = useLivePanel();
 
   return (
     <div className="home-page">
@@ -32,7 +32,7 @@ export const HomePage = () => {
         <FeedList feed={feed} />
       </main>
 
-      <FixturesPanel fixtures={fixtures} />
+      <LivePanel panel={livePanel} />
       <AdvancedFilters />
       <FollowModal {...followModal} />
     </div>

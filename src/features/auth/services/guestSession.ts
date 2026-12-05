@@ -80,7 +80,7 @@ export const isLocalUser = () => env.useMocks || isGuest();
  * creators they follow in this browser only.
  */
 export type LocalUserTableName =
-  'follows' | 'sources' | 'creators' | 'feeds' | 'own-creators';
+  'follows' | 'pins' | 'sources' | 'creators' | 'feeds' | 'own-creators';
 
 /** One of the local user's own tables, as returned by `localUserTable`. */
 export interface LocalUserTable<Row> {

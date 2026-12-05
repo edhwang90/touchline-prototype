@@ -17,11 +17,15 @@ export interface ApiTeam {
   name: string;
   /** The everyday name, e.g. "Bayern". */
   shortName: string | null;
+  /** The three-letter code, e.g. "FCB". */
+  tla?: string | null;
 }
 
-/** A match, as poll-scores needs it from football-data.org's /competitions/{code}/matches. */
+/** A match, as poll-scores needs it from football-data.org's match lists. */
 export interface ApiMatch {
   id: number;
+  /** The competition's code, e.g. "PL". Null when the response leaves it out. */
+  competitionCode: string | null;
   /** Kick-off, ISO in UTC. */
   utcDate: string;
   /** e.g. "TIMED", "IN_PLAY", "FINISHED". */
@@ -29,9 +33,12 @@ export interface ApiMatch {
   /** e.g. "REGULAR_SEASON", "LEAGUE_STAGE", "LAST_16". */
   stage: string;
   matchday: number | null;
+  /** The minute played, while a match is on. */
+  minute: number | null;
   venue: string | null;
   home: ApiTeam;
   away: ApiTeam;
+  /** The score so far, or the final score. */
   homeGoals: number | null;
   awayGoals: number | null;
 }
@@ -44,12 +51,12 @@ const count = (value: unknown): number | null => (typeof value === 'number' ? va
 const team = (value: unknown): ApiTeam | null => {
   if (!isRecord(value)) return null;
   const name = text(value.name);
-  return name ? { name, shortName: text(value.shortName) } : null;
+  return name ? { name, shortName: text(value.shortName), tla: text(value.tla) } : null;
 };
 
 /**
- * Reads a /competitions/{code}/matches response body. Skips any match missing an id, date,
- * status, stage or team (the draw can list a knockout tie before its teams are known).
+ * Reads a /competitions/{code}/matches or /matches response body. Skips any match missing an id,
+ * date, status, stage or team (the draw can list a knockout tie before its teams are known).
  */
 export const parseMatches = (body: unknown): ApiMatch[] => {
   if (!isRecord(body) || !Array.isArray(body.matches)) {
@@ -68,10 +75,12 @@ export const parseMatches = (body: unknown): ApiMatch[] => {
     return [
       {
         id: item.id,
+        competitionCode: isRecord(item.competition) ? text(item.competition.code) : null,
         utcDate,
         status,
         stage,
         matchday: count(item.matchday),
+        minute: count(item.minute),
         venue: text(item.venue),
         home,
         away,
@@ -107,7 +116,7 @@ const STAGES: Record<string, string> = {
   FINAL: 'Final',
 };
 
-/** A round as Fixtures shows it: a league's "Matchday 14", the Champions League's "League phase". */
+/** A round as the live panel shows it: a league's "Matchday 14", the Champions League's "League phase". */
 export const toRound = (stage: string, matchday: number | null): string => {
   if (stage === 'REGULAR_SEASON' && matchday !== null) return `Matchday ${matchday}`;
   const named = STAGES[stage];
@@ -178,11 +187,26 @@ export interface MatchRow {
   venue: string | null;
   kickoff_at: string;
   status: MatchStatus;
+  /** The minute played while a match is on, null otherwise. */
+  minute: number | null;
   home_team: string;
   away_team: string;
+  home_code: string | null;
+  away_code: string | null;
   home_score: number | null;
   away_score: number | null;
+  /** The minute of each goal, as poll-scores saw it (see `withGoals`). */
+  goal_minutes: number[];
+  /** e.g. "61′ Goal · Real Madrid". */
+  last_event: string | null;
 }
+
+// shortcut: guesses the minute from kick-off, allowing 15 minutes for half time, when
+// football-data.org sends none. Drop it once live runs show the free tier always sends a minute.
+const guessMinute = (kickoffAt: string, now: Date): number => {
+  const played = Math.floor((now.getTime() - Date.parse(kickoffAt)) / 60_000);
+  return Math.max(1, played > 60 ? played - 15 : Math.min(played, 45));
+};
 
 /** One competition's matches as rows, the matches to take off, and teams outside the catalog. */
 export interface CompetitionRows {
@@ -197,13 +221,14 @@ export interface CompetitionRows {
 
 /**
  * Turns one competition's matches into rows. Teams take their catalog name when they're in the
- * catalog, so Fixtures can tell which clubs the user follows; any other team keeps its short name.
- * Scores are kept only once a match is finished: there's no live scoring.
+ * catalog, so the live panel can tell which clubs the user follows; any other team keeps its short
+ * name. A match has a score from kick-off, and a minute while it's on. Goals come from `withGoals`.
  */
 export const toMatchRows = (
   matches: ApiMatch[],
   competition: string,
   matchTeam: (team: ApiTeam) => string | null,
+  now: Date,
 ): CompetitionRows => {
   const result: CompetitionRows = { rows: [], off: [], unmatched: [], unknownStatus: [] };
   const name = (team: ApiTeam) => {
@@ -221,21 +246,59 @@ export const toMatchRows = (
       result.off.push(m.id);
       continue;
     }
-    const finished = status === 'finished';
+    const kickoffAt = new Date(m.utcDate).toISOString();
+    const on = status === 'live' || status === 'half_time';
+    const started = status !== 'scheduled';
     result.rows.push({
       football_data_id: m.id,
       competition,
       round: toRound(m.stage, m.matchday),
       venue: m.venue,
-      kickoff_at: new Date(m.utcDate).toISOString(),
+      kickoff_at: kickoffAt,
       status,
+      minute: on ? (m.minute ?? guessMinute(kickoffAt, now)) : null,
       home_team: name(m.home),
       away_team: name(m.away),
-      home_score: finished ? m.homeGoals : null,
-      away_score: finished ? m.awayGoals : null,
+      home_code: m.home.tla ?? null,
+      away_code: m.away.tla ?? null,
+      home_score: started ? m.homeGoals : null,
+      away_score: started ? m.awayGoals : null,
+      goal_minutes: [],
+      last_event: null,
     });
   }
   return result;
+};
+
+/**
+ * Fills each row's goal minutes and latest event from what's stored, since football-data.org's
+ * match lists give no goals. Each point the score rose by since the last run is a goal at the
+ * minute this run saw, so a rerun adds nothing twice. A finished or corrected score keeps the
+ * stored goals, at most one per point.
+ */
+export const withGoals = (rows: MatchRow[], stored: Record<string, unknown>[]): MatchRow[] => {
+  const byId = new Map(stored.map((row) => [Number(row.football_data_id), row]));
+  return rows.map((row) => {
+    const old = byId.get(row.football_data_id);
+    const minutes: number[] = Array.isArray(old?.goal_minutes) ? old.goal_minutes.map(Number) : [];
+    const home = row.home_score ?? 0;
+    const away = row.away_score ?? 0;
+    const scored = home + away - minutes.length;
+    if (row.minute === null || scored <= 0) {
+      const event = typeof old?.last_event === 'string' ? old.last_event : null;
+      return {
+        ...row,
+        goal_minutes: minutes.slice(0, home + away),
+        last_event: home + away > 0 ? event : null,
+      };
+    }
+    const scorer = home > Number(old?.home_score ?? 0) ? row.home_team : row.away_team;
+    return {
+      ...row,
+      goal_minutes: [...minutes, ...Array<number>(scored).fill(row.minute)],
+      last_event: `${row.minute}′ Goal · ${scorer}`,
+    };
+  });
 };
 
 /**
@@ -249,16 +312,21 @@ export const changedRows = (rows: MatchRow[], stored: Record<string, unknown>[])
     'round',
     'venue',
     'status',
+    'minute',
     'home_team',
     'away_team',
+    'home_code',
+    'away_code',
     'home_score',
     'away_score',
+    'last_event',
   ] as const;
   return rows.filter((row) => {
     const old = byId.get(row.football_data_id);
     if (!old) return true;
     return (
       Date.parse(String(old.kickoff_at)) !== Date.parse(row.kickoff_at) ||
+      JSON.stringify(old.goal_minutes ?? []) !== JSON.stringify(row.goal_minutes) ||
       columns.some((column) => (old[column] ?? null) !== row[column])
     );
   });

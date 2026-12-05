@@ -1,24 +1,58 @@
 import { followTargetFixtures } from '@/features/following';
 import type { Database } from '@/types/database.types';
-import { buildFixtures } from '../hooks/useFixtures';
+import { buildLivePanel } from '../hooks/useLivePanel';
 import { toMatch } from '../services/matchesService';
-import type { FixturesData, Match } from '../types/liveScores.types';
+import type { LivePanelData, Match, PanelMatch } from '../types/liveScores.types';
 import matchRows from './matches.json';
+import pinRows from './userPins.json';
 
-/** "Now" for fixtures: Saturday 28 November, while some matches are underway. */
+type Tables = Database['public']['Tables'];
+
+/** "Now" for fixtures: Saturday 28 November, during the live matches. */
 export const FIXTURE_NOW = new Date('2026-11-28T17:30:00Z');
 
-/** The mock matches as parsed `Match` objects, on their own dates. */
-export const matchFixtures: Match[] = (
-  matchRows as Database['public']['Tables']['matches']['Row'][]
-).map(toMatch);
+/** The mock matches, with the mock user's pins, as parsed `Match` objects. */
+export const matchFixtures: Match[] = (matchRows as Tables['matches']['Row'][]).map((row) =>
+  toMatch(
+    row,
+    pinRows.some((p) => p.match_id === row.id),
+  ),
+);
 
-/** Fixtures as they look on the mocks, with everything the rail shows, on Everything, in UTC. */
-export const fixturesFixture: FixturesData = buildFixtures(
+/** The live panel as it looks on the mocks. */
+export const livePanelFixture: LivePanelData = buildLivePanel(
   matchFixtures,
   followTargetFixtures,
-  [],
-  'everything',
   FIXTURE_NOW,
-  'UTC',
 );
+
+/** The live panel just after the design's goal: Liverpool 2–1 Chelsea in the 61st minute. */
+export const goalPanelFixture: LivePanelData = buildLivePanel(
+  matchFixtures.map((m) =>
+    m.id === 'm-liv-che'
+      ? {
+          ...m,
+          minute: 61,
+          home: { ...m.home, score: 2 },
+          goalMinutes: [23, 55, 61],
+          lastEvent: '61′ Goal · Liverpool',
+        }
+      : m,
+  ),
+  followTargetFixtures,
+  FIXTURE_NOW,
+  { matchId: 'm-liv-che', before: { home: 1, away: 1 }, receivedAt: FIXTURE_NOW.toISOString() },
+);
+
+/** Returns a panel match by id, e.g. "m-liv-che". */
+export const panelMatch = (id: string): PanelMatch => {
+  const all = [
+    ...livePanelFixture.pinned,
+    ...livePanelFixture.allGroups.flatMap((g) => g.matches),
+    ...livePanelFixture.nextUp.all,
+    ...livePanelFixture.results.all,
+  ];
+  const match = all.find((m) => m.id === id);
+  if (!match) throw new Error(`No panel match ${id}`);
+  return match;
+};

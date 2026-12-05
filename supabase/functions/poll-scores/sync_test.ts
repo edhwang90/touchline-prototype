@@ -7,6 +7,7 @@ import {
   teamKey,
   toMatchRows,
   toRound,
+  withGoals,
 } from './sync.ts';
 
 const CLUBS = [
@@ -29,7 +30,7 @@ const CLUBS = [
   'Rennes',
 ];
 
-Deno.test('names rounds the way Fixtures shows them', () => {
+Deno.test('names rounds the way the live panel shows them', () => {
   assert.equal(toRound('REGULAR_SEASON', 14), 'Matchday 14');
   assert.equal(toRound('LEAGUE_STAGE', 6), 'League phase');
   assert.equal(toRound('LAST_16', null), 'Round of 16');
@@ -65,31 +66,41 @@ Deno.test('matches football-data.org teams to catalog clubs, by full name or sho
   assert.equal(club('Wolverhampton Wanderers FC', 'Wolves'), null);
 });
 
+const KICKOFF = '2026-12-05T15:00:00Z';
+const minutesIn = (minutes: number) => new Date(Date.parse(KICKOFF) + minutes * 60_000);
+
 const match = (overrides: Partial<ApiMatch> = {}): ApiMatch => ({
   id: 1,
-  utcDate: '2026-12-05T15:00:00Z',
+  competitionCode: 'PL',
+  utcDate: KICKOFF,
   status: 'TIMED',
   stage: 'REGULAR_SEASON',
   matchday: 15,
+  minute: null,
   venue: null,
-  home: { name: 'Liverpool FC', shortName: 'Liverpool' },
-  away: { name: 'Tottenham Hotspur FC', shortName: 'Tottenham' },
+  home: { name: 'Liverpool FC', shortName: 'Liverpool', tla: 'LIV' },
+  away: { name: 'Tottenham Hotspur FC', shortName: 'Tottenham', tla: 'TOT' },
   homeGoals: null,
   awayGoals: null,
   ...overrides,
 });
+
+const rowsOf = (matches: ApiMatch[], now = minutesIn(0)) =>
+  toMatchRows(matches, 'Premier League', createTeamMatcher(CLUBS), now).rows;
 
 Deno.test('reads matches, skipping ties whose teams aren’t known yet', () => {
   const body = {
     matches: [
       {
         id: 7,
-        utcDate: '2026-12-05T15:00:00Z',
-        status: 'FINISHED',
+        competition: { code: 'PL' },
+        utcDate: KICKOFF,
+        status: 'IN_PLAY',
+        minute: 61,
         stage: 'REGULAR_SEASON',
         matchday: 15,
-        homeTeam: { name: 'Liverpool FC', shortName: 'Liverpool' },
-        awayTeam: { name: 'Tottenham Hotspur FC', shortName: 'Tottenham' },
+        homeTeam: { name: 'Liverpool FC', shortName: 'Liverpool', tla: 'LIV' },
+        awayTeam: { name: 'Tottenham Hotspur FC', shortName: 'Tottenham', tla: 'TOT' },
         score: { fullTime: { home: 2, away: 0 } },
       },
       {
@@ -103,60 +114,117 @@ Deno.test('reads matches, skipping ties whose teams aren’t known yet', () => {
     ],
   };
   assert.deepEqual(parseMatches(body), [
-    match({ id: 7, status: 'FINISHED', homeGoals: 2, awayGoals: 0 }),
+    match({ id: 7, status: 'IN_PLAY', minute: 61, homeGoals: 2, awayGoals: 0 }),
   ]);
   assert.throws(() => parseMatches({ message: 'nope' }), /no matches list/);
 });
 
-Deno.test('keeps scores only for finished matches, and takes postponed ones off', () => {
-  const result = toMatchRows(
-    [
-      match({ id: 1, status: 'FINISHED', homeGoals: 2, awayGoals: 1 }),
-      match({
-        id: 2,
-        status: 'IN_PLAY',
-        homeGoals: 1,
-        awayGoals: 0,
-        away: { name: 'Wolverhampton Wanderers FC', shortName: 'Wolves' },
-      }),
-      match({ id: 3, status: 'POSTPONED' }),
-      match({ id: 4, status: 'SOMETHING_NEW' }),
-    ],
-    'Premier League',
-    createTeamMatcher(CLUBS),
-  );
+Deno.test(
+  'keeps the score from kick-off and the minute while on, and takes postponed ones off',
+  () => {
+    const result = toMatchRows(
+      [
+        match({ id: 1, status: 'FINISHED', minute: 90, homeGoals: 2, awayGoals: 1 }),
+        match({
+          id: 2,
+          status: 'IN_PLAY',
+          minute: 61,
+          homeGoals: 1,
+          awayGoals: 0,
+          away: { name: 'Wolverhampton Wanderers FC', shortName: 'Wolves', tla: 'WOL' },
+        }),
+        match({ id: 3, status: 'POSTPONED' }),
+        match({ id: 4, status: 'SOMETHING_NEW' }),
+        match({ id: 5, homeGoals: 0, awayGoals: 0 }),
+      ],
+      'Premier League',
+      createTeamMatcher(CLUBS),
+      minutesIn(70),
+    );
+    assert.deepEqual(
+      result.rows.map((r) => [
+        r.football_data_id,
+        r.status,
+        r.minute,
+        r.home_score,
+        r.away_score,
+        r.away_team,
+        r.away_code,
+      ]),
+      [
+        [1, 'finished', null, 2, 1, 'Tottenham Hotspur', 'TOT'],
+        [2, 'live', 61, 1, 0, 'Wolves', 'WOL'],
+        [5, 'scheduled', null, null, null, 'Tottenham Hotspur', 'TOT'],
+      ],
+    );
+    assert.equal(result.rows[0]?.round, 'Matchday 15');
+    assert.equal(result.rows[0]?.kickoff_at, '2026-12-05T15:00:00.000Z');
+    assert.deepEqual(result.off, [3]);
+    assert.deepEqual(result.unmatched, ['Wolverhampton Wanderers FC']);
+    assert.deepEqual(result.unknownStatus, ['SOMETHING_NEW']);
+  },
+);
+
+Deno.test('guesses the minute from kick-off when football-data.org sends none', () => {
+  const minute = (status: string, played: number) =>
+    rowsOf([match({ status, homeGoals: 0, awayGoals: 0 })], minutesIn(played))[0]?.minute;
+  assert.equal(minute('IN_PLAY', 30), 30);
+  assert.equal(minute('PAUSED', 52), 45);
+  // 80 minutes after kick-off, with 15 of them half time.
+  assert.equal(minute('IN_PLAY', 80), 65);
+});
+
+Deno.test('adds a goal at the minute the score rose, once', () => {
+  const [before] = rowsOf([match({ status: 'IN_PLAY', minute: 23, homeGoals: 1, awayGoals: 0 })]);
+  const stored = [{ ...before, goal_minutes: [23], last_event: '23′ Goal · Liverpool' }];
+
+  const live = (homeGoals: number, awayGoals: number, minute: number) =>
+    withGoals(rowsOf([match({ status: 'IN_PLAY', minute, homeGoals, awayGoals })]), stored)[0];
   assert.deepEqual(
-    result.rows.map((r) => [r.football_data_id, r.status, r.home_score, r.away_score, r.away_team]),
-    [
-      [1, 'finished', 2, 1, 'Tottenham Hotspur'],
-      [2, 'live', null, null, 'Wolves'],
-    ],
+    [live(2, 0, 61)?.goal_minutes, live(2, 0, 61)?.last_event],
+    [[23, 61], '61′ Goal · Liverpool'],
   );
-  assert.equal(result.rows[0]?.round, 'Matchday 15');
-  assert.equal(result.rows[0]?.kickoff_at, '2026-12-05T15:00:00.000Z');
-  assert.deepEqual(result.off, [3]);
-  assert.deepEqual(result.unmatched, ['Wolverhampton Wanderers FC']);
-  assert.deepEqual(result.unknownStatus, ['SOMETHING_NEW']);
+  assert.equal(live(1, 1, 70)?.last_event, '70′ Goal · Tottenham Hotspur');
+  // Nothing new: the stored goals stay. A score taken back keeps one goal per point.
+  assert.deepEqual(live(1, 0, 40)?.goal_minutes, [23]);
+  assert.deepEqual([live(0, 0, 40)?.goal_minutes, live(0, 0, 40)?.last_event], [[], null]);
+
+  // A rerun with the goal already stored adds nothing.
+  const [second] = withGoals(
+    rowsOf([match({ status: 'IN_PLAY', minute: 62, homeGoals: 2, awayGoals: 0 })]),
+    [{ ...before, home_score: 2, goal_minutes: [23, 61], last_event: '61′ Goal · Liverpool' }],
+  );
+  assert.deepEqual(second?.goal_minutes, [23, 61]);
+
+  // At full time the goals stay, and a match not started has none.
+  const [finished, scheduled] = withGoals(
+    rowsOf([match({ status: 'FINISHED', homeGoals: 1, awayGoals: 0 }), match({ id: 2 })]),
+    stored,
+  );
+  assert.deepEqual([finished?.goal_minutes, finished?.last_event], [[23], '23′ Goal · Liverpool']);
+  assert.deepEqual([scheduled?.goal_minutes, scheduled?.last_event], [[], null]);
 });
 
 Deno.test('writes only new and changed rows', () => {
-  const { rows } = toMatchRows(
-    [
-      match({ id: 1 }),
-      match({ id: 2, status: 'FINISHED', homeGoals: 1, awayGoals: 1 }),
-      match({ id: 3 }),
-    ],
-    'Premier League',
-    createTeamMatcher(CLUBS),
-  );
+  const rows = rowsOf([
+    match({ id: 1 }),
+    match({ id: 2, status: 'FINISHED', homeGoals: 1, awayGoals: 1 }),
+    match({ id: 3 }),
+    match({ id: 4, status: 'IN_PLAY', minute: 30, homeGoals: 0, awayGoals: 0 }),
+  ]);
   const stored = [
     // Unchanged, as Postgres returns it: a different but equal timestamp.
     { ...rows[0], kickoff_at: '2026-12-05T15:00:00+00:00' },
     // It was scheduled; now it's finished.
     { ...rows[1], status: 'scheduled', home_score: null, away_score: null },
+    // Only the minute moved on.
+    { ...rows[3], minute: 29 },
   ];
   assert.deepEqual(
     changedRows(rows, stored).map((r) => r.football_data_id),
-    [2, 3],
+    [2, 3, 4],
   );
+  assert.deepEqual(changedRows([{ ...rows[0]!, goal_minutes: [12] }], stored), [
+    { ...rows[0], goal_minutes: [12] },
+  ]);
 });

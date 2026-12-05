@@ -25,6 +25,17 @@
   color: var(--color-text-muted);
 }
 
+// The yellow minute badge on live matches ("67′", "HT").
+@mixin live-clock {
+  font-family: var(--font-mono);
+  font-weight: 700;
+  color: var(--color-live-text);
+  background: var(--color-live-tint);
+  border: 1px solid var(--color-live);
+  border-radius: var(--radius-sm);
+  text-align: center;
+}
+
 // The bordered "i" note (Settings banner and the X notice). Put the "i" in a child span.
 @mixin info-note {
   display: flex;

@@ -1,6 +1,6 @@
 -- Local seed data: the shared catalog, stories, matches and rumors. Mirrors the mock JSON in
 -- each feature's mocks/ folder. Keep them in step when the shape of data changes (see Working
--- Rules in CLAUDE.md). Per-user rows (profiles, follows, sources, creators) aren't seeded:
+-- Rules in CLAUDE.md). Per-user rows (profiles, follows, pins, sources, creators) aren't seeded:
 -- handle_new_user makes a user's profile and default sources when they sign up.
 
 -- Mirrors src/features/settings/mocks/newsSources.json. The defaults first, then the rest.
@@ -46,16 +46,21 @@ insert into public.follow_targets (name, code, kind, detail) values
   ('Ligue 1', 'L1', 'league', 'France');
 
 -- Mirrors src/features/live-scores/mocks/matches.json (a few rows of each status).
-insert into public.matches (competition, round, venue, kickoff_at, status, home_team, away_team, home_score, away_score) values
-  ('La Liga', 'Matchday 14', 'Bernabéu', '2026-11-28T16:15:00Z', 'live', 'Real Madrid', 'Sevilla', null, null),
-  ('Premier League', 'Matchday 13', 'Anfield', '2026-11-28T16:30:00Z', 'live', 'Liverpool', 'Chelsea', null, null),
-  ('Premier League', 'Matchday 13', 'Villa Park', '2026-11-28T16:30:00Z', 'live', 'Aston Villa', 'Man City', null, null),
-  ('Premier League', 'Matchday 13', 'St James'' Park', '2026-11-28T16:00:00Z', 'half_time', 'Newcastle', 'Tottenham', null, null),
-  ('Serie A', 'Matchday 13', 'San Siro', '2026-11-28T16:00:00Z', 'live', 'Inter', 'Juventus', null, null),
-  ('Champions League', 'League phase', 'Maradona', '2026-12-01T21:00:00Z', 'scheduled', 'Napoli', 'Real Madrid', null, null),
-  ('Champions League', 'League phase', 'Anfield', '2026-12-02T21:00:00Z', 'scheduled', 'Liverpool', 'Bayern', null, null),
-  ('Premier League', 'Matchday 12', 'Gtech Community Stadium', '2026-11-21T15:00:00Z', 'finished', 'Brentford', 'Liverpool', 0, 2),
-  ('La Liga', 'Matchday 13', 'Bernabéu', '2026-11-22T17:30:00Z', 'finished', 'Real Madrid', 'Getafe', 3, 0);
+insert into public.matches (competition, round, venue, kickoff_at, status, minute, home_team, away_team, home_code, away_code, home_score, away_score, goal_minutes, last_event) values
+  ('La Liga', 'Matchday 14', 'Bernabéu', '2026-11-28T16:15:00Z', 'live', 67, 'Real Madrid', 'Sevilla', 'RMA', 'SEV', 2, 1, '{12,38,61}', '61′ Goal · Real Madrid'),
+  ('Premier League', 'Matchday 13', 'Anfield', '2026-11-28T16:30:00Z', 'live', 58, 'Liverpool', 'Chelsea', 'LIV', 'CHE', 1, 1, '{23,55}', '55′ Goal · Chelsea'),
+  ('Premier League', 'Matchday 13', 'Villa Park', '2026-11-28T16:30:00Z', 'live', 52, 'Aston Villa', 'Man City', 'AVL', 'MCI', 0, 0, '{}', '48′ Yellow card · Man City'),
+  ('Premier League', 'Matchday 13', 'St James'' Park', '2026-11-28T16:00:00Z', 'half_time', 45, 'Newcastle', 'Tottenham', 'NEW', 'TOT', 2, 0, '{9,31}', 'Half time'),
+  ('Serie A', 'Matchday 13', 'San Siro', '2026-11-28T16:00:00Z', 'live', 63, 'Inter', 'Juventus', 'INT', 'JUV', 1, 0, '{41}', '41′ Goal · Inter'),
+  ('Champions League', 'League phase', 'Maradona', '2026-12-01T21:00:00Z', 'scheduled', null, 'Napoli', 'Real Madrid', 'NAP', 'RMA', null, null, '{}', null),
+  ('Champions League', 'League phase', 'Anfield', '2026-12-02T21:00:00Z', 'scheduled', null, 'Liverpool', 'Bayern', 'LIV', 'BAY', null, null, '{}', null),
+  ('Premier League', 'Matchday 12', 'Gtech Community Stadium', '2026-11-21T15:00:00Z', 'finished', null, 'Brentford', 'Liverpool', 'BRE', 'LIV', 0, 2, '{34,77}', 'Full time'),
+  ('La Liga', 'Matchday 13', 'Bernabéu', '2026-11-22T17:30:00Z', 'finished', null, 'Real Madrid', 'Getafe', 'RMA', 'GET', 3, 0, '{10,52,88}', 'Full time'),
+  ('Premier League', 'Matchday 13', 'Emirates Stadium', '2026-11-29T14:00:00Z', 'scheduled', null, 'Arsenal', 'Everton', 'ARS', 'EVE', null, null, '{}', null),
+  ('La Liga', 'Matchday 14', 'Camp Nou', '2026-11-29T20:00:00Z', 'scheduled', null, 'Barcelona', 'Atlético Madrid', 'BAR', 'ATM', null, null, '{}', null),
+  ('Serie A', 'Matchday 14', 'Maradona', '2026-11-29T19:45:00Z', 'scheduled', null, 'Napoli', 'Lazio', 'NAP', 'LAZ', null, null, '{}', null),
+  ('Premier League', 'Matchday 12', 'Old Trafford', '2026-11-22T16:30:00Z', 'finished', null, 'Man United', 'West Ham', 'MUN', 'WHU', 1, 1, '{19,70}', 'Full time'),
+  ('La Liga', 'Matchday 13', 'Ramón Sánchez-Pizjuán', '2026-11-23T20:00:00Z', 'finished', null, 'Sevilla', 'Valencia', 'SEV', 'VAL', 2, 0, '{44,81}', 'Full time');
 
 
 -- Mirrors src/features/rumors/mocks/rumorThreads.json. Each thread is inserted with its reports.

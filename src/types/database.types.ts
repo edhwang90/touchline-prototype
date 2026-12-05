@@ -144,14 +144,19 @@ export type Database = {
       }
       matches: {
         Row: {
+          away_code: string | null
           away_score: number | null
           away_team: string
           competition: string
           football_data_id: number | null
+          goal_minutes: number[]
+          home_code: string | null
           home_score: number | null
           home_team: string
           id: string
           kickoff_at: string
+          last_event: string | null
+          minute: number | null
           round: string
           status: Database["public"]["Enums"]["match_status"]
           updated_at: string
@@ -159,28 +164,38 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          away_code?: string | null
           away_score?: number | null
           away_team: string
           competition: string
           football_data_id?: number | null
+          goal_minutes?: number[]
+          home_code?: string | null
           home_score?: number | null
           home_team: string
           id?: string
           kickoff_at: string
+          last_event?: string | null
+          minute?: number | null
           round: string
           status: Database["public"]["Enums"]["match_status"]
           updated_at?: string
           venue?: string | null
         }
         Update: {
+          away_code?: string | null
           away_score?: number | null
           away_team?: string
           competition?: string
           football_data_id?: number | null
+          goal_minutes?: number[]
+          home_code?: string | null
           home_score?: number | null
           home_team?: string
           id?: string
           kickoff_at?: string
+          last_event?: string | null
+          minute?: number | null
           round?: string
           status?: Database["public"]["Enums"]["match_status"]
           updated_at?: string
