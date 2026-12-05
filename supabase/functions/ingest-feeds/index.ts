@@ -124,6 +124,11 @@ interface RumorSync {
   ambiguous: number;
 }
 
+/** A run that matched no story, because some clubs' squads haven't loaded yet. */
+interface SquadsPending {
+  squadsToLoad: number;
+}
+
 // Builds reports for the last 14 days' rumor and transfer stories that have none yet, from what's
 // stored rather than what this run inserted, so a failed run's stories, and older stories naming
 // a player whose squad just loaded, are picked up by the next run.
@@ -131,7 +136,16 @@ const syncRumors = async (
   admin: Admin,
   targets: CatalogTarget[],
   now: Date,
-): Promise<RumorSync> => {
+): Promise<RumorSync | SquadsPending> => {
+  // Matching waits until every club's squad has loaded once. A story is matched only once, so
+  // matching while squads load would give it to whichever named player's club loaded first.
+  const pending = await admin
+    .from('club_squads')
+    .select('club', { count: 'exact', head: true })
+    .is('synced_at', null);
+  if (pending.error) throw new Error(pending.error.message);
+  if (pending.count) return { squadsToLoad: pending.count };
+
   const since = new Date(now.getTime() - RUMOR_WINDOW_MS).toISOString();
   const [playerRows, storyRows, reportRows] = await Promise.all([
     readAll((from, to) =>
@@ -319,7 +333,7 @@ export default {
         }))
       : null;
 
-    let rumors: RumorSync;
+    let rumors: RumorSync | SquadsPending;
     try {
       rumors = await syncRumors(admin, targets, now);
     } catch (e) {
