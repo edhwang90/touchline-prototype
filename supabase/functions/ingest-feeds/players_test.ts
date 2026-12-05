@@ -49,6 +49,12 @@ const PLAYERS: Player[] = [
   { id: 22, name: 'L. Martínez', club: 'Manchester United' },
   { id: 23, name: 'E. Martínez', club: 'Aston Villa' },
   { id: 24, name: 'L. Hall', club: 'Newcastle United' },
+  { id: 25, name: 'W. Saliba', club: 'Arsenal' },
+  { id: 26, name: 'R. Calafiori', club: 'Arsenal' },
+  { id: 27, name: 'M. Ødegaard', club: 'Arsenal' },
+  { id: 28, name: 'K. De Bruyne', club: 'Napoli' },
+  { id: 29, name: 'Richarlison', club: 'Tottenham Hotspur' },
+  { id: 30, name: 'A. Garnacho', club: 'Aston Villa' },
 ];
 const index = createPlayerIndex(PLAYERS, TARGETS);
 
@@ -120,6 +126,36 @@ Deno.test('the first player named wins', () => {
     ),
     2,
   );
+});
+
+Deno.test('a player the headline only compares someone to is not who it is about', () => {
+  equal(
+    find("Liverpool have signed 'next Virgil van Dijk' who's 'more ready' than William Saliba"),
+    'unmatched',
+  );
+  equal(
+    find(
+      "Manchester United in talks for 'the next Riccardo Calafiori' to be Mauricio Pochettino's first signing: report",
+    ),
+    'unmatched',
+  );
+  // A bare "next" is the player's own next move.
+  equal(
+    find(
+      "'Contact made' for next Garnacho transfer as Romano gives Chelsea 'guarantee' on Aston Villa escape",
+    ),
+    30,
+  );
+});
+
+Deno.test('players in an opening "Forget …:" or "Mix of …:" aside are not who it is about', () => {
+  equal(
+    find('Mix of Odegaard and De Bruyne: Arsenal Eyeing 27 G/A Star in Bargain Move'),
+    'unmatched',
+  );
+  equal(find('Forget Richarlison: Man Utd Discuss Deal to Sign Ivan Toney Instead'), 'unmatched');
+  // A player named after the aside still counts.
+  equal(find('Forget Richarlison: Napoli move for Calafiori'), 26);
 });
 
 Deno.test('in a Title Case headline only full names count', () => {

@@ -79,6 +79,13 @@ const COMMON_WORDS = new Set([
 const ABBREVIATED = /^(\p{Lu})\.\s*(.+)$/u;
 const CAPITALIZED = /^\p{Lu}/u;
 const FIRST_NAME = /^\p{Lu}\p{Ll}/u;
+// The text before a player the headline only compares someone to, his first name optional: "the
+// next Riccardo Calafiori", "'next Virgil van Dijk'", "than William Saliba". A bare "next" is his
+// own next move: "next Garnacho transfer".
+const COMPARED = /(?:\b[Tt]han|\b[Tt]he\s+[Nn]ext|['"][Nn]ext)\s+(?:\p{Lu}[\p{L}'-]*\s+)?$/u;
+// An opening aside, naming players the story isn't about: "Forget Richarlison: Man Utd Discuss Deal
+// to Sign Ivan Toney Instead", "Mix of Odegaard and De Bruyne: Arsenal Eyeing 27 G/A Star".
+const ASIDE = /^[\s'"]*(?:[Ff]orget|[Mm]ix\s+[Oo]f)\s[^:]*:/u;
 
 /** True when an API name starts with an initial, like "R. Gravenberch". */
 export const isAbbreviated = (name: string): boolean => ABBREVIATED.test(name);
@@ -121,6 +128,8 @@ const originalWord = (text: string, folded: string): string =>
  * - The word after it isn't capitalized: "White Hart Lane" isn't B. White.
  * - At the start of the headline, it isn't an everyday word like "Young" or "Rice".
  * A player's whole API name ("Endrick", "Alisson Becker") counts wherever it stands.
+ * No name counts where the headline only compares someone to the player ("the next Riccardo
+ * Calafiori", "than William Saliba") or sets him aside ("Forget Richarlison: …").
  */
 export const createPlayerIndex = (players: Player[], targets: CatalogTarget[]): PlayerIndex => {
   const named = createNameMatcher(targets);
@@ -147,9 +156,11 @@ export const createPlayerIndex = (players: Player[], targets: CatalogTarget[]): 
   const mentions = (text: string): Candidate[][] => {
     if (byKey.size === 0) return [];
     const folded = normalize(text);
+    const asideEnd = ASIDE.exec(folded)?.[0].length ?? 0;
     const found: Candidate[][] = [];
     for (const match of folded.matchAll(matcher)) {
       const before = folded.slice(0, match.index);
+      if (match.index < asideEnd || COMPARED.test(before)) continue;
       const after = folded.slice(match.index + match[0].length);
       const previous = /([\p{L}\p{N}'.-]+)\s+$/u.exec(before)?.[1] ?? null;
       const capitalizedBefore =
