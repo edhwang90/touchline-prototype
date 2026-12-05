@@ -65,6 +65,33 @@ export type Database = {
         }
         Relationships: []
       }
+      club_squads: {
+        Row: {
+          api_football_id: number
+          club: string
+          synced_at: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          api_football_id: number
+          club: string
+          synced_at?: string | null
+        }
+        Update: {
+          api_football_id?: number
+          club?: string
+          synced_at?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "club_squads_club_fkey"
+            columns: ["club"]
+            isOneToOne: true
+            referencedRelation: "follow_targets"
+            referencedColumns: ["name"]
+          },
+        ]
+      }
       creators: {
         Row: {
           about: string | null
@@ -243,6 +270,36 @@ export type Database = {
         }
         Relationships: []
       }
+      players: {
+        Row: {
+          club: string
+          id: number
+          name: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          club: string
+          id: number
+          name: string
+          updated_at?: string
+        }
+        Update: {
+          club?: string
+          id?: number
+          name?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "players_club_fkey"
+            columns: ["club"]
+            isOneToOne: false
+            referencedRelation: "club_squads"
+            referencedColumns: ["club"]
+          },
+        ]
+      }
       profiles: {
         Row: {
           created_at: string
@@ -272,6 +329,7 @@ export type Database = {
           stage: Database["public"]["Enums"]["deal_stage"] | null
           stance: Database["public"]["Enums"]["report_stance"]
           thread_id: string
+          url: string
         }
         ComputedFields: never
         Insert: {
@@ -283,6 +341,7 @@ export type Database = {
           stage?: Database["public"]["Enums"]["deal_stage"] | null
           stance: Database["public"]["Enums"]["report_stance"]
           thread_id: string
+          url: string
         }
         Update: {
           claim?: string
@@ -293,6 +352,7 @@ export type Database = {
           stage?: Database["public"]["Enums"]["deal_stage"] | null
           stance?: Database["public"]["Enums"]["report_stance"]
           thread_id?: string
+          url?: string
         }
         Relationships: [
           {
@@ -317,6 +377,7 @@ export type Database = {
           created_at: string
           direction: Database["public"]["Enums"]["transfer_direction"]
           id: string
+          player_id: number
           summary: string
           title: string
           transfer_window: Database["public"]["Enums"]["transfer_window"]
@@ -327,6 +388,7 @@ export type Database = {
           created_at?: string
           direction: Database["public"]["Enums"]["transfer_direction"]
           id?: string
+          player_id: number
           summary: string
           title: string
           transfer_window: Database["public"]["Enums"]["transfer_window"]
@@ -336,6 +398,7 @@ export type Database = {
           created_at?: string
           direction?: Database["public"]["Enums"]["transfer_direction"]
           id?: string
+          player_id?: number
           summary?: string
           title?: string
           transfer_window?: Database["public"]["Enums"]["transfer_window"]
@@ -494,6 +557,7 @@ export type Database = {
           stage: Database["public"]["Enums"]["deal_stage"] | null
           stance: Database["public"]["Enums"]["report_stance"] | null
           thread_id: string | null
+          url: string | null
         }
         ComputedFields: never
         Relationships: [
