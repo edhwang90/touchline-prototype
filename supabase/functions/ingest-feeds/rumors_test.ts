@@ -1,0 +1,359 @@
+import { deepStrictEqual, equal, notEqual } from 'node:assert/strict';
+import { createPlayerIndex, type Player } from './players.ts';
+import {
+  buildReports,
+  type RumorStory,
+  type StoredThread,
+  stanceOf,
+  threadKey,
+  threadUpdates,
+  toReportRows,
+  toThreadRows,
+  windowOf,
+} from './rumors.ts';
+import type { CatalogTarget } from './tagger.ts';
+
+const CLUBS = ['Bayern Munich', 'Borussia Dortmund', 'Chelsea', 'Liverpool', 'Manchester United'];
+const TARGETS = CLUBS.map((name): CatalogTarget => ({ name, kind: 'club', detail: 'League' }));
+const PLAYERS: Player[] = [
+  { id: 1145, name: 'R. Gravenberch', club: 'Liverpool' },
+  { id: 2001, name: 'R. Ngumoha', club: 'Liverpool' },
+  { id: 3001, name: 'J. Bellingham', club: 'Real Madrid' },
+  { id: 3002, name: 'J. Bellingham', club: 'Borussia Dortmund' },
+];
+const players = createPlayerIndex(PLAYERS, TARGETS);
+
+const story = (published_at: string, headline: string, club: string): RumorStory => ({
+  url: `https://example.com/${published_at}`,
+  headline,
+  club,
+  published_at,
+  source_id: 'source-1',
+});
+
+const stance = (headline: string) => {
+  const { stance, stage } = stanceOf(headline);
+  return `${stance} ${stage}`;
+};
+
+Deno.test('a headline that names a window decides it, else the month it was published', () => {
+  equal(
+    windowOf('Everton lining up January move for Ligue 1 winger', '2026-07-10T09:00:00Z'),
+    'january',
+  );
+  equal(
+    windowOf(
+      'Liverpool defender attracting interest from Italy as summer move looks more realistic',
+      '2026-12-05T09:00:00Z',
+    ),
+    'summer',
+  );
+  equal(windowOf('Liverpool submit offer', '2026-12-05T09:00:00Z'), 'january');
+  equal(windowOf('Liverpool submit offer', '2027-01-31T23:59:00Z'), 'january');
+  equal(windowOf('Liverpool submit offer', '2027-02-01T00:00:00Z'), 'summer');
+  equal(windowOf('Liverpool submit offer', '2027-08-31T23:59:00Z'), 'summer');
+  equal(windowOf('Liverpool submit offer', '2027-09-01T00:00:00Z'), 'january');
+});
+
+Deno.test('denials and disputes come first, whatever else the headline says', () => {
+  equal(
+    stance('Dortmund target Ebnoutalib has no plans to leave, insists Eintracht Frankfurt chief'),
+    'denies null',
+  );
+  equal(
+    stance('Atletico Madrid rule out January sale of Ademola Lookman amid Serie A interest'),
+    'denies null',
+  );
+  equal(
+    stance('Arsenal Dealt Blow in Race For Endrick as European Giants Take Lead'),
+    'disputes null',
+  );
+  equal(
+    stance('Arsenal suffer major transfer setback as Barcelona target £100m-rated forward'),
+    'disputes null',
+  );
+});
+
+Deno.test('a new contract or an extension denies a move', () => {
+  for (const headline of [
+    'Declan Rice signs new Arsenal deal',
+    'Trey Nyoni signs new long-term Liverpool contract',
+    'Luke Chambers signs new Liverpool FC contract',
+    'Gallery: Trey Nyoni commits future to LFC by signing new deal',
+    'Manchester United extend Fernandes contract until 2028 to stop free transfer',
+    "Newcastle Extends Dan Burn's Contract; Joe Willock Next",
+  ]) {
+    equal(stance(headline), 'denies null', headline);
+  }
+});
+
+Deno.test('an agreed fee and a confirmed move set their stages', () => {
+  equal(
+    stance(
+      'Liverpool: Rio Ngumoha could join Bayern Munich on two conditions after agreement was reached',
+    ),
+    'fee_agreed fee_agreed',
+  );
+  equal(
+    stance('Here we go: Chelsea and Bournemouth agree terms for Alex Scott'),
+    'confirms fee_agreed',
+  );
+  for (const headline of [
+    'Chelsea complete the signing of a Brazilian forward',
+    'Manchester United have completed the £74m signing of Benjamin Sesko',
+    'Real Madrid confirm signing of Trent Alexander-Arnold',
+    'Chelsea announce the signing of Jamie Gittens from Borussia Dortmund',
+    'Jean-Philippe Mateta completes £40m move to Tottenham',
+    'Liverpool seal £100m transfer of Alexander Isak',
+    'Jarell Quansah signs for Bayer Leverkusen',
+    'Arsenal youngster joins Championship side Hull City on loan',
+    'Winger joins Brighton on a permanent deal',
+    'Endrick unveiled as Lyon player',
+    'Marcus Rashford officially joins Barcelona',
+    'OFFICIAL: Chelsea sign Estevao',
+    "It's official: Florian Wirtz is a Liverpool player",
+  ]) {
+    equal(stance(headline), 'confirms signed', headline);
+  }
+});
+
+Deno.test('a hedged move is not a confirmed one', () => {
+  equal(
+    stance('AC Milan join race for Tottenham defender Udogie ahead of January window'),
+    'supports interest',
+  );
+  equal(stance('Barcelona joins race for Premier League star'), 'supports interest');
+  equal(stance('Report André targeted by official €15m Napoli offer'), 'new_detail talks');
+  equal(
+    stance(
+      'Liverpool could hijack Chelsea in January to seal TRIPLE deal with one close to being completed',
+    ),
+    'supports null',
+  );
+  equal(stance('Chelsea set to complete signing of Brazilian forward'), 'supports null');
+  equal(stance('Tottenham could seal Mateta move in January'), 'supports null');
+  equal(stance('Nico Paz to sign for Real Madrid in the summer'), 'supports null');
+  equal(stance('Isak reveals he almost signed for Arsenal'), 'supports null');
+  equal(stance('Sesko, signed for £74m, faces a fight for his place'), 'supports null');
+});
+
+Deno.test('words that only sound like a signing are not one', () => {
+  // Real headlines from the dry run against December 2026's stories.
+  for (const headline of [
+    'Bruno Fernandes joins exclusive club after match-winning display',
+    'Man City need a new keeper? Donnarumma warning signs were there all along…',
+    'Invincible forever! Sol Campbell joins Premier League Hall of Fame as Arsenal & Tottenham icon officially inducted into exclusive club',
+    'Florian Wirtz transformation complete as Liverpool problem persists under Andoni Iraola',
+    'Chelsea 2-1 Crystal Palace: Estevao completes stunning stoppage-time turnaround',
+    '100-goal Patrik Schick and Ezequiel Fernández seal Leverkusen comeback in Dortmund',
+    'Nico Paz: Man Utd to accelerate superstar signing and humble Real Madrid',
+    'Bruno Fernandes DEAL DONE as superstar replacement picks Man Utd over Real Madrid',
+    'Man Utd reach decision on signing Richarlison in January after Tottenham star sanctions deal',
+  ]) {
+    notEqual(stanceOf(headline).stance, 'confirms', headline);
+  }
+});
+
+Deno.test('talks, then interest, then plain support', () => {
+  equal(stance('Arsenal already in formal talks to sign top Serie A star'), 'new_detail talks');
+  equal(
+    stance('Liverpool submit offer as Fabrizio Romano confirms unexpected deal now possible'),
+    'new_detail talks',
+  );
+  equal(stance('Juventus eye Man City outcast Aït-Nouri after Cabal blow'), 'supports interest');
+  equal(stance('Chelsea’s Malo Gusto attracting major Serie A interest'), 'supports interest');
+  equal(
+    stance('Richarlison reaches decision on joining Man Utd from Tottenham in January'),
+    'supports null',
+  );
+});
+
+// Real headlines from the first week of December 2026.
+const STORIES = [
+  story(
+    '2026-12-05T08:24:06Z',
+    'Liverpool star Ryan Gravenberch reaches decision on joining Chelsea and chance of transfer revealed',
+    'Liverpool',
+  ),
+  story(
+    '2026-12-04T16:39:58Z',
+    'Ryan Gravenberch reaches decision on leaving Liverpool after Chelsea show interest',
+    'Liverpool',
+  ),
+  story(
+    '2026-12-03T15:20:13Z',
+    'Chelsea aim to pounce for Liverpool star Gravenberch as Iraola makes thoughts clear',
+    'Chelsea',
+  ),
+  story(
+    '2026-12-01T19:48:00Z',
+    'Liverpool may sell Ryan Gravenberch, Bundesliga return tipped for winter or summer',
+    'Liverpool',
+  ),
+  story(
+    '2026-12-02T12:15:14Z',
+    'Rio Ngumoha Holds Bayern Munich Transfer Talks as Liverpool Respond',
+    'Bayern Munich',
+  ),
+  story(
+    '2026-12-04T17:55:59Z',
+    'Liverpool: Rio Ngumoha could join Bayern Munich on two conditions after agreement was reached',
+    'Liverpool',
+  ),
+  story(
+    '2026-12-05T12:33:50Z',
+    'Jobe Bellingham reaches decision on joining Liverpool or Man Utd as scouting ramps up',
+    'Liverpool',
+  ),
+  story(
+    '2026-12-04T09:00:00Z',
+    'Man Utd: Neville dejected after hearing who Pochettino is looking to sign in January',
+    'Manchester United',
+  ),
+];
+
+Deno.test('stories become one thread per player, club and window', () => {
+  const { drafts, unmatched, ambiguous } = buildReports(STORIES, players);
+  equal(unmatched, 1);
+  equal(ambiguous, 1);
+  const threads = toThreadRows(drafts, players).toSorted((a, b) =>
+    threadKey(a).localeCompare(threadKey(b)),
+  );
+  deepStrictEqual(threads, [
+    {
+      player_id: 1145,
+      club: 'Chelsea',
+      transfer_window: 'january',
+      direction: 'inbound',
+      // His Liverpool headlines give the full name.
+      title: 'Ryan Gravenberch',
+      summary: STORIES[2].headline,
+    },
+    {
+      player_id: 1145,
+      club: 'Liverpool',
+      transfer_window: 'january',
+      direction: 'outbound',
+      title: 'Ryan Gravenberch',
+      summary: STORIES[0].headline,
+    },
+    {
+      player_id: 1145,
+      club: 'Liverpool',
+      transfer_window: 'summer',
+      direction: 'outbound',
+      title: 'Ryan Gravenberch',
+      summary: STORIES[3].headline,
+    },
+    {
+      player_id: 2001,
+      club: 'Bayern Munich',
+      transfer_window: 'january',
+      direction: 'inbound',
+      title: 'Rio Ngumoha',
+      summary: STORIES[4].headline,
+    },
+    {
+      player_id: 2001,
+      club: 'Liverpool',
+      transfer_window: 'january',
+      direction: 'outbound',
+      title: 'Rio Ngumoha',
+      summary: STORIES[5].headline,
+    },
+  ]);
+
+  // Stored, each thread has an id; its reports carry it.
+  const ids = new Map(threads.map((thread, i) => [threadKey(thread), `t${i}`]));
+  const reports = toReportRows(drafts, ids);
+  deepStrictEqual(
+    reports.map(({ thread_id, stance, stage, url }) => ({ thread_id, stance, stage, url })),
+    [
+      { thread_id: 't1', stance: 'supports', stage: null, url: STORIES[0].url },
+      { thread_id: 't1', stance: 'supports', stage: 'interest', url: STORIES[1].url },
+      { thread_id: 't0', stance: 'supports', stage: null, url: STORIES[2].url },
+      { thread_id: 't2', stance: 'supports', stage: null, url: STORIES[3].url },
+      { thread_id: 't3', stance: 'new_detail', stage: 'talks', url: STORIES[4].url },
+      { thread_id: 't4', stance: 'fee_agreed', stage: 'fee_agreed', url: STORIES[5].url },
+    ],
+  );
+
+  // Nothing to change once they're written, so a rerun writes nothing.
+  const stored: StoredThread[] = threads.map((thread, i) => ({ id: `t${i}`, ...thread }));
+  deepStrictEqual(threadUpdates(stored, reports, players), []);
+});
+
+Deno.test(
+  'a later full name upgrades an abbreviated title; the newest claim is the summary',
+  () => {
+    const thread: StoredThread = {
+      id: 't0',
+      player_id: 1145,
+      club: 'Chelsea',
+      transfer_window: 'january',
+      title: 'R. Gravenberch',
+      summary: STORIES[2].headline,
+    };
+    const stored = {
+      thread_id: 't0',
+      url: STORIES[2].url,
+      claim: STORIES[2].headline,
+      published_at: STORIES[2].published_at,
+    };
+    // Published before the stored report, but read later.
+    const late = {
+      thread_id: 't0',
+      url: 'https://example.com/late',
+      claim: 'Chelsea plot Ryan Gravenberch move',
+      published_at: '2026-12-01T10:00:00Z',
+    };
+    const newer = {
+      ...late,
+      url: 'https://example.com/newer',
+      published_at: '2026-12-06T10:00:00Z',
+    };
+
+    deepStrictEqual(threadUpdates([thread], [stored, late], players), [
+      { id: 't0', title: 'Ryan Gravenberch', summary: STORIES[2].headline },
+    ]);
+    deepStrictEqual(threadUpdates([thread], [stored, newer], players), [
+      { id: 't0', title: 'Ryan Gravenberch', summary: newer.claim },
+    ]);
+    // A full title stays, and a thread with no reports in the window is left alone.
+    const upgraded = { ...thread, title: 'Ryan Gravenberch' };
+    deepStrictEqual(threadUpdates([upgraded], [stored], players), []);
+    deepStrictEqual(threadUpdates([upgraded], [], players), []);
+  },
+);
+
+Deno.test('a full name in any of the player’s threads titles them all', () => {
+  const chelsea: StoredThread = {
+    id: 't0',
+    player_id: 1145,
+    club: 'Chelsea',
+    transfer_window: 'january',
+    title: 'R. Gravenberch',
+    summary: STORIES[2].headline,
+  };
+  const liverpool: StoredThread = {
+    ...chelsea,
+    id: 't1',
+    club: 'Liverpool',
+    title: 'Ryan Gravenberch',
+    summary: STORIES[1].headline,
+  };
+  const report = (thread_id: string, { url, headline, published_at }: RumorStory) => ({
+    thread_id,
+    url,
+    claim: headline,
+    published_at,
+  });
+  deepStrictEqual(
+    threadUpdates(
+      [chelsea, liverpool],
+      [report('t0', STORIES[2]), report('t1', STORIES[1])],
+      players,
+    ),
+    [{ id: 't0', title: 'Ryan Gravenberch', summary: STORIES[2].headline }],
+  );
+});

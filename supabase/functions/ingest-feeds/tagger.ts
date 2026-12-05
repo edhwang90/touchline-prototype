@@ -32,8 +32,8 @@ const FOLDS: Record<string, string> = {
   ı: 'i',
 };
 
-// Folds diacritics and curly quotes but keeps case: "Nice" is a club, "nice" is a word.
-const normalize = (s: string): string =>
+/** Folds diacritics and curly quotes but keeps case: "Nice" is a club, "nice" is a word. */
+export const normalize = (s: string): string =>
   s
     .normalize('NFD')
     .replace(/\p{M}+/gu, '')
@@ -41,19 +41,18 @@ const normalize = (s: string): string =>
     .replace(/[‘’‛′]/g, "'")
     .replace(/[“”„″]/g, '"');
 
-const toPattern = (name: string): string =>
+/** A regex source that matches `name` literally, with any run of whitespace between its words. */
+export const toPattern = (name: string): string =>
   name.replace(/[.*+?^${}()|[\]\\/]/g, '\\$&').replace(/ /g, '\\s+');
 
 /**
- * Builds the tagger for a catalog. It compiles one regex for every name and alias, so tagging an
- * item is two regex scans however big the catalog is.
- *
- * The club is the first club named in the title, else the first named in the summary; with
- * neither, the tagger returns null. The competition is the first league named in the title, else
- * in the summary, else the club's `detail`. At one position the longer name wins, so
- * "Inter Milan" beats "Milan".
+ * Builds a matcher that lists the catalog targets a text names, in order, by name or alias. It
+ * compiles one regex for every name and alias, so matching a text is one regex scan however big
+ * the catalog is. At one position the longer name wins, so "Inter Milan" beats "Milan".
  */
-export const createTagger = (targets: CatalogTarget[]): ((item: FeedItem) => Tag | null) => {
+export const createNameMatcher = (
+  targets: CatalogTarget[],
+): ((text: string) => CatalogTarget[]) => {
   // Normalized name → target. null marks a NOT_CLUBS name: matched, then ignored.
   const byName = new Map<string, CatalogTarget | null>();
   for (const target of targets) byName.set(normalize(target.name), target);
@@ -71,11 +70,19 @@ export const createTagger = (targets: CatalogTarget[]): ((item: FeedItem) => Tag
     'gu',
   );
 
-  const named = (text: string): CatalogTarget[] =>
+  return (text) =>
     [...normalize(text).matchAll(matcher)]
       .map((match) => byName.get(match[0].replace(/\s+/g, ' ')))
       .filter((target) => target != null);
+};
 
+/**
+ * Builds the tagger for a catalog. The club is the first club named in the title, else the first
+ * named in the summary; with neither, the tagger returns null. The competition is the first league
+ * named in the title, else in the summary, else the club's `detail`.
+ */
+export const createTagger = (targets: CatalogTarget[]): ((item: FeedItem) => Tag | null) => {
+  const named = createNameMatcher(targets);
   return (item) => {
     const inTitle = named(item.title);
     const inSummary = named(item.summary);
