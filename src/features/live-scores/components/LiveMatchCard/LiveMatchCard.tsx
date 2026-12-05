@@ -13,9 +13,7 @@ export interface LiveMatchCardProps {
   scorer?: 'home' | 'away' | null;
 }
 
-const percentOf90 = (minute: number) => `${(Math.min(minute, 90) / 90) * 100}%`;
-
-/** A pinned live match: score, minute, a timeline with goals marked, and the latest event. */
+/** A pinned live match: the teams, score and minute. */
 export const LiveMatchCard = ({ match, onTogglePin, scorer = null }: LiveMatchCardProps) => {
   const name = `${match.home.name} v ${match.away.name}`;
   const sides = [
@@ -71,43 +69,6 @@ export const LiveMatchCard = ({ match, onTogglePin, scorer = null }: LiveMatchCa
           </div>
         ))}
       </div>
-
-      <svg
-        className="live-match-card-bar"
-        role="img"
-        aria-label={`${match.clock} played, goals marked`}
-        width="100%"
-        height="12"
-      >
-        <rect className="live-match-card-track" x="0" y="3" width="100%" height="6" rx="3" />
-        <rect
-          className="live-match-card-played"
-          x="0.5"
-          y="3.5"
-          width={percentOf90(match.minute ?? 0)}
-          height="5"
-          rx="2.5"
-        />
-        {match.goalMinutes.map((minute, i) => (
-          <rect
-            key={i}
-            className="live-match-card-goal"
-            x={percentOf90(minute)}
-            y="0"
-            width="4"
-            height="12"
-            rx="2"
-            transform="translate(-2 0)"
-          />
-        ))}
-      </svg>
-      <div className="live-match-card-ticks" aria-hidden="true">
-        <span>0′</span>
-        <span>45′</span>
-        <span>90′</span>
-      </div>
-
-      {match.lastEvent && <p className="live-match-card-event">{match.lastEvent}</p>}
     </article>
   );
 };

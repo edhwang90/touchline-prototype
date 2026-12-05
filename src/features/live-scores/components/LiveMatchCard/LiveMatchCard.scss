@@ -78,38 +78,3 @@
   background: var(--color-accent);
   color: var(--color-on-accent);
 }
-
-.live-match-card-bar {
-  display: block;
-  margin-top: 0.875rem;
-  overflow: visible;
-}
-
-.live-match-card-track {
-  fill: var(--color-border);
-}
-
-.live-match-card-played {
-  fill: var(--color-live-bar);
-  stroke: var(--color-live);
-  stroke-width: 1;
-}
-
-.live-match-card-goal {
-  fill: var(--color-text);
-}
-
-.live-match-card-ticks {
-  @include mono;
-  display: flex;
-  justify-content: space-between;
-  margin-top: var(--space-xs);
-  font-size: var(--text-2xs);
-  color: var(--color-text-muted);
-}
-
-.live-match-card-event {
-  margin-top: var(--space-sm);
-  font-size: 0.8125rem;
-  color: var(--color-text-secondary);
-}

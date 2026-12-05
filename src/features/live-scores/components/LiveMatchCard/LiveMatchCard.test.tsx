@@ -5,14 +5,14 @@ import { panelMatch } from '../../mocks/fixtures';
 import { LiveMatchCard } from './LiveMatchCard';
 
 describe('LiveMatchCard', () => {
-  it('shows the teams, score, minute and latest event', () => {
+  it('shows the teams, score and minute, without goal times', () => {
     render(<LiveMatchCard match={panelMatch('m-rma-sev')} onTogglePin={vi.fn()} />);
     const card = screen.getByRole('article', { name: 'Real Madrid v Sevilla' });
     expect(within(card).getByText('La Liga · Matchday 14')).toBeInTheDocument();
     expect(within(card).getByText('67′')).toBeInTheDocument();
     expect(within(card).getByText('2')).toBeInTheDocument();
-    expect(within(card).getByText('61′ Goal · Real Madrid')).toBeInTheDocument();
-    expect(within(card).getByRole('img', { name: '67′ played, goals marked' })).toBeInTheDocument();
+    expect(within(card).queryByText('61′ Goal · Real Madrid')).not.toBeInTheDocument();
+    expect(within(card).queryByRole('img')).not.toBeInTheDocument();
   });
 
   it('unpins', async () => {

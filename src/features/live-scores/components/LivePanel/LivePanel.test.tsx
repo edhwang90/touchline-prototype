@@ -109,7 +109,6 @@ describe('LivePanel', () => {
     ).toBeInTheDocument();
     const card = screen.getByRole('article', { name: 'Liverpool v Chelsea' });
     expect(card).toHaveClass('live-match-card-updated');
-    expect(within(card).getByText('61′ Goal · Liverpool')).toBeInTheDocument();
   });
 
   it('dismisses the alert, and View match switches to Following first', async () => {

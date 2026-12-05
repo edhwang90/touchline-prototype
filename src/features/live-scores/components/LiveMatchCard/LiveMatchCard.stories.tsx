@@ -24,7 +24,3 @@ export const Default: Story = {};
 export const Level: Story = { args: { match: panelMatch('m-liv-che') } };
 
 export const HalfTime: Story = { args: { match: { ...panelMatch('m-new-tot'), pinned: true } } };
-
-export const NoEvents: Story = {
-  args: { match: { ...panelMatch('m-avl-mci'), pinned: true, lastEvent: null } },
-};
