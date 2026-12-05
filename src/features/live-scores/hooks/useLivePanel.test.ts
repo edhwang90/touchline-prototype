@@ -1,23 +1,33 @@
-import { describe, expect, it } from 'vitest';
+import { act, renderHook, waitFor } from '@testing-library/react';
+import { beforeEach, describe, expect, it } from 'vitest';
+import { guestSession } from '@/features/auth';
 import { followTargetFixtures } from '@/features/following';
+import { useUiStore } from '@/store';
+import { createQueryWrapper } from '@/test/renderWithProviders';
 import { FIXTURE_NOW, matchFixtures } from '../mocks/fixtures';
-import { buildLivePanel } from './useLivePanel';
+import { buildLivePanel, useLivePanel } from './useLivePanel';
 
 const build = (targets = followTargetFixtures) =>
   buildLivePanel(matchFixtures, targets, FIXTURE_NOW);
 const names = (matches: { home: { name: string }; away: { name: string } }[]) =>
   matches.map((m) => `${m.home.name} v ${m.away.name}`);
+// The mock follows, plus Bayern, whose live match isn't pinned and is in a league not followed.
+const withBayern = followTargetFixtures.map((t) =>
+  t.id === 'ft-bayern' ? { ...t, followedAt: '2026-11-02T10:00:00Z' } : t,
+);
 
 describe('buildLivePanel', () => {
-  it('puts pinned matches on top and groups the rest you follow by league', () => {
-    const panel = build();
+  it('puts pinned matches on top and groups the rest of your clubs’ matches by league', () => {
+    const panel = build(withBayern);
     expect(names(panel.pinned)).toEqual(['Real Madrid v Sevilla', 'Liverpool v Chelsea']);
-    expect(panel.followingGroups.map((g) => g.competition)).toEqual(['Premier League']);
-    expect(names(panel.followingGroups[0]?.matches ?? [])).toEqual([
-      'Aston Villa v Man City',
-      'Newcastle v Tottenham',
-    ]);
-    expect(panel.followingCount).toBe(4);
+    expect(panel.followingGroups.map((g) => g.competition)).toEqual(['Bundesliga']);
+    expect(names(panel.followingGroups[0]?.matches ?? [])).toEqual(['Bayern v Dortmund']);
+    expect(panel.followingCount).toBe(3);
+  });
+
+  it('leaves followed leagues’ matches off Followed Clubs', () => {
+    // The Premier League is followed, but no followed club plays in its unpinned live matches.
+    expect(build().followingGroups).toEqual([]);
   });
 
   it('lists live matches in followed leagues only on All matches, in follow order', () => {
@@ -28,10 +38,7 @@ describe('buildLivePanel', () => {
   });
 
   it('adds a followed club’s live match in a league you don’t follow, with Follow', () => {
-    const targets = followTargetFixtures.map((t) =>
-      t.id === 'ft-bayern' ? { ...t, followedAt: '2026-11-02T10:00:00Z' } : t,
-    );
-    const league = build(targets).allGroups.find((g) => g.competition === 'Bundesliga');
+    const league = build(withBayern).allGroups.find((g) => g.competition === 'Bundesliga');
     expect(names(league?.matches ?? [])).toEqual(['Bayern v Dortmund']);
     expect(league?.followId).toBe('ft-bundesliga');
   });
@@ -44,7 +51,9 @@ describe('buildLivePanel', () => {
   });
 
   it('shows HT at half time', () => {
-    const match = build().followingGroups[0]?.matches.find((m) => m.id === 'm-new-tot');
+    const match = build()
+      .allGroups.flatMap((g) => g.matches)
+      .find((m) => m.id === 'm-new-tot');
     expect(match?.clock).toBe('HT');
   });
 
@@ -122,5 +131,26 @@ describe('buildLivePanel', () => {
     expect(panel.followingCount).toBe(2); // the two pinned matches stay
     expect(panel.nextUp).toEqual({ following: [], all: [] });
     expect(panel.results).toEqual({ following: [], all: [] });
+  });
+});
+
+describe('useLivePanel', () => {
+  beforeEach(() => {
+    useUiStore.setState({ liveTab: null });
+  });
+
+  it('opens on Followed Clubs when a club is followed', async () => {
+    const { result } = renderHook(useLivePanel, { wrapper: createQueryWrapper() });
+    // Followed clubs' fixtures show once the follows have loaded.
+    await waitFor(() => expect(result.current.data.nextUp.following).not.toEqual([]));
+    expect(result.current.tab).toBe('following');
+  });
+
+  it('opens on All matches when no club is followed, until a tab is picked', async () => {
+    guestSession.start(); // A new guest follows nothing.
+    const { result } = renderHook(useLivePanel, { wrapper: createQueryWrapper() });
+    await waitFor(() => expect(result.current.tab).toBe('all'));
+    act(() => result.current.setTab('following'));
+    expect(result.current.tab).toBe('following');
   });
 });

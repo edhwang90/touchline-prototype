@@ -20,7 +20,8 @@ interface UiState {
   setClock: (clock: ClockFormat) => void;
   followModalOpen: boolean;
   setFollowModalOpen: (open: boolean) => void;
-  liveTab: LiveTab;
+  /** The live panel's tab, or null until the user picks one (see `useLivePanel`). */
+  liveTab: LiveTab | null;
   setLiveTab: (tab: LiveTab) => void;
 }
 
@@ -39,7 +40,7 @@ export const useUiStore = create<UiState>()(
       setClock: (clock) => set({ clock }),
       followModalOpen: false,
       setFollowModalOpen: (followModalOpen) => set({ followModalOpen }),
-      liveTab: 'following',
+      liveTab: null,
       setLiveTab: (liveTab) => set({ liveTab }),
     }),
     {

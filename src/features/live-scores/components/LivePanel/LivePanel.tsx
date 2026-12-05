@@ -10,6 +10,7 @@ import type { MatchGroup, PanelMatch } from '../../types/liveScores.types';
 import { GoalAlert } from '../GoalAlert';
 import { LiveMatchCard } from '../LiveMatchCard';
 import { LiveMatchRow } from '../LiveMatchRow';
+import { PinButton } from '../PinButton';
 import './LivePanel.scss';
 
 /** Props for LivePanel. */
@@ -35,7 +36,7 @@ const FollowingTab = ({ panel }: LivePanelProps) => {
     update?.alert && update.match.id === match.id ? update.scorer : null;
 
   if (followingCount === 0) {
-    return <p className="live-panel-hint">Nothing you follow is playing right now.</p>;
+    return <p className="live-panel-hint">None of your clubs are playing right now.</p>;
   }
 
   return (
@@ -125,6 +126,11 @@ const AllTab = ({ panel }: LivePanelProps) => {
                   ) : (
                     <span className="live-panel-star" />
                   )}
+                  <PinButton
+                    pinned={match.pinned}
+                    matchName={`${match.home.name} v ${match.away.name}`}
+                    onClick={() => panel.togglePin(match)}
+                  />
                 </li>
               ))}
             </ul>

@@ -58,10 +58,9 @@ const summarise = (
 
 /**
  * Sorts matches into what the live panel shows. Pure, so it's tested without React.
- * "Following" means a followed club plays, or it's in a followed league.
- * Next up and Results list followed clubs' matches on Following. All matches lists, live and in
+ * Followed Clubs lists pinned matches and followed clubs' matches. All matches lists, live and in
  * Next up and Results, followed clubs' matches and every match in a followed league.
- * A goal in a pinned or followed match becomes the GOAL alert; other score changes are only announced.
+ * A goal in a match on Followed Clubs becomes the GOAL alert; other score changes are only announced.
  */
 export const buildLivePanel = (
   matches: Match[],
@@ -119,7 +118,7 @@ export const buildLivePanel = (
     m.involvesFollowed || followed(m.competition, 'league');
   const live = panel.filter(isLive);
   const pinned = live.filter((m) => m.pinned);
-  const unpinnedFollowing = live.filter((m) => !m.pinned && isFollowedMatch(m));
+  const unpinnedFollowing = live.filter((m) => !m.pinned && m.involvesFollowed);
   const byKickoff = (a: PanelMatch, b: PanelMatch) => a.kickoffAt.localeCompare(b.kickoffAt);
   const byTab = <T extends PanelMatch>(list: T[]): Record<LiveTab, T[]> => ({
     following: list.filter((m) => m.involvesFollowed),
@@ -167,11 +166,15 @@ export type PanelList = 'nextUp' | 'results';
  */
 export const useLivePanel = () => {
   const live = useLiveMatches();
-  const { targets } = useFollowTargets();
+  const { targets, status: targetsStatus } = useFollowTargets();
   const pin = usePinMatch();
   const follow = useFollow();
-  const tab = useUiStore((state) => state.liveTab);
+  const chosenTab = useUiStore((state) => state.liveTab);
   const setTab = useUiStore((state) => state.setLiveTab);
+  const followsAClub = targets.some((t) => t.kind === 'club' && t.followedAt !== null);
+  // Until the user picks a tab, open on All matches when no club is followed.
+  const tab: LiveTab =
+    chosenTab ?? (followsAClub || targetsStatus === 'loading' ? 'following' : 'all');
   const [expanded, setExpanded] = useState<Record<PanelList, boolean>>({
     nextUp: false,
     results: false,

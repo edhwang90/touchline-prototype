@@ -27,13 +27,23 @@ const panel = (overrides: Partial<LivePanelState> = {}): LivePanelState => ({
   ...overrides,
 });
 
+// The mock follows, plus Bayern, whose live match isn't pinned and is in a league not followed.
+const withBayern = buildLivePanel(
+  matchFixtures,
+  followTargetFixtures.map((t) =>
+    t.id === 'ft-bayern' ? { ...t, followedAt: '2026-11-02T10:00:00Z' } : t,
+  ),
+  FIXTURE_NOW,
+);
+
 describe('LivePanel', () => {
-  it('shows pinned cards, then the other matches you follow by league', () => {
-    renderWithProviders(<LivePanel panel={panel()} />);
+  it('shows pinned cards, then your other clubs’ matches by league', () => {
+    renderWithProviders(<LivePanel panel={panel({ data: withBayern })} />);
     expect(screen.getByRole('heading', { name: 'Pinned · 2' })).toBeInTheDocument();
     expect(screen.getAllByRole('article')).toHaveLength(2);
-    const league = screen.getByRole('region', { name: 'Premier League' });
-    expect(within(league).getByText('· 2 more live')).toBeInTheDocument();
+    const league = screen.getByRole('region', { name: 'Bundesliga' });
+    expect(within(league).getByText('· 1 more live')).toBeInTheDocument();
+    expect(screen.queryByRole('region', { name: 'Premier League' })).not.toBeInTheDocument();
     expect(screen.getByRole('tab', { name: 'Followed Clubs' })).toHaveAttribute(
       'aria-selected',
       'true',
@@ -41,10 +51,10 @@ describe('LivePanel', () => {
   });
 
   it('pins from a league row', async () => {
-    const p = panel();
+    const p = panel({ data: withBayern });
     renderWithProviders(<LivePanel panel={p} />);
-    await userEvent.click(screen.getByRole('button', { name: 'Pin Aston Villa v Man City' }));
-    expect(p.togglePin).toHaveBeenCalledWith(expect.objectContaining({ id: 'm-avl-mci' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Pin Bayern v Dortmund' }));
+    expect(p.togglePin).toHaveBeenCalledWith(expect.objectContaining({ id: 'm-bay-bvb' }));
   });
 
   it('switches to All matches', async () => {
@@ -55,10 +65,7 @@ describe('LivePanel', () => {
   });
 
   it('lists only followed clubs’ and leagues’ matches on All matches, and follows a league', async () => {
-    const targets = followTargetFixtures.map((t) =>
-      t.id === 'ft-bayern' ? { ...t, followedAt: '2026-11-02T10:00:00Z' } : t,
-    );
-    const p = panel({ tab: 'all', data: buildLivePanel(matchFixtures, targets, FIXTURE_NOW) });
+    const p = panel({ tab: 'all', data: withBayern });
     renderWithProviders(<LivePanel panel={p} />);
     expect(
       within(screen.getByRole('region', { name: 'Premier League' })).getByText('Following'),
@@ -67,6 +74,15 @@ describe('LivePanel', () => {
     expect(screen.getAllByRole('img', { name: 'A club you follow' })).toHaveLength(3);
     await userEvent.click(screen.getByRole('button', { name: 'Follow Bundesliga' }));
     expect(p.followLeague).toHaveBeenCalledWith('ft-bundesliga');
+  });
+
+  it('pins and unpins from All matches', async () => {
+    const p = panel({ tab: 'all' });
+    renderWithProviders(<LivePanel panel={p} />);
+    await userEvent.click(screen.getByRole('button', { name: 'Pin Aston Villa v Man City' }));
+    expect(p.togglePin).toHaveBeenCalledWith(expect.objectContaining({ id: 'm-avl-mci' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Unpin Liverpool v Chelsea' }));
+    expect(p.togglePin).toHaveBeenCalledWith(expect.objectContaining({ id: 'm-liv-che' }));
   });
 
   it('says so on All matches when no match is on', () => {

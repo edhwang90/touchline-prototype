@@ -1,6 +1,13 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { fn } from 'storybook/test';
-import { FIXTURE_NOW, goalPanelFixture, livePanelFixture } from '../../mocks/fixtures';
+import { followTargetFixtures } from '@/features/following';
+import { buildLivePanel } from '../../hooks/useLivePanel';
+import {
+  FIXTURE_NOW,
+  goalPanelFixture,
+  livePanelFixture,
+  matchFixtures,
+} from '../../mocks/fixtures';
 import { LivePanel } from './LivePanel';
 
 const meta = {
@@ -45,11 +52,11 @@ export const NothingPinned: Story = {
   args: {
     panel: {
       ...meta.args.panel,
-      data: {
-        ...livePanelFixture,
-        pinned: [],
-        followingGroups: livePanelFixture.allGroups.filter((g) => g.followed),
-      },
+      data: buildLivePanel(
+        matchFixtures.map((m) => ({ ...m, pinned: false })),
+        followTargetFixtures,
+        FIXTURE_NOW,
+      ),
     },
   },
 };
