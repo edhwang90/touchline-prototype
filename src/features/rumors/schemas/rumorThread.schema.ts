@@ -50,6 +50,8 @@ export const rumorReportSchema = z.object({
   /** The stage this report moved the deal to, or null when it didn't move it. */
   movedTo: z.enum(DEAL_STAGES).nullable(),
   claim: z.string().min(1),
+  /** The article the report comes from. http(s) only, since the timeline links to it. */
+  url: z.url({ protocol: /^https?$/ }),
 });
 
 /** A rumor thread: every report about one possible move. Services parse every row with this. */

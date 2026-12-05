@@ -4,6 +4,7 @@ import { followTargetFixtures } from '@/features/following';
 import { useRumorsStore } from '@/store';
 import { createQueryWrapper } from '@/test/renderWithProviders';
 import { FIXTURE_NOW, rumorThreadFixtures, threadFixture } from '../mocks/fixtures';
+import type { RumorReport } from '../types/rumors.types';
 import { type TrackerUi, buildTracker, summarizeThread, useRumorTracker } from './useRumorTracker';
 
 const summary = (id: string) => summarizeThread(threadFixture(id), FIXTURE_NOW, 'UTC');
@@ -29,10 +30,23 @@ describe('summarizeThread', () => {
     expect(summary('rt-keeper').confidence).toBe(5);
   });
 
-  it('takes the stage from the newest report that moved the deal', () => {
+  it('takes the stage from the furthest any report moved the deal', () => {
     expect(summary('rt-winger').stage).toBe('talks');
     expect(summary('rt-midfielder').stage).toBe('fee_agreed');
     expect(summary('rt-striker').stage).toBe('rumor');
+  });
+
+  it('keeps the stage when a later report only reaches an earlier one', () => {
+    const winger = threadFixture('rt-winger');
+    const stillInterested: RumorReport = {
+      ...winger.reports[0]!,
+      id: 'rr-winger-6',
+      publishedAt: '2026-11-28T16:30:00Z',
+      movedTo: 'interest',
+      claim: 'Liverpool still interested in the winger.',
+    };
+    const thread = { ...winger, reports: [stillInterested, ...winger.reports] };
+    expect(summarizeThread(thread, FIXTURE_NOW, 'UTC').stage).toBe('talks');
   });
 
   it('counts reports per week, oldest to newest, and today’s reports as new', () => {

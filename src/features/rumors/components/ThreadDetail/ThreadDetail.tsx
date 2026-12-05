@@ -1,3 +1,4 @@
+import { ExternalLink } from 'lucide-react';
 import { ClubCrest } from '@/components/shared/ClubCrest';
 import { useCrest } from '@/features/following';
 import { formatDayMonth, formatDaysAgo, formatLastSeen, formatStoryDate } from '@/utils';
@@ -164,7 +165,22 @@ export const ThreadDetail = ({ summary, now }: ThreadDetailProps) => {
                       </span>
                     )}
                   </div>
-                  <p className="thread-detail-claim">{report.claim}</p>
+                  <p className="thread-detail-claim">
+                    <a
+                      className="thread-detail-claim-link"
+                      href={report.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+                      {report.claim}
+                      <ExternalLink
+                        className="thread-detail-new-tab"
+                        size={14}
+                        aria-hidden="true"
+                      />
+                      <span className="visually-hidden"> (opens in a new tab)</span>
+                    </a>
+                  </p>
                 </div>
               </li>
             );

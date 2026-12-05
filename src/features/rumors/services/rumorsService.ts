@@ -46,6 +46,7 @@ export const toRumorThread = (row: ThreadRow): RumorThread => {
       stance: report.stance,
       movedTo: report.stage,
       claim: report.claim,
+      url: report.url,
     })),
   });
   return {

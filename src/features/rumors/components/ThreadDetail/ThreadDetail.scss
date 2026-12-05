@@ -331,6 +331,7 @@
 }
 
 .thread-detail-report-card {
+  position: relative; // holds the claim link's stretched click area
   flex: 1;
   min-width: 0;
   margin-bottom: 0.625rem;
@@ -419,4 +420,19 @@
   margin-top: 0.375rem;
   font-size: var(--text-md);
   line-height: 1.45;
+}
+
+// Stretches the claim link over the whole card, so a click anywhere opens the article.
+.thread-detail-claim-link::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+}
+
+// Right after the claim's last word, so it wraps with the text. The link's hidden text says
+// "opens in a new tab" to screen readers.
+.thread-detail-new-tab {
+  margin-left: var(--space-xs);
+  vertical-align: -2px;
+  color: var(--color-text-muted);
 }

@@ -17,7 +17,7 @@ export type ReportStance = RumorReport['stance'];
 /** A thread plus everything the tracker works out from its reports. */
 export interface ThreadSummary {
   thread: RumorThread;
-  /** Set by the newest report that moved the deal; "rumor" until one does. */
+  /** The furthest stage any report moved the deal to; "rumor" until one does. */
   stage: DealStage;
   /** 0–5, one decimal. Weighted by source ratings; 5 once the deal is confirmed. */
   confidence: number;

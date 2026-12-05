@@ -1,6 +1,7 @@
 [
   {
     "id": "rt-winger",
+    "player_id": 1001,
     "club": "Liverpool",
     "direction": "inbound",
     "transfer_window": "january",
@@ -16,6 +17,7 @@
         "stance": "supports",
         "stage": null,
         "claim": "Scouts reportedly watched the winger again in a midweek cup tie.",
+        "url": "https://transferblog.example/rr-winger-5",
         "created_at": "2026-11-28T14:05:00Z"
       },
       {
@@ -26,6 +28,7 @@
         "stance": "new_detail",
         "stage": "talks",
         "claim": "Initial talks held with the player’s agent; club yet to make a formal offer.",
+        "url": "https://nationalpaper.example/rr-winger-4",
         "created_at": "2026-11-26T09:30:00Z"
       },
       {
@@ -36,6 +39,7 @@
         "stance": "denies",
         "stage": null,
         "claim": "Selling club says no approach has been made.",
+        "url": "https://aggregator.example/rr-winger-3",
         "created_at": "2026-11-23T18:10:00Z"
       },
       {
@@ -46,6 +50,7 @@
         "stance": "supports",
         "stage": "interest",
         "claim": "Recruitment staff have the winger on a January shortlist.",
+        "url": "https://localpaper.example/rr-winger-2",
         "created_at": "2026-11-18T11:45:00Z"
       },
       {
@@ -56,12 +61,14 @@
         "stance": "supports",
         "stage": null,
         "claim": "First mention: Liverpool “monitoring” the winger.",
+        "url": "https://transferblog.example/rr-winger-1",
         "created_at": "2026-11-12T20:00:00Z"
       }
     ]
   },
   {
     "id": "rt-fullback",
+    "player_id": 1002,
     "club": "Real Madrid",
     "direction": "outbound",
     "transfer_window": "summer",
@@ -77,6 +84,7 @@
         "stance": "supports",
         "stage": null,
         "claim": "Contract talks have stalled over length of the new deal.",
+        "url": "https://nationalpaper.example/rr-fullback-3",
         "created_at": "2026-11-27T22:10:00Z"
       },
       {
@@ -87,6 +95,7 @@
         "stance": "supports",
         "stage": "interest",
         "claim": "Two clubs have asked to be kept informed.",
+        "url": "https://localpaper.example/rr-fullback-2",
         "created_at": "2026-11-24T13:20:00Z"
       },
       {
@@ -97,12 +106,14 @@
         "stance": "supports",
         "stage": null,
         "claim": "First mention: player open to a move next summer.",
+        "url": "https://transferblog.example/rr-fullback-1",
         "created_at": "2026-11-20T08:15:00Z"
       }
     ]
   },
   {
     "id": "rt-midfielder",
+    "player_id": 1003,
     "club": "Liverpool",
     "direction": "inbound",
     "transfer_window": "january",
@@ -118,6 +129,7 @@
         "stance": "fee_agreed",
         "stage": "fee_agreed",
         "claim": "Club statement: fee agreed with the selling club. Personal terms and a medical to follow.",
+        "url": "https://liverpool.example/rr-midfielder-9",
         "created_at": "2026-11-28T16:58:00Z"
       },
       {
@@ -128,6 +140,7 @@
         "stance": "confirms",
         "stage": null,
         "claim": "Manager confirms in his press conference that an offer has been made.",
+        "url": "https://liverpool.example/rr-midfielder-8",
         "created_at": "2026-11-27T13:10:00Z"
       },
       {
@@ -138,6 +151,7 @@
         "stance": "supports",
         "stage": "talks",
         "claim": "Clubs in advanced talks over a fee.",
+        "url": "https://localpaper.example/rr-midfielder-7",
         "created_at": "2026-11-25T19:40:00Z"
       },
       {
@@ -148,6 +162,7 @@
         "stance": "disputes",
         "stage": null,
         "claim": "Claims the player would prefer a move to Spain.",
+        "url": "https://aggregator.example/rr-midfielder-6",
         "created_at": "2026-11-22T19:15:00Z"
       },
       {
@@ -158,6 +173,7 @@
         "stance": "new_detail",
         "stage": null,
         "claim": "Asking price said to be around €40m, add-ons included.",
+        "url": "https://transferblog.example/rr-midfielder-5",
         "created_at": "2026-11-20T09:00:00Z"
       },
       {
@@ -168,6 +184,7 @@
         "stance": "supports",
         "stage": "interest",
         "claim": "Midfielder is the club’s top January target.",
+        "url": "https://nationalpaper.example/rr-midfielder-4",
         "created_at": "2026-11-16T10:05:00Z"
       },
       {
@@ -178,6 +195,7 @@
         "stance": "denies",
         "stage": null,
         "claim": "Selling club’s coach: “He is not for sale in January.”",
+        "url": "https://nationalpaper.example/rr-midfielder-3",
         "created_at": "2026-11-09T18:20:00Z"
       },
       {
@@ -188,6 +206,7 @@
         "stance": "supports",
         "stage": null,
         "claim": "Liverpool scouts have watched him in his last two games.",
+        "url": "https://transferblog.example/rr-midfielder-2",
         "created_at": "2026-11-05T14:00:00Z"
       },
       {
@@ -198,12 +217,14 @@
         "stance": "first_report",
         "stage": null,
         "claim": "Interest from Liverpool.",
+        "url": "https://aggregator.example/rr-midfielder-1",
         "created_at": "2026-11-02T21:30:00Z"
       }
     ]
   },
   {
     "id": "rt-striker",
+    "player_id": 1004,
     "club": "Real Madrid",
     "direction": "inbound",
     "transfer_window": "summer",
@@ -219,6 +240,7 @@
         "stance": "supports",
         "stage": null,
         "claim": "Club said to be compiling a striker shortlist.",
+        "url": "https://aggregator.example/rr-striker-2",
         "created_at": "2026-11-26T16:00:00Z"
       },
       {
@@ -229,12 +251,14 @@
         "stance": "supports",
         "stage": null,
         "claim": "First mention: summer striker search.",
+        "url": "https://transferblog.example/rr-striker-1",
         "created_at": "2026-11-25T12:00:00Z"
       }
     ]
   },
   {
     "id": "rt-brazil",
+    "player_id": 1005,
     "club": "Real Madrid",
     "direction": "inbound",
     "transfer_window": "summer",
@@ -250,6 +274,7 @@
         "stance": "supports",
         "stage": "talks",
         "claim": "Talks held with his club over a summer move.",
+        "url": "https://nationalpaper.example/rr-brazil-4",
         "created_at": "2026-11-28T11:15:00Z"
       },
       {
@@ -260,6 +285,7 @@
         "stance": "new_detail",
         "stage": null,
         "claim": "Release clause reported at €60m.",
+        "url": "https://transferblog.example/rr-brazil-3",
         "created_at": "2026-11-23T16:40:00Z"
       },
       {
@@ -270,6 +296,7 @@
         "stance": "supports",
         "stage": "interest",
         "claim": "Scouts watched him at the under-20 tournament.",
+        "url": "https://localpaper.example/rr-brazil-2",
         "created_at": "2026-11-16T19:05:00Z"
       },
       {
@@ -280,12 +307,14 @@
         "stance": "first_report",
         "stage": null,
         "claim": "Real Madrid interested in the teenage midfielder.",
+        "url": "https://aggregator.example/rr-brazil-1",
         "created_at": "2026-11-10T13:00:00Z"
       }
     ]
   },
   {
     "id": "rt-cb",
+    "player_id": 1006,
     "club": "Liverpool",
     "direction": "inbound",
     "transfer_window": "january",
@@ -301,6 +330,7 @@
         "stance": "supports",
         "stage": "interest",
         "claim": "Liverpool among the clubs tracking the centre-back.",
+        "url": "https://nationalpaper.example/rr-cb-3",
         "created_at": "2026-11-26T15:50:00Z"
       },
       {
@@ -311,6 +341,7 @@
         "stance": "disputes",
         "stage": null,
         "claim": "Player’s camp says he is happy in Germany.",
+        "url": "https://aggregator.example/rr-cb-2",
         "created_at": "2026-11-21T10:20:00Z"
       },
       {
@@ -321,12 +352,14 @@
         "stance": "first_report",
         "stage": null,
         "claim": "Liverpool scouts at his last two games.",
+        "url": "https://transferblog.example/rr-cb-1",
         "created_at": "2026-11-19T08:45:00Z"
       }
     ]
   },
   {
     "id": "rt-rmcb",
+    "player_id": 1007,
     "club": "Real Madrid",
     "direction": "inbound",
     "transfer_window": "summer",
@@ -342,6 +375,7 @@
         "stance": "supports",
         "stage": "interest",
         "claim": "Centre-back is on the summer shortlist.",
+        "url": "https://localpaper.example/rr-rmcb-3",
         "created_at": "2026-11-24T22:15:00Z"
       },
       {
@@ -352,6 +386,7 @@
         "stance": "new_detail",
         "stage": null,
         "claim": "His agent met club officials in Madrid.",
+        "url": "https://nationalpaper.example/rr-rmcb-2",
         "created_at": "2026-11-18T17:00:00Z"
       },
       {
@@ -362,12 +397,14 @@
         "stance": "first_report",
         "stage": null,
         "claim": "Real Madrid monitoring the defender.",
+        "url": "https://transferblog.example/rr-rmcb-1",
         "created_at": "2026-11-14T10:30:00Z"
       }
     ]
   },
   {
     "id": "rt-keeper",
+    "player_id": 1008,
     "club": "Liverpool",
     "direction": "outbound",
     "transfer_window": "january",
@@ -383,6 +420,7 @@
         "stance": "confirms",
         "stage": "signed",
         "claim": "Club statement: loan agreed until the end of the season.",
+        "url": "https://liverpool.example/rr-keeper-3",
         "created_at": "2026-11-27T18:45:00Z"
       },
       {
@@ -393,6 +431,7 @@
         "stance": "supports",
         "stage": "talks",
         "claim": "Two second-tier clubs in talks over a loan.",
+        "url": "https://localpaper.example/rr-keeper-2",
         "created_at": "2026-11-23T12:30:00Z"
       },
       {
@@ -403,12 +442,14 @@
         "stance": "first_report",
         "stage": null,
         "claim": "Academy goalkeeper could go out on loan in January.",
+        "url": "https://transferblog.example/rr-keeper-1",
         "created_at": "2026-11-17T09:10:00Z"
       }
     ]
   },
   {
     "id": "rt-rmloan",
+    "player_id": 1009,
     "club": "Real Madrid",
     "direction": "outbound",
     "transfer_window": "january",
@@ -424,6 +465,7 @@
         "stance": "denies",
         "stage": null,
         "claim": "Manager: “He stays. He is part of our plans.”",
+        "url": "https://realmadrid.example/rr-rmloan-2",
         "created_at": "2026-11-26T19:20:00Z"
       },
       {
@@ -434,12 +476,14 @@
         "stance": "first_report",
         "stage": null,
         "claim": "Winger could go on loan in January for more minutes.",
+        "url": "https://transferblog.example/rr-rmloan-1",
         "created_at": "2026-11-21T14:00:00Z"
       }
     ]
   },
   {
     "id": "rt-fwdexit",
+    "player_id": 1010,
     "club": "Liverpool",
     "direction": "outbound",
     "transfer_window": "summer",
@@ -455,6 +499,7 @@
         "stance": "supports",
         "stage": null,
         "claim": "Forward said to be weighing offers from abroad.",
+        "url": "https://aggregator.example/rr-fwdexit-2",
         "created_at": "2026-11-25T08:30:00Z"
       },
       {
@@ -465,6 +510,7 @@
         "stance": "first_report",
         "stage": null,
         "claim": "Contract talks yet to begin. An exit next summer is possible.",
+        "url": "https://transferblog.example/rr-fwdexit-1",
         "created_at": "2026-11-24T21:00:00Z"
       }
     ]

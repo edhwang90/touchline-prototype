@@ -1,8 +1,15 @@
 import { describe, expect, it } from 'vitest';
+import { ZodError } from 'zod';
 import { guestSession } from '@/features/auth';
-import { newsSourcesService } from '@/features/settings';
+import { newsSourceFixtures, newsSourcesService } from '@/features/settings';
 import { summarizeThread } from '../hooks/useRumorTracker';
-import { rumorsService } from './rumorsService';
+import threadRows from '../mocks/rumorThreads.json';
+import {
+  type ThreadWithReportsRow,
+  rumorsService,
+  toRumorThread,
+  withUserRatings,
+} from './rumorsService';
 
 const winger = async () => {
   const thread = (await rumorsService.getThreads()).find((t) => t.id === 'rt-winger');
@@ -12,6 +19,27 @@ const winger = async () => {
     confidence: summarizeThread(thread, new Date()).confidence,
   };
 };
+
+/** The winger thread, with its newest report linking to `url`. */
+const wingerLinkingTo = (url: string) => {
+  const row = (threadRows as ThreadWithReportsRow[])[0]!;
+  const [newest, ...rest] = row.rumor_reports;
+  return toRumorThread(
+    withUserRatings({ ...row, rumor_reports: [{ ...newest!, url }, ...rest] }, newsSourceFixtures),
+  );
+};
+
+describe('toRumorThread', () => {
+  it('keeps each report’s article link', () => {
+    const thread = wingerLinkingTo('https://transferblog.example/winger-again');
+    expect(thread.reports[0]?.url).toBe('https://transferblog.example/winger-again');
+  });
+
+  it('refuses a report link that isn’t http(s)', () => {
+    expect(() => wingerLinkingTo('javascript:alert(1)')).toThrow(ZodError);
+    expect(() => wingerLinkingTo('ftp://transferblog.example/winger')).toThrow(ZodError);
+  });
+});
 
 describe('rumorsService', () => {
   it('rates reports the user’s way, so their rating moves confidence, and never hides reports', async () => {

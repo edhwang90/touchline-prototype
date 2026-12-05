@@ -62,6 +62,18 @@ describe('ThreadDetail', () => {
     expect(reports[2]).toHaveTextContent('Denies');
   });
 
+  it('opens each report’s article in a new tab from its claim, and says so', () => {
+    renderDetail('rt-winger');
+    const timeline = screen.getByRole('region', { name: 'How it developed · newest first' });
+    expect(within(timeline).getAllByRole('link')).toHaveLength(5);
+    const link = within(timeline).getByRole('link', {
+      name: 'Selling club says no approach has been made. (opens in a new tab)',
+    });
+    expect(link).toHaveAttribute('href', 'https://aggregator.example/rr-winger-3');
+    expect(link).toHaveAttribute('target', '_blank');
+    expect(link).toHaveAttribute('rel', 'noopener noreferrer');
+  });
+
   it('shows full confidence once the deal is confirmed', () => {
     renderDetail('rt-midfielder');
     expect(screen.getByRole('img', { name: 'Confidence 5.0 out of 5' })).toBeInTheDocument();

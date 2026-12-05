@@ -2,6 +2,7 @@ import { useQuery } from '@tanstack/react-query';
 import { type FollowTarget, toCrest, useFollowTargets } from '@/features/following';
 import { useRumorsStore } from '@/store';
 import { calendarDaysFrom } from '@/utils';
+import { DEAL_STAGES } from '../schemas/rumorThread.schema';
 import { rumorsService } from '../services/rumorsService';
 import type {
   ClubChip,
@@ -24,6 +25,8 @@ const CONFIRMED: ReadonlySet<ReportStance> = new Set(['confirms', 'fee_agreed'])
 
 /**
  * Works out a thread's stage, confidence and report counts from its reports.
+ * The stage is the furthest any report moved the deal, so a later report that only says the club
+ * is still interested doesn't take a deal in talks back to interest.
  * Confidence is the average source rating, counting reports against the move as 0, so a
  * denial from a 5-star source costs more than one from a 1-star source. It is 5 once confirmed.
  */
@@ -43,7 +46,7 @@ export const summarizeThread = (
 
   return {
     thread,
-    stage: reports.find((r) => r.movedTo)?.movedTo ?? 'rumor',
+    stage: DEAL_STAGES.findLast((s) => reports.some((r) => r.movedTo === s)) ?? 'rumor',
     confidence: confirmed ? 5 : Math.round((supporting / reports.length) * 10) / 10,
     weeklyCounts: [weeksAgo(3), weeksAgo(2), weeksAgo(1), weeksAgo(0)],
     newCount: daysAgo.filter((d) => d === 0).length,
