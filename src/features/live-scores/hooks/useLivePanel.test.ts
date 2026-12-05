@@ -5,6 +5,7 @@ import { followTargetFixtures } from '@/features/following';
 import { useUiStore } from '@/store';
 import { createQueryWrapper } from '@/test/renderWithProviders';
 import { FIXTURE_NOW, matchFixtures } from '../mocks/fixtures';
+import type { Match } from '../types/liveScores.types';
 import { buildLivePanel, useLivePanel } from './useLivePanel';
 
 const build = (targets = followTargetFixtures) =>
@@ -91,6 +92,35 @@ describe('buildLivePanel', () => {
       ['Real Madrid', 'W'],
       ['Brentford', 'W'],
     ]);
+  });
+
+  it('lists a week and a half ahead in Next up and back in Results, on both tabs', () => {
+    const base = matchFixtures.find((m) => m.id === 'm-liv-bay');
+    if (!base) throw new Error('no m-liv-bay fixture');
+    const inDays = (id: string, days: number, status: Match['status']) => ({
+      ...base,
+      id,
+      status,
+      kickoffAt: new Date(FIXTURE_NOW.getTime() + days * 24 * 60 * 60 * 1000).toISOString(),
+    });
+    const panel = buildLivePanel(
+      [
+        ...matchFixtures,
+        inDays('in-10-days', 10, 'scheduled'),
+        inDays('in-11-days', 11, 'scheduled'),
+        inDays('10-days-ago', -10, 'finished'),
+        inDays('11-days-ago', -11, 'finished'),
+      ],
+      followTargetFixtures,
+      FIXTURE_NOW,
+    );
+    const ids = (list: { id: string }[]) => list.map((m) => m.id);
+    for (const tab of ['following', 'all'] as const) {
+      expect(ids(panel.nextUp[tab])).toContain('in-10-days');
+      expect(ids(panel.nextUp[tab])).not.toContain('in-11-days');
+      expect(ids(panel.results[tab])).toContain('10-days-ago');
+      expect(ids(panel.results[tab])).not.toContain('11-days-ago');
+    }
   });
 
   it('adds every match in a followed league on All matches, but no other league’s', () => {

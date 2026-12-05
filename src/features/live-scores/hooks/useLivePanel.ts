@@ -17,6 +17,9 @@ import { useLiveMatches, usePinMatch } from './useLiveMatches';
 /** Matches Next up and Results show before Show more. */
 export const PANEL_LIST_LIMIT = 3;
 
+/** How far Next up looks ahead and Results looks back, on both tabs: a week and a half. */
+const PANEL_WINDOW_MS = 10.5 * 24 * 60 * 60 * 1000;
+
 /** Element id of a live match in the panel, for the GOAL alert's "View match" to jump to. */
 export const matchAnchorId = (matchId: string) => `match-${matchId}`;
 
@@ -127,6 +130,8 @@ export const buildLivePanel = (
   const live = panel.filter(isLive);
   const unpinned = live.filter((m) => !m.pinned);
   const byKickoff = (a: PanelMatch, b: PanelMatch) => a.kickoffAt.localeCompare(b.kickoffAt);
+  // Milliseconds from now to kick-off: negative once it has kicked off.
+  const kickoffIn = (m: PanelMatch) => new Date(m.kickoffAt).getTime() - now.getTime();
 
   const changed = change && live.find((m) => m.id === change.matchId);
   let update: PanelUpdate | null = null;
@@ -148,11 +153,15 @@ export const buildLivePanel = (
     followingCount: live.filter(onTab.following).length,
     allGroups: group(unpinned.filter(onTab.all)),
     nextUp: byTab(
-      panel.filter((m) => m.status === 'scheduled' && new Date(m.kickoffAt) >= now).sort(byKickoff),
+      panel
+        .filter(
+          (m) => m.status === 'scheduled' && kickoffIn(m) >= 0 && kickoffIn(m) <= PANEL_WINDOW_MS,
+        )
+        .sort(byKickoff),
     ),
     results: byTab(
       panel
-        .filter((m) => m.status === 'finished')
+        .filter((m) => m.status === 'finished' && kickoffIn(m) >= -PANEL_WINDOW_MS)
         .sort((a, b) => byKickoff(b, a))
         .map((m) => ({ ...m, outcome: outcomeOf(m) })),
     ),
