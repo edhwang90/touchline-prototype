@@ -67,7 +67,7 @@ export const Empty: Story = {
       ...meta.args.panel,
       data: {
         ...livePanelFixture,
-        pinned: [],
+        pinned: { following: [], all: [] },
         followingGroups: [],
         followingCount: 0,
         nextUp: { following: [], all: [] },
@@ -82,7 +82,7 @@ export const AllMatchesEmpty: Story = {
     panel: {
       ...meta.args.panel,
       tab: 'all',
-      data: { ...livePanelFixture, allGroups: [] },
+      data: { ...livePanelFixture, allGroups: [], pinned: { following: [], all: [] } },
     },
   },
 };

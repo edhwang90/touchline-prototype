@@ -16,7 +16,7 @@ const meta = {
       </div>
     ),
   ],
-  args: { update, now: FIXTURE_NOW, onView: fn(), onDismiss: fn() },
+  args: { update, now: FIXTURE_NOW, onDismiss: fn() },
 } satisfies Meta<typeof GoalAlert>;
 
 export default meta;

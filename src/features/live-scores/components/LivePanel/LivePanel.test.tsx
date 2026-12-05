@@ -71,7 +71,8 @@ describe('LivePanel', () => {
       within(screen.getByRole('region', { name: 'Premier League' })).getByText('Following'),
     ).toBeInTheDocument();
     expect(screen.queryByRole('region', { name: 'Serie A' })).not.toBeInTheDocument();
-    expect(screen.getAllByRole('img', { name: 'A club you follow' })).toHaveLength(3);
+    // Liverpool's and Real Madrid's pinned matches are cards; Bayern's is a row.
+    expect(screen.getAllByRole('img', { name: 'A club you follow' })).toHaveLength(1);
     await userEvent.click(screen.getByRole('button', { name: 'Follow Bundesliga' }));
     expect(p.followLeague).toHaveBeenCalledWith('ft-bundesliga');
   });
@@ -87,7 +88,12 @@ describe('LivePanel', () => {
 
   it('says so on All matches when no match is on', () => {
     renderWithProviders(
-      <LivePanel panel={panel({ tab: 'all', data: { ...livePanelFixture, allGroups: [] } })} />,
+      <LivePanel
+        panel={panel({
+          tab: 'all',
+          data: { ...livePanelFixture, allGroups: [], pinned: { following: [], all: [] } },
+        })}
+      />,
     );
     expect(screen.getByText('No matches are on right now.')).toBeInTheDocument();
     expect(screen.getByRole('region', { name: 'Next up' })).toBeInTheDocument();
@@ -137,11 +143,9 @@ describe('LivePanel', () => {
     expect(card).toHaveClass('live-match-card-updated');
   });
 
-  it('dismisses the alert, and View match switches to Following first', async () => {
+  it('dismisses the alert from either button', async () => {
     const p = panel({ data: goalPanelFixture, tab: 'all' });
     renderWithProviders(<LivePanel panel={p} />);
-    await userEvent.click(screen.getByRole('link', { name: 'View match' }));
-    expect(p.setTab).toHaveBeenCalledWith('following');
     await userEvent.click(screen.getByRole('button', { name: 'Dismiss' }));
     await userEvent.click(screen.getByRole('button', { name: 'Dismiss update' }));
     expect(p.dismissUpdate).toHaveBeenCalledTimes(2);
@@ -150,12 +154,43 @@ describe('LivePanel', () => {
   it('only announces score changes in matches you don’t follow', () => {
     const base = goalPanelFixture.update;
     if (!base) throw new Error('fixture has no update');
-    const data = { ...goalPanelFixture, update: { ...base, alert: false } };
+    const data = {
+      ...goalPanelFixture,
+      update: { ...base, alert: { following: false, all: false } },
+    };
     renderWithProviders(<LivePanel panel={panel({ data })} />);
     expect(screen.queryByText('Goal')).not.toBeInTheDocument();
     expect(screen.getByRole('status')).toHaveTextContent(
       'Liverpool 2–1 Chelsea. Liverpool take the lead.',
     );
+  });
+
+  it('shows a match pinned on All matches there, with its GOAL alert, and not on Followed Clubs', () => {
+    const data = buildLivePanel(
+      matchFixtures.map((m) =>
+        m.id === 'm-avl-mci' ? { ...m, pinned: true, home: { ...m.home, score: 1 } } : m,
+      ),
+      followTargetFixtures,
+      FIXTURE_NOW,
+      { matchId: 'm-avl-mci', before: { home: 0, away: 0 }, receivedAt: FIXTURE_NOW.toISOString() },
+    );
+    const { unmount } = renderWithProviders(<LivePanel panel={panel({ tab: 'all', data })} />);
+    expect(screen.getByRole('heading', { name: 'Pinned · 3' })).toBeInTheDocument();
+    expect(screen.getByRole('article', { name: 'Aston Villa v Man City' })).toHaveClass(
+      'live-match-card-updated',
+    );
+    expect(screen.getByRole('link', { name: 'View match' })).toHaveAttribute(
+      'href',
+      '#match-m-avl-mci',
+    );
+    unmount();
+
+    renderWithProviders(<LivePanel panel={panel({ tab: 'following', data })} />);
+    expect(screen.getByRole('heading', { name: 'Pinned · 2' })).toBeInTheDocument();
+    expect(
+      screen.queryByRole('article', { name: 'Aston Villa v Man City' }),
+    ).not.toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: 'View match' })).not.toBeInTheDocument();
   });
 
   it('shows loading, and a retry on error', async () => {

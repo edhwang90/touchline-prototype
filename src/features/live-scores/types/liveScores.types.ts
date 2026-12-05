@@ -62,20 +62,26 @@ export interface PanelUpdate {
   scorer: 'home' | 'away' | null;
   /** e.g. "Liverpool take the lead". */
   summary: string;
-  /** Shown as the GOAL alert: a goal in a match you follow or pinned. Otherwise only announced. */
-  alert: boolean;
+  /**
+   * For each tab, whether it shows the GOAL alert: a goal in a pinned match or a followed club's
+   * match that the tab lists. Otherwise the change is only announced.
+   */
+  alert: Record<LiveTab, boolean>;
   receivedAt: string;
 }
 
 /** Everything the live panel lists. */
 export interface LivePanelData {
-  /** Pinned live matches, shown as cards on the Following tab. */
-  pinned: PanelMatch[];
-  /** Unpinned live matches you follow, by competition. */
+  /** Pinned live matches, shown as cards on top of each tab that lists them. */
+  pinned: Record<LiveTab, PanelMatch[]>;
+  /** Unpinned live matches of followed clubs, by competition. */
   followingGroups: MatchGroup[];
   /** Live matches on the Followed Clubs tab, pinned ones included. */
   followingCount: number;
-  /** Live matches of followed clubs and followed leagues, by competition, followed leagues first. */
+  /**
+   * Unpinned live matches of followed clubs and followed leagues, by competition, followed leagues
+   * first.
+   */
   allGroups: MatchGroup[];
   /** Fixtures to come, soonest first, for each tab: see `buildLivePanel`. */
   nextUp: Record<LiveTab, PanelMatch[]>;

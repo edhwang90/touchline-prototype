@@ -11,6 +11,16 @@ const build = (targets = followTargetFixtures) =>
   buildLivePanel(matchFixtures, targets, FIXTURE_NOW);
 const names = (matches: { home: { name: string }; away: { name: string } }[]) =>
   matches.map((m) => `${m.home.name} v ${m.away.name}`);
+// Aston Villa v Man City pinned, 1–0 just now: a followed league's match no followed club plays in.
+const avlPinnedGoal = (targets = followTargetFixtures) =>
+  buildLivePanel(
+    matchFixtures.map((m) =>
+      m.id === 'm-avl-mci' ? { ...m, pinned: true, home: { ...m.home, score: 1 } } : m,
+    ),
+    targets,
+    FIXTURE_NOW,
+    { matchId: 'm-avl-mci', before: { home: 0, away: 0 }, receivedAt: FIXTURE_NOW.toISOString() },
+  );
 // The mock follows, plus Bayern, whose live match isn't pinned and is in a league not followed.
 const withBayern = followTargetFixtures.map((t) =>
   t.id === 'ft-bayern' ? { ...t, followedAt: '2026-11-02T10:00:00Z' } : t,
@@ -19,7 +29,7 @@ const withBayern = followTargetFixtures.map((t) =>
 describe('buildLivePanel', () => {
   it('puts pinned matches on top and groups the rest of your clubs’ matches by league', () => {
     const panel = build(withBayern);
-    expect(names(panel.pinned)).toEqual(['Real Madrid v Sevilla', 'Liverpool v Chelsea']);
+    expect(names(panel.pinned.following)).toEqual(['Real Madrid v Sevilla', 'Liverpool v Chelsea']);
     expect(panel.followingGroups.map((g) => g.competition)).toEqual(['Bundesliga']);
     expect(names(panel.followingGroups[0]?.matches ?? [])).toEqual(['Bayern v Dortmund']);
     expect(panel.followingCount).toBe(3);
@@ -30,8 +40,25 @@ describe('buildLivePanel', () => {
     expect(build().followingGroups).toEqual([]);
   });
 
+  it('shows a pin as a card on each tab that lists its match, and not as a row', () => {
+    const panel = avlPinnedGoal();
+    expect(names(panel.pinned.all)).toEqual([
+      'Real Madrid v Sevilla',
+      'Liverpool v Chelsea',
+      'Aston Villa v Man City',
+    ]);
+    expect(names(panel.pinned.following)).toEqual(['Real Madrid v Sevilla', 'Liverpool v Chelsea']);
+    expect(panel.allGroups.flatMap((g) => g.matches).some((m) => m.pinned)).toBe(false);
+  });
+
   it('lists live matches in followed leagues only on All matches, in follow order', () => {
-    expect(build().allGroups.map((g) => [g.competition, g.followed])).toEqual([
+    // Unpinned, so every live match is a row in its league.
+    const panel = buildLivePanel(
+      matchFixtures.map((m) => ({ ...m, pinned: false })),
+      followTargetFixtures,
+      FIXTURE_NOW,
+    );
+    expect(panel.allGroups.map((g) => [g.competition, g.followed])).toEqual([
       ['Premier League', true],
       ['La Liga', true],
     ]);
@@ -44,7 +71,7 @@ describe('buildLivePanel', () => {
   });
 
   it('marks followed clubs and gives them their crest colour', () => {
-    const match = build().pinned.find((m) => m.id === 'm-liv-che');
+    const match = build().pinned.following.find((m) => m.id === 'm-liv-che');
     expect(match?.home).toMatchObject({ followed: true, crest: { code: 'LIV' } });
     expect(match?.away).toMatchObject({ followed: false, crest: { code: 'CHE' } });
     expect(match?.clock).toBe('58′');
@@ -100,7 +127,7 @@ describe('buildLivePanel', () => {
       expect(update(2, 1, { home: 1, away: 1 })).toMatchObject({
         scorer: 'home',
         summary: 'Liverpool take the lead',
-        alert: true,
+        alert: { following: true, all: true },
       });
       expect(update(3, 1, { home: 2, away: 1 })?.summary).toBe('Liverpool extend the lead');
       expect(update(2, 2, { home: 2, away: 1 })?.summary).toBe('Chelsea equalise');
@@ -111,8 +138,12 @@ describe('buildLivePanel', () => {
       expect(update(1, 1, { home: 2, away: 1 })).toMatchObject({
         scorer: null,
         summary: 'Score corrected to 1–1',
-        alert: false,
+        alert: { following: false, all: false },
       });
+    });
+
+    it('alerts for a goal in a pinned match only on the tabs that list it', () => {
+      expect(avlPinnedGoal().update?.alert).toEqual({ following: false, all: true });
     });
 
     it('does not alert for matches you don’t follow', () => {
@@ -121,14 +152,19 @@ describe('buildLivePanel', () => {
         before: { home: 0, away: 0 },
         receivedAt: FIXTURE_NOW.toISOString(),
       });
-      expect(panel.update).toMatchObject({ scorer: 'home', alert: false });
+      expect(panel.update).toMatchObject({
+        scorer: 'home',
+        alert: { following: false, all: false },
+      });
     });
   });
 
-  it('shows nothing under Following when nothing is followed', () => {
+  it('shows nothing, pins included, when nothing is followed', () => {
     const panel = build(followTargetFixtures.map((t) => ({ ...t, followedAt: null })));
+    expect(panel.pinned).toEqual({ following: [], all: [] });
     expect(panel.followingGroups).toEqual([]);
-    expect(panel.followingCount).toBe(2); // the two pinned matches stay
+    expect(panel.allGroups).toEqual([]);
+    expect(panel.followingCount).toBe(0);
     expect(panel.nextUp).toEqual({ following: [], all: [] });
     expect(panel.results).toEqual({ following: [], all: [] });
   });

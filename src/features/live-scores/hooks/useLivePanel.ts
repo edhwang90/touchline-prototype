@@ -58,9 +58,10 @@ const summarise = (
 
 /**
  * Sorts matches into what the live panel shows. Pure, so it's tested without React.
- * Followed Clubs lists pinned matches and followed clubs' matches. All matches lists, live and in
- * Next up and Results, followed clubs' matches and every match in a followed league.
- * A goal in a match on Followed Clubs becomes the GOAL alert; other score changes are only announced.
+ * Followed Clubs lists followed clubs' matches. All matches lists those and every match in a
+ * followed league. On each tab, the pinned matches it lists show as cards on top.
+ * A goal in a pinned or followed club's match becomes the GOAL alert on the tabs that list it;
+ * other score changes are only announced.
  */
 export const buildLivePanel = (
   matches: Match[],
@@ -114,36 +115,38 @@ export const buildLivePanel = (
         return followedAt(a).localeCompare(followedAt(b));
       });
 
-  const isFollowedMatch = (m: PanelMatch) =>
-    m.involvesFollowed || followed(m.competition, 'league');
-  const live = panel.filter(isLive);
-  const pinned = live.filter((m) => m.pinned);
-  const unpinnedFollowing = live.filter((m) => !m.pinned && m.involvesFollowed);
-  const byKickoff = (a: PanelMatch, b: PanelMatch) => a.kickoffAt.localeCompare(b.kickoffAt);
+  // What each tab lists, pinned or not, live or not.
+  const onTab: Record<LiveTab, (m: PanelMatch) => boolean> = {
+    following: (m) => m.involvesFollowed,
+    all: (m) => m.involvesFollowed || followed(m.competition, 'league'),
+  };
   const byTab = <T extends PanelMatch>(list: T[]): Record<LiveTab, T[]> => ({
-    following: list.filter((m) => m.involvesFollowed),
-    all: list.filter(isFollowedMatch),
+    following: list.filter(onTab.following),
+    all: list.filter(onTab.all),
   });
+  const live = panel.filter(isLive);
+  const unpinned = live.filter((m) => !m.pinned);
+  const byKickoff = (a: PanelMatch, b: PanelMatch) => a.kickoffAt.localeCompare(b.kickoffAt);
 
   const changed = change && live.find((m) => m.id === change.matchId);
   let update: PanelUpdate | null = null;
   if (change && changed) {
     const { scorer, summary } = summarise(changed, change);
-    const inFollowing = changed.pinned || unpinnedFollowing.includes(changed);
+    const alerts = scorer !== null && (changed.pinned || changed.involvesFollowed);
     update = {
       match: changed,
       scorer,
       summary,
-      alert: scorer !== null && inFollowing,
+      alert: { following: alerts && onTab.following(changed), all: alerts && onTab.all(changed) },
       receivedAt: change.receivedAt,
     };
   }
 
   return {
-    pinned,
-    followingGroups: group(unpinnedFollowing),
-    followingCount: pinned.length + unpinnedFollowing.length,
-    allGroups: group(live.filter(isFollowedMatch)),
+    pinned: byTab(live.filter((m) => m.pinned)),
+    followingGroups: group(unpinned.filter(onTab.following)),
+    followingCount: live.filter(onTab.following).length,
+    allGroups: group(unpinned.filter(onTab.all)),
     nextUp: byTab(
       panel.filter((m) => m.status === 'scheduled' && new Date(m.kickoffAt) >= now).sort(byKickoff),
     ),

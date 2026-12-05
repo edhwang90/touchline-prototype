@@ -47,7 +47,7 @@ export const goalPanelFixture: LivePanelData = buildLivePanel(
 /** Returns a panel match by id, e.g. "m-liv-che". */
 export const panelMatch = (id: string): PanelMatch => {
   const all = [
-    ...livePanelFixture.pinned,
+    ...livePanelFixture.pinned.all,
     ...livePanelFixture.allGroups.flatMap((g) => g.matches),
     ...livePanelFixture.nextUp.all,
     ...livePanelFixture.results.all,

@@ -8,13 +8,11 @@ import './GoalAlert.scss';
 export interface GoalAlertProps {
   update: PanelUpdate;
   now: Date;
-  /** Runs before the browser jumps to the match, e.g. to switch to the tab that shows it. */
-  onView: () => void;
   onDismiss: () => void;
 }
 
 /** The GOAL alert at the top of the live panel: new score, what it means, View match and Dismiss. */
-export const GoalAlert = ({ update, now, onView, onDismiss }: GoalAlertProps) => {
+export const GoalAlert = ({ update, now, onDismiss }: GoalAlertProps) => {
   const { match, scorer } = update;
   const score = (side: 'home' | 'away') => (
     <span className={side === scorer ? 'goal-alert-scored' : undefined}>
@@ -54,7 +52,7 @@ export const GoalAlert = ({ update, now, onView, onDismiss }: GoalAlertProps) =>
         {[match.competition, match.venue, update.summary].filter(Boolean).join(' · ')}
       </p>
       <div className="goal-alert-actions">
-        <a className="goal-alert-view" href={`#${matchAnchorId(match.id)}`} onClick={onView}>
+        <a className="goal-alert-view" href={`#${matchAnchorId(match.id)}`}>
           View match
         </a>
         <button type="button" className="goal-alert-dismiss" onClick={onDismiss}>

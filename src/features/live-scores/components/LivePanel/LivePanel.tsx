@@ -1,12 +1,16 @@
 import { Pin } from 'lucide-react';
 import { useId } from 'react';
-import { flushSync } from 'react-dom';
 import { ClubCrest } from '@/components/shared/ClubCrest';
 import { Button, Tabs } from '@/components/ui';
 import type { LiveTab } from '@/store';
 import { formatKickoff, formatStoryDate } from '@/utils';
-import { type LivePanelState, PANEL_LIST_LIMIT, type PanelList } from '../../hooks/useLivePanel';
-import type { MatchGroup, PanelMatch } from '../../types/liveScores.types';
+import {
+  type LivePanelState,
+  matchAnchorId,
+  PANEL_LIST_LIMIT,
+  type PanelList,
+} from '../../hooks/useLivePanel';
+import type { MatchGroup } from '../../types/liveScores.types';
 import { GoalAlert } from '../GoalAlert';
 import { LiveMatchCard } from '../LiveMatchCard';
 import { LiveMatchRow } from '../LiveMatchRow';
@@ -29,11 +33,34 @@ const GroupHeading = ({ group, suffix }: { group: MatchGroup; suffix: string }) 
   );
 };
 
+/** The selected tab's pinned matches as cards, with the one that just scored highlighted. */
+const PinnedCards = ({ panel }: LivePanelProps) => {
+  const pinned = panel.data.pinned[panel.tab];
+  const { update } = panel.data;
+  if (pinned.length === 0) return null;
+
+  return (
+    <section className="live-panel-section" aria-labelledby="live-panel-pinned">
+      <h3 id="live-panel-pinned" className="live-panel-pinned-title">
+        <Pin size={12} aria-hidden="true" fill="currentColor" />
+        Pinned · {pinned.length}
+      </h3>
+      <div className="live-panel-cards">
+        {pinned.map((match) => (
+          <LiveMatchCard
+            key={match.id}
+            match={match}
+            onTogglePin={() => panel.togglePin(match)}
+            scorer={update?.alert[panel.tab] && update.match.id === match.id ? update.scorer : null}
+          />
+        ))}
+      </div>
+    </section>
+  );
+};
+
 const FollowingTab = ({ panel }: LivePanelProps) => {
-  const { pinned, followingGroups, followingCount, update } = panel.data;
-  const togglePin = (match: PanelMatch) => () => panel.togglePin(match);
-  const scorerIn = (match: PanelMatch) =>
-    update?.alert && update.match.id === match.id ? update.scorer : null;
+  const { pinned, followingGroups, followingCount } = panel.data;
 
   if (followingCount === 0) {
     return <p className="live-panel-hint">None of your clubs are playing right now.</p>;
@@ -44,34 +71,21 @@ const FollowingTab = ({ panel }: LivePanelProps) => {
       <p className="live-panel-hint">
         Pinned matches stay on top. Everything else is grouped by league.
       </p>
-      {pinned.length > 0 && (
-        <section className="live-panel-section" aria-labelledby="live-panel-pinned">
-          <h3 id="live-panel-pinned" className="live-panel-pinned-title">
-            <Pin size={12} aria-hidden="true" fill="currentColor" />
-            Pinned · {pinned.length}
-          </h3>
-          <div className="live-panel-cards">
-            {pinned.map((match) => (
-              <LiveMatchCard
-                key={match.id}
-                match={match}
-                onTogglePin={togglePin(match)}
-                scorer={scorerIn(match)}
-              />
-            ))}
-          </div>
-        </section>
-      )}
+      <PinnedCards panel={panel} />
       <div className="live-panel-groups">
         {followingGroups.map((group) => (
           <section key={group.competition} aria-label={group.competition}>
             <GroupHeading
               group={group}
-              suffix={`${group.matches.length} ${pinned.length > 0 ? 'more ' : ''}live`}
+              suffix={`${group.matches.length} ${pinned.following.length > 0 ? 'more ' : ''}live`}
             />
             <ul className="live-panel-box">
               {group.matches.map((match) => (
-                <LiveMatchRow key={match.id} match={match} onTogglePin={togglePin(match)} />
+                <LiveMatchRow
+                  key={match.id}
+                  match={match}
+                  onTogglePin={() => panel.togglePin(match)}
+                />
               ))}
             </ul>
           </section>
@@ -82,12 +96,13 @@ const FollowingTab = ({ panel }: LivePanelProps) => {
 };
 
 const AllTab = ({ panel }: LivePanelProps) => {
-  if (panel.data.allGroups.length === 0) {
+  if (panel.data.allGroups.length === 0 && panel.data.pinned.all.length === 0) {
     return <p className="live-panel-hint">No matches are on right now.</p>;
   }
 
   return (
     <>
+      <PinnedCards panel={panel} />
       <div className="live-panel-groups">
         {panel.data.allGroups.map((group) => (
           <section key={group.competition} aria-label={group.competition}>
@@ -107,7 +122,7 @@ const AllTab = ({ panel }: LivePanelProps) => {
             </div>
             <ul className="live-panel-box">
               {group.matches.map((match) => (
-                <li key={match.id} className="live-panel-all-row">
+                <li key={match.id} id={matchAnchorId(match.id)} className="live-panel-all-row">
                   <span className="live-panel-clock">{match.clock}</span>
                   <span className="live-panel-all-teams">
                     {[match.home, match.away].map((side) => (
@@ -272,16 +287,15 @@ export const LivePanel = ({ panel }: LivePanelProps) => {
           <span className="live-panel-date">{formatStoryDate(panel.today).day}</span>
         </div>
         <div role="status" aria-live="polite" aria-atomic="true">
-          {update?.alert && (
+          {/* Only on a tab that lists the match, so View match jumps to it on this tab. */}
+          {update?.alert[panel.tab] && (
             <GoalAlert
               update={update}
               now={new Date(panel.today)}
-              // The match is only on the Following tab; render it before the browser jumps to it.
-              onView={() => flushSync(() => panel.setTab('following'))}
               onDismiss={panel.dismissUpdate}
             />
           )}
-          {update && !update.alert && (
+          {update && !update.alert[panel.tab] && (
             <span className="visually-hidden">
               {update.match.home.name} {update.match.home.score ?? 0}–{update.match.away.score ?? 0}{' '}
               {update.match.away.name}. {update.summary}.
