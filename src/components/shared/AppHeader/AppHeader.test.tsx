@@ -11,10 +11,7 @@ describe('AppHeader', () => {
     const nav = screen.getByRole('navigation', { name: 'Main' });
     expect(nav).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Home' })).toHaveAttribute('href', '/');
-    // The Rumor tracker link is commented out in AppHeader for now. Uncomment this with it, and
-    // drop the check below.
-    // expect(screen.getByRole('link', { name: 'Rumor tracker' })).toHaveAttribute('href', '/rumors');
-    expect(screen.queryByRole('link', { name: 'Rumor tracker' })).not.toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Rumor tracker' })).toHaveAttribute('href', '/rumors');
     expect(screen.getByRole('link', { name: 'Settings' })).toHaveAttribute('href', '/settings');
   });
 
@@ -36,8 +33,11 @@ describe('AppHeader', () => {
   });
 
   it('marks the current page', () => {
-    renderWithProviders(<AppHeader updated={UPDATED} />, { route: '/settings' });
-    expect(screen.getByRole('link', { name: 'Settings' })).toHaveAttribute('aria-current', 'page');
+    renderWithProviders(<AppHeader updated={UPDATED} />, { route: '/rumors' });
+    expect(screen.getByRole('link', { name: 'Rumor tracker' })).toHaveAttribute(
+      'aria-current',
+      'page',
+    );
     expect(screen.getByRole('link', { name: 'Home' })).not.toHaveAttribute('aria-current');
   });
 });

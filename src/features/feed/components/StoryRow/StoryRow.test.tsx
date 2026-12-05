@@ -31,12 +31,9 @@ describe('StoryRow', () => {
     ).toBeInTheDocument();
   });
 
-  it('has no "Track rumor" link while the rumor tracker is hidden', () => {
+  it('links rumors to the rumor tracker', () => {
     renderRow('rumor');
-    // "Track rumor →" is commented out in StoryRow for now. Uncomment this with it, and drop the
-    // check below.
-    // expect(screen.getByRole('link', { name: 'Track rumor →' })).toHaveAttribute('href', '/rumors');
-    expect(screen.queryByRole('link', { name: 'Track rumor →' })).not.toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Track rumor →' })).toHaveAttribute('href', '/rumors');
   });
 
   it('opens the story in a new tab from its headline, and says so', () => {

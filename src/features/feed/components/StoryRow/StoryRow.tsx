@@ -1,7 +1,7 @@
 import { ExternalLink } from 'lucide-react';
-//import { Link } from 'react-router';
+import { Link } from 'react-router';
 import { ClubCrest } from '@/components/shared/ClubCrest';
-//import { PATHS } from '@/config/paths';
+import { PATHS } from '@/config/paths';
 import { useCrest } from '@/features/following';
 import { formatStoryDate } from '@/utils';
 import type { Story, StoryType } from '../../types/feed.types';
@@ -72,11 +72,11 @@ export const StoryRow = ({ story, fresh = false }: StoryRowProps) => {
           <span className="story-row-rating" aria-hidden="true">
             {rating}/5
           </span>
-          {/* {story.type === 'rumor' && (
+          {story.type === 'rumor' && (
             <Link className="story-row-track" to={PATHS.rumors}>
               Track rumor →
             </Link>
-          )} */}
+          )}
         </p>
       </div>
     </li>
