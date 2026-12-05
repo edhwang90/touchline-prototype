@@ -96,11 +96,12 @@ export default {
     let competitions: Synced[];
     if (live) {
       // One request for yesterday's and today's matches in every competition, so a run adds at
-      // most 1 to the 6 the 3-hourly sync makes, under the free tier's 10 a minute.
+      // most 1 to the 6 the 3-hourly sync makes, under the free tier's 10 a minute. dateTo is
+      // excluded (football-data.org's v4 changelog), so it's tomorrow.
       try {
         const codes = Object.keys(COMPETITIONS).join(',');
         const matches = await get(
-          `/matches?competitions=${codes}&dateFrom=${day(-1)}&dateTo=${day(0)}`,
+          `/matches?competitions=${codes}&dateFrom=${day(-1)}&dateTo=${day(1)}`,
         );
         competitions = Object.entries(COMPETITIONS).map(([code, competition]) => ({
           competition,
