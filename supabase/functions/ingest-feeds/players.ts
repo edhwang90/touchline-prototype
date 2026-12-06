@@ -110,6 +110,12 @@ const COMPARED = /(?:\b[Tt]han|\b[Tt]he\s+[Nn]ext|['"][Nn]ext)\s+(?:\p{Lu}[\p{L}
 // An opening aside, naming players the story isn't about: "Forget Richarlison: Man Utd Discuss Deal
 // to Sign Ivan Toney Instead", "Mix of Odegaard and De Bruyne: Arsenal Eyeing 27 G/A Star".
 const ASIDE = /^[\s'"]*(?:[Ff]orget|[Mm]ix\s+[Oo]f)\s[^:]*:/u;
+// The text around a player the story names as the one to replace or back up, not the one it's
+// about: "to replace Kane", "an upgrade on Solanke", "a Díaz backup", "Van Dijk's successor".
+const REPLACED_BEFORE =
+  /(?:\b[Rr]eplac(?:e|es|ing)|\b[Rr]eplacement\s+for|\b[Uu]pgrade\s+on|\b[Cc]over\s+for|\b[Ss]uccessor\s+to|\b[Aa]lternative\s+to|\b[Ii]nstead\s+of|\b[Bb]ack-?up\s+(?:for|to)|\b[Dd]eputy\s+(?:for|to)|\b[Uu]nderstudy\s+to)\s+(?:\p{Lu}[\p{L}'-]*\s+)?$/u;
+const REPLACED_AFTER =
+  /^(?:['’]s)?\s+(?:[Rr]eplacement|[Bb]ack-?up|[Ss]uccessor|[Uu]nderstudy|[Hh]eir|[Aa]lternative|[Dd]eputy|[Ss]tand-in)\b/u;
 
 // What naming a player is worth, and what a story's player needs (see PlayerIndex.find).
 const HEADLINE_SCORE = 1;
@@ -197,8 +203,15 @@ export const createPlayerIndex = (players: Player[], targets: CatalogTarget[]): 
     const found: Mention[] = [];
     for (const match of folded.matchAll(matcher)) {
       const before = folded.slice(0, match.index);
-      if (match.index < asideEnd || COMPARED.test(before)) continue;
       const after = folded.slice(match.index + match[0].length);
+      if (
+        match.index < asideEnd ||
+        COMPARED.test(before) ||
+        REPLACED_BEFORE.test(before) ||
+        REPLACED_AFTER.test(after)
+      ) {
+        continue;
+      }
       const previous = /([\p{L}\p{N}'.-]+)\s+$/u.exec(before)?.[1] ?? null;
       const capitalizedBefore =
         previous !== null && CAPITALIZED.test(previous) && !/'s?$/.test(previous);

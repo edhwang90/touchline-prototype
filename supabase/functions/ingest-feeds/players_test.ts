@@ -159,6 +159,20 @@ Deno.test('a player the headline only compares someone to is not who it is about
   );
 });
 
+Deno.test('a player the story would replace or back up is not who it is about', () => {
+  equal(find('Saliba replacement: Arsenal eye Raum'), 14);
+  equal(find('Liverpool plan to replace Van Dijk with Calafiori'), 26);
+  equal(find('Arsenal begin search for a Saliba backup'), 'unmatched');
+  // In the article too: Endrick, named first, would win the tie.
+  equal(
+    find(
+      'Real Madrid scout Abraham as Endrick replacement',
+      'Real Madrid want a replacement for Endrick and have sent scouts to watch Tammy Abraham.',
+    ),
+    15,
+  );
+});
+
 Deno.test('players in an opening "Forget …:" or "Mix of …:" aside are not who it is about', () => {
   equal(
     find('Mix of Odegaard and De Bruyne: Arsenal Eyeing 27 G/A Star in Bargain Move'),
