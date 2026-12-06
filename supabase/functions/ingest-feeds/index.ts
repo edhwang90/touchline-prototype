@@ -1,8 +1,8 @@
 // Reads every news_sources feed, tags each item with a club and competition from follow_targets,
 // classifies it, and writes stories. Then it reads one club's squad from API-Football, reads the
-// opening paragraphs of new stories' articles to settle their types, and groups rumor and transfer
-// stories that name a known player into rumor threads. pg_cron calls it every 15 minutes (see the
-// ingest_feeds migration).
+// opening and closing paragraphs of new stories' articles to settle their types, and groups rumor
+// and transfer stories that name a known player into rumor threads. pg_cron calls it every 15
+// minutes (see the ingest_feeds migration).
 // Only the cron job can run it: withSupabase refuses any call without the project's "cron" secret
 // key in its apikey header (Supabase's documented setup for scheduled functions).
 import { type SupabaseContext, withSupabase } from 'npm:@supabase/server@1';
@@ -244,9 +244,9 @@ const syncRumors = async (
   return { reports: inserted, threads: created + updates.length, unmatched, ambiguous };
 };
 
-// Reads the opening paragraphs of the newest stories' articles that no run has read, settles each
-// story's type from its article, and builds the rumor and transfer stories' reports from the same
-// paragraphs. Nothing from an article is stored, so each story is checked once (`checked_at`).
+// Reads the opening and closing paragraphs of the newest stories' articles that no run has read,
+// settles each story's type from its article, and builds the rumor and transfer stories' reports
+// from the same paragraphs. Nothing from an article is stored, so each story is checked once (`checked_at`).
 // Rumors and transfers wait until every club's squad has loaded once: matching while squads load
 // would give a story to whichever named player's club loaded first.
 const checkStories = async (

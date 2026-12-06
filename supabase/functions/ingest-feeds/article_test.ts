@@ -21,14 +21,45 @@ Deno.test('without a marked body, it starts at the first article element', () =>
   deepStrictEqual(leadOf(`<main>${para(LONG_A)}</main>`), [LONG_A]);
 });
 
-Deno.test('short paragraphs and boilerplate are skipped, and at most four are kept', () => {
-  const signup =
-    'Join The Club for quick access. Enter your email below and we will send you our newsletter every morning.';
-  const html = `<div id="article-body">${para('By Charles Watts')}${para(signup)}${[1, 2, 3, 4, 5]
-    .map((n) => para(`${n}. ${LONG_A}`))
-    .join('')}</div>`;
+Deno.test(
+  'short paragraphs and boilerplate are skipped, and the first four and last three kept',
+  () => {
+    const signup =
+      'Join The Club for quick access. Enter your email below and we will send you our newsletter every morning.';
+    const readNext =
+      'READ NEXT: The Premier League legend you will not believe went 007 after record-breaking transfer';
+    const html = `<div id="article-body">${para('By Charles Watts')}${para(signup)}${[
+      1, 2, 3, 4, 5, 6, 7, 8, 9,
+    ]
+      .map((n) => para(`${n}. ${LONG_A}`))
+      .join('')}${para(readNext)}</div>`;
+    deepStrictEqual(
+      leadOf(html),
+      [1, 2, 3, 4, 7, 8, 9].map((n) => `${n}. ${LONG_A}`),
+    );
+  },
+);
+
+Deno.test('the last paragraphs are the body’s, not the comments or stories after it', () => {
+  const body = [1, 2, 3, 4, 5, 6].map((n) => `<div class="block">${para(`${n}. ${LONG_A}`)}</div>`);
+  const after = `<section class="comments">${para(LONG_B)}</section>`;
+  const page = `<article><div class="entry-content">${body.join('')}</div>${para(LONG_B)}</article>`;
+  deepStrictEqual(
+    leadOf(page + after),
+    [1, 2, 3, 4, 5, 6].map((n) => `${n}. ${LONG_A}`),
+  );
+  // A short body has no tail, and its paragraphs aren't repeated.
+  deepStrictEqual(leadOf(`<article>${para(LONG_A)}${para(LONG_B)}</article>`), [LONG_A, LONG_B]);
+});
+
+Deno.test('a page cut off before its body closes gives its opening paragraphs only', () => {
+  const html = `<article>${[1, 2, 3, 4, 5, 6].map((n) => para(`${n}. ${LONG_A}`)).join('')}`;
   deepStrictEqual(
     leadOf(html),
+    [1, 2, 3, 4].map((n) => `${n}. ${LONG_A}`),
+  );
+  deepStrictEqual(
+    leadOf(`<main>${[1, 2, 3, 4, 5].map((n) => para(`${n}. ${LONG_A}`)).join('')}</main>`),
     [1, 2, 3, 4].map((n) => `${n}. ${LONG_A}`),
   );
 });
