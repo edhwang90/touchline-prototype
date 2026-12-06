@@ -21,6 +21,7 @@ import { createPlayerIndex, type Player, type PlayerMatch } from './players.ts';
 import {
   buildReports,
   type DealStage,
+  GAME_WINDOW_MS,
   draftKey,
   parseRows,
   stanceOf,
@@ -74,7 +75,7 @@ const readAll = async (path: string): Promise<unknown[]> => {
 };
 
 const since = new Date(Date.now() - 14 * 24 * 60 * 60 * 1000).toISOString();
-const [storyRows, targetRows, squadRows, playerRows] = await Promise.all([
+const [storyRows, targetRows, squadRows, playerRows, matchRows] = await Promise.all([
   readAll(
     'stories?select=url,type,headline,club,published_at,source_id&type=in.(rumor,transfer)' +
       `&published_at=gte.${encodeURIComponent(since)}&url=not.is.null&order=id`,
@@ -82,7 +83,22 @@ const [storyRows, targetRows, squadRows, playerRows] = await Promise.all([
   read('follow_targets?select=name,kind,detail'),
   readAll('club_squads?select=club,api_football_id,synced_at&order=club'),
   readAll('players?select=id,name,club&order=id'),
+  readAll(
+    'matches?select=home_team,away_team,kickoff_at' +
+      `&kickoff_at=gte.${encodeURIComponent(new Date(Date.parse(since) - GAME_WINDOW_MS).toISOString())}&order=id`,
+  ),
 ]);
+// Each club's kickoffs, as index.ts reads them.
+const kickoffs = new Map<string, number[]>();
+for (const { home_team, away_team, kickoff_at } of parseRows('matches', matchRows, {
+  home_team: 'string',
+  away_team: 'string',
+  kickoff_at: 'string',
+})) {
+  for (const team of [home_team, away_team]) {
+    kickoffs.set(team, [...(kickoffs.get(team) ?? []), Date.parse(kickoff_at)]);
+  }
+}
 const stories = parseRows('stories', storyRows, {
   url: 'string',
   type: 'string',
@@ -161,7 +177,7 @@ const isNews = (story: (typeof withLeads)[number]) =>
 const asNews = withLeads.filter(isNews);
 const rumorStories = withLeads.filter((story) => !isNews(story));
 const matchStart = performance.now();
-const { drafts, unmatched, ambiguous } = buildReports(rumorStories, index);
+const { drafts, news, unmatched, ambiguous } = buildReports(rumorStories, index, kickoffs);
 const matchMs = performance.now() - matchStart;
 const threads = toThreadRows(drafts, index);
 const reportsByThread = Map.groupBy(drafts, draftKey);
@@ -190,6 +206,15 @@ console.log(
   `Matched ${drafts.length} (${share(drafts.length)}), unmatched ${unmatched} (${share(unmatched)}), ` +
     `ambiguous ${ambiguous} (${share(ambiguous)}), threads ${threads.length}`,
 );
+// Stories index.ts makes news once their players are known.
+for (const [why, group] of Map.groupBy(news, (story) => story.why)) {
+  console.log(`
+News, ${why} (${group.length} of ${rumorStories.length})`);
+  for (const { url } of group) {
+    const story = rumorStories.find((story) => story.url === url)!;
+    console.log(`    ${story.published_at.slice(0, 10)} ${story.club} | ${story.headline}`);
+  }
+}
 
 const day = (iso: string) => iso.slice(0, 10);
 const quote = (lead: string[]) =>

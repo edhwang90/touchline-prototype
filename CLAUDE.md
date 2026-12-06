@@ -267,6 +267,11 @@ Page/Component → query hook (useQuery/useMutation) → service → supabase | 
   * A transfer: the opening paragraph says a move is done ("has signed", "here we go"), in a sentence with no rumor wording.
   * A rumor: when the headline says rumor, a sentence of the article with sure rumor wording ("interest", "linked", "scouts"), or with everyday wording ("talks", "keen", "approach") beside a move. Otherwise, rumor wording beside a move in the opening paragraph, or in two such sentences further down.
   * Else news.
+  * Once every club's squad has loaded, a rumor or transfer is news (`NewsReason`, with no report) when:
+    * it names no known player, in its headline and the paragraphs read;
+    * it's about a club's game: it says "performance", names one catalog club and only that club's players, and came out within 3 days of that club's game in `matches`, before or after;
+    * it's about a club's own players: it says "return", "performance" or "rating" (those words exactly), and names one catalog club and only that club's players;
+    * or it's about a new contract for a player in the story club's squad: the headline says he signs a new deal, extends his contract, commits his future or gets a contract extension, or the opening paragraph says he has.
   * Articles are read with a plain paragraph reader, not Mozilla's Readability: on live pages it found the same opening paragraphs at a fraction of the CPU, and Readability would add two dependencies. The closing paragraphs are the last ones before the element that holds the article body closes (found by counting nested tags), so comments, bios and related stories after it don't count. A page with no such element, or cut off before it closes, gives its opening paragraphs only. Google News was removed as a source, because its links open Google's redirect pages, not the articles.
 * The catalog of clubs and leagues is the big five leagues and the Champions League for the current season, with every club in them, including Champions League clubs from other leagues. It's loaded by migration, from each competition's Wikipedia season page.
 * Crests: every club's crest is indigo and every league's is green. The colour comes from the kind, so no club or league has its own. The Everything item in the Following rail stays grey.

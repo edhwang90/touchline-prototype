@@ -103,7 +103,7 @@ Deno.test('an unabbreviated name matches whole, and by its distinctive words', (
   equal(find('Alisson weighs Liverpool future'), 4);
   equal(find('Real Madrid open to offers for Vinicius'), 6);
   // "Júnior" is a suffix, not a name of its own.
-  equal(find('Junior winger joins Everton'), 'unmatched');
+  equal(find('Junior winger joins Everton'), 'nobody');
 });
 
 Deno.test('matching folds diacritics', () => {
@@ -142,13 +142,13 @@ Deno.test('the first player named wins', () => {
 Deno.test('a player the headline only compares someone to is not who it is about', () => {
   equal(
     find("Liverpool have signed 'next Virgil van Dijk' who's 'more ready' than William Saliba"),
-    'unmatched',
+    'nobody',
   );
   equal(
     find(
       "Manchester United in talks for 'the next Riccardo Calafiori' to be Mauricio Pochettino's first signing: report",
     ),
-    'unmatched',
+    'nobody',
   );
   // A bare "next" is the player's own next move.
   equal(
@@ -162,7 +162,7 @@ Deno.test('a player the headline only compares someone to is not who it is about
 Deno.test('a player the story would replace or back up is not who it is about', () => {
   equal(find('Saliba replacement: Arsenal eye Raum'), 14);
   equal(find('Liverpool plan to replace Van Dijk with Calafiori'), 26);
-  equal(find('Arsenal begin search for a Saliba backup'), 'unmatched');
+  equal(find('Arsenal begin search for a Saliba backup'), 'nobody');
   // In the article too: Endrick, named first, would win the tie.
   equal(
     find(
@@ -176,9 +176,9 @@ Deno.test('a player the story would replace or back up is not who it is about', 
 Deno.test('players in an opening "Forget …:" or "Mix of …:" aside are not who it is about', () => {
   equal(
     find('Mix of Odegaard and De Bruyne: Arsenal Eyeing 27 G/A Star in Bargain Move'),
-    'unmatched',
+    'nobody',
   );
-  equal(find('Forget Richarlison: Man Utd Discuss Deal to Sign Ivan Toney Instead'), 'unmatched');
+  equal(find('Forget Richarlison: Man Utd Discuss Deal to Sign Ivan Toney Instead'), 'nobody');
   // A player named after the aside still counts.
   equal(find('Forget Richarlison: Napoli move for Calafiori'), 26);
 });
@@ -186,13 +186,13 @@ Deno.test('players in an opening "Forget …:" or "Mix of …:" aside are not wh
 Deno.test('in a Title Case headline only full names count', () => {
   // "Green" follows a capitalized word, so it isn't J. Green; Kevin Schade is a full name.
   equal(find('Arsenal Get Green Light to Sign Kevin Schade as Contract Decision Made'), 9);
-  equal(find('Shaw Upgrade Latest: Man Utd Target January Move For Raum'), 'unmatched');
+  equal(find('Shaw Upgrade Latest: Man Utd Target January Move For Raum'), 'nobody');
   equal(find('Arsenal Dealt Blow in Race For Endrick as European Giants Take Lead'), 5);
 });
 
 Deno.test('a surname inside another proper name is not the player', () => {
-  equal(find('Away fans fill Old Trafford for the cup tie'), 'unmatched');
-  equal(find('Spurs fans return to White Hart Lane for a farewell'), 'unmatched');
+  equal(find('Away fans fill Old Trafford for the cup tie'), 'nobody');
+  equal(find('Spurs fans return to White Hart Lane for a farewell'), 'nobody');
   equal(
     find('Man Utd transfer news: David Raum reacts to RB Leipzig offer to stop Old Trafford move'),
     14,
@@ -205,7 +205,7 @@ Deno.test('a word of a catalog name is not a first name', () => {
     find(
       'Cesc Fabregas, Sol Campbell join Premier League Hall of Fame: Ninth ex-Arsenal players in exclusive club',
     ),
-    'unmatched',
+    'nobody',
   );
   equal(
     find(
@@ -220,12 +220,12 @@ Deno.test('a possessive before the surname still leaves it standing alone', () =
 });
 
 Deno.test('surnames that are everyday words need the first name to open a headline', () => {
-  equal(find('Young winger joins Everton on loan'), 'unmatched');
+  equal(find('Young winger joins Everton on loan'), 'nobody');
   equal(find('Green light for Arsenal to sign Schade'), 9);
   equal(find('Declan Rice signs new Arsenal deal'), 11);
   // Elsewhere, case tells them apart.
   equal(find('Arsenal boosted as Rice commits his future'), 11);
-  equal(find('Arsenal eye rice-farming investor'), 'unmatched');
+  equal(find('Arsenal eye rice-farming investor'), 'nobody');
   // A surname that isn't an everyday word can open a headline.
   equal(find('Tillman linked with Manchester United move as Pochettino reunion beckons'), 17);
 });
@@ -311,7 +311,7 @@ Deno.test('once the article gives a first name, a bare surname keeps to its init
       'Liverpool have been given the green light to sign Monaco midfielder Lamine Camara.',
       'Chelsea tried to sign Camara in the summer, and Liverpool told Camara they would be back.',
     ),
-    'unmatched',
+    'nobody',
   );
   equal(find(headline, 'Liverpool want to sign Camara. Camara is 22.'), 31);
 });
@@ -322,7 +322,7 @@ Deno.test('an everyday word opening the article’s sentences is not a player', 
       'Everton youngsters shine',
       'Young players have shone for Everton. Young talent is the plan.',
     ),
-    'unmatched',
+    'nobody',
   );
 });
 

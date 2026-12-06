@@ -1,6 +1,8 @@
 import { deepStrictEqual, equal, notEqual } from 'node:assert/strict';
 import { createPlayerIndex, type Player } from './players.ts';
 import {
+  aboutAGame,
+  aboutOwnPlayers,
   buildReports,
   type RumorStory,
   type StoredThread,
@@ -319,7 +321,7 @@ const STORIES = [
   ),
   story(
     '2026-12-01T19:48:00Z',
-    'Liverpool may sell Ryan Gravenberch, Bundesliga return tipped for winter or summer',
+    'Liverpool may sell Ryan Gravenberch, Bundesliga move tipped for winter or summer',
     'Liverpool',
   ),
   story(
@@ -345,8 +347,10 @@ const STORIES = [
 ];
 
 Deno.test('stories become one thread per player, club and window', () => {
-  const { drafts, unmatched, ambiguous } = buildReports(STORIES, players);
-  equal(unmatched, 1);
+  const { drafts, news, unmatched, ambiguous } = buildReports(STORIES, players, new Map());
+  // Neville and Pochettino are in no squad.
+  deepStrictEqual(news, [{ url: 'https://example.com/2026-12-04T09:00:00Z', why: 'nobody' }]);
+  equal(unmatched, 0);
   equal(ambiguous, 1);
   const threads = toThreadRows(drafts, players).toSorted((a, b) =>
     threadKey(a).localeCompare(threadKey(b)),
@@ -487,5 +491,114 @@ Deno.test('a full name in any of the player’s threads titles them all', () => 
       players,
     ),
     [{ id: 't0', title: 'Ryan Gravenberch', summary: STORIES[2].headline }],
+  );
+});
+
+Deno.test('a story about one club’s performance near its game is about the game', () => {
+  const kickoffs = new Map([['Liverpool', [Date.parse('2026-12-06T17:30:00Z')]]]);
+  const about = (headline: string, lead: string[], published_at = '2026-12-07T09:00:00Z') =>
+    aboutAGame({ ...story(published_at, headline, 'Liverpool'), lead }, players, kickoffs);
+  const headline = 'Slot explains Ryan Gravenberch decision';
+  const lead = [
+    'Arne Slot praised the performance of Ryan Gravenberch against Liverpool’s rivals.',
+  ];
+  equal(about(headline, lead), true);
+  // Up to 3 days before or after the game.
+  equal(about(headline, lead, '2026-12-03T18:00:00Z'), true);
+  equal(about(headline, lead, '2026-12-09T18:00:00Z'), false);
+  // It needs the word.
+  equal(about(headline, ['Arne Slot praised Ryan Gravenberch.']), false);
+  // Only one club, and only its players.
+  equal(about(headline, [`${lead[0]} Chelsea are interested.`]), false);
+  equal(about(headline, [`${lead[0]} Jude Bellingham watched on.`]), false);
+  // A club without a game near the story.
+  const quiet = { ...story('2026-12-07T09:00:00Z', 'Chelsea performance review', 'Chelsea'), lead };
+  equal(
+    aboutAGame({ ...quiet, lead: ['Chelsea’s performance was poor.'] }, players, kickoffs),
+    false,
+  );
+});
+
+Deno.test('a story about a game gets no report, and comes back as news', () => {
+  const kickoffs = new Map([['Liverpool', [Date.parse('2026-12-06T17:30:00Z')]]]);
+  const game = {
+    ...story(
+      '2026-12-07T09:00:00Z',
+      'Liverpool told Gravenberch must leave after Chelsea performance',
+      'Liverpool',
+    ),
+    lead: ['Gravenberch’s performance was poor, and Liverpool want him gone.'],
+  };
+  const solo = { ...game, headline: 'Liverpool told Gravenberch must leave after his performance' };
+  // Chelsea named: not one club, so it's still a rumor.
+  equal(buildReports([game], players, kickoffs).drafts.length, 1);
+  const { drafts, news } = buildReports([solo], players, kickoffs);
+  equal(drafts.length, 0);
+  deepStrictEqual(news, [{ url: solo.url, why: 'game' }]);
+});
+
+Deno.test('a story about one club’s own players’ return, performance or rating is news', () => {
+  const about = (headline: string, lead: string[]) =>
+    aboutOwnPlayers({ ...story('2026-12-07T09:00:00Z', headline, 'Liverpool'), lead }, players);
+  const opening = 'Liverpool have been without Ryan Gravenberch for three weeks.';
+  equal(about('Slot gives Gravenberch return date', [opening]), true);
+  equal(about('Gravenberch earns top rating for Liverpool', [opening]), true);
+  equal(about('Liverpool hail Gravenberch performance', [opening]), true);
+  // A move back to a club outside the catalog reads the same: the cost of "return".
+  equal(
+    about('Liverpool may sell Ryan Gravenberch, Bundesliga return tipped for winter or summer', []),
+    true,
+  );
+  // Those words exactly.
+  equal(about('Gravenberch returns to Liverpool training', [opening]), false);
+  equal(about('Gravenberch ratings: Liverpool star shines', [opening]), false);
+  // One club, and only its players.
+  equal(about('Gravenberch return date set', [`${opening} Chelsea are watching.`]), false);
+  equal(about('Gravenberch return date set', [`${opening} Jude Bellingham is back too.`]), false);
+  // No game needed, unlike aboutAGame.
+  const { news } = buildReports(
+    [
+      {
+        ...story('2026-12-07T09:00:00Z', 'Slot gives Gravenberch return date', 'Liverpool'),
+        lead: [opening],
+      },
+    ],
+    players,
+    new Map(),
+  );
+  deepStrictEqual(news, [{ url: 'https://example.com/2026-12-07T09:00:00Z', why: 'own-players' }]);
+});
+
+Deno.test('a new contract for a player in the story club’s squad is news', () => {
+  const build = (headline: string, club: string, lead: string[] = []) =>
+    buildReports([{ ...story('2026-12-07T09:00:00Z', headline, club), lead }], players, new Map());
+  deepStrictEqual(build('Liverpool: Ryan Gravenberch signs new five-year deal', 'Liverpool').news, [
+    { url: 'https://example.com/2026-12-07T09:00:00Z', why: 'contract' },
+  ]);
+  deepStrictEqual(
+    build('Liverpool make Gravenberch decision', 'Liverpool', [
+      'Liverpool are set to tie Ryan Gravenberch down, and he has committed his future to the club. Chelsea had been keen.',
+    ]).news,
+    [{ url: 'https://example.com/2026-12-07T09:00:00Z', why: 'contract' }],
+  );
+  // In the opening paragraph, only a contract already signed.
+  equal(
+    build('Liverpool reach Gravenberch decision', 'Liverpool', [
+      'Chelsea could sign Ryan Gravenberch because he is highly unlikely to sign a new Liverpool contract.',
+    ]).drafts.length,
+    1,
+  );
+  // Another club's player is still a move, and an old extension further down doesn't count.
+  equal(
+    build('Chelsea want Ryan Gravenberch, who signed a new deal last year', 'Chelsea').drafts
+      .length,
+    1,
+  );
+  equal(
+    build('Liverpool open to selling Ryan Gravenberch', 'Liverpool', [
+      'Liverpool would listen to offers for Ryan Gravenberch in January.',
+      'Gravenberch extended his contract in 2025.',
+    ]).drafts.length,
+    1,
   );
 });

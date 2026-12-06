@@ -7,7 +7,7 @@ import {
   type StoryType,
   TALKS_WORDS,
 } from './classify.ts';
-import { isAbbreviated, type Player, type PlayerIndex } from './players.ts';
+import { isAbbreviated, type Player, type PlayerIndex, type PlayerMatch } from './players.ts';
 import { normalize } from './tagger.ts';
 
 /** A transfer window, as the `transfer_window` enum names it. */
@@ -77,14 +77,50 @@ export interface ThreadReport {
   published_at: string;
 }
 
+/**
+ * Why a rumor or transfer story is news after all: it names no known player, it's about a club's
+ * game (`aboutAGame`) or its own players (`aboutOwnPlayers`), or it's about its own player's new
+ * contract.
+ */
+export type NewsReason = 'nobody' | 'game' | 'own-players' | 'contract';
+
+/** A rumor or transfer story that's news after all, and why. */
+export interface NewsStory {
+  url: string;
+  why: NewsReason;
+}
+
 /** What the thread builder made of a run's stories. */
 export interface RumorBuild {
   drafts: ReportDraft[];
-  /** Stories that name no known player. */
+  /** Stories that are news, not a move, so they get no report. */
+  news: NewsStory[];
+  /** Stories that name known players, none of them enough to be who it's about. */
   unmatched: number;
   /** Stories whose first player named fits several players. */
   ambiguous: number;
 }
+
+/** Each catalog club's kickoff times, in ms. */
+export type Kickoffs = ReadonlyMap<string, number[]>;
+
+/** How far before or after a club's game a story about its performance is about that game. */
+export const GAME_WINDOW_MS = 3 * 24 * 60 * 60 * 1000;
+const PERFORMANCE = anyOf(['performance']);
+
+/**
+ * Whether a story is about a club's game, not a move: it says "performance", names one club and
+ * only that club's players, and came out within 3 days of one of that club's games.
+ */
+export const aboutAGame = (story: RumorStory, players: PlayerIndex, kickoffs: Kickoffs) => {
+  if (!PERFORMANCE.test([story.headline, ...story.lead].join('\n'))) return false;
+  const club = players.squadClub(story.headline, story.lead);
+  const published = Date.parse(story.published_at);
+  return (
+    club !== null &&
+    (kickoffs.get(club) ?? []).some((kickoff) => Math.abs(kickoff - published) <= GAME_WINDOW_MS)
+  );
+};
 
 // A signing phrase after a hedge or an article is a rumor: "set to complete", "could seal",
 // "almost signed for", "a complete transfer rethink".
@@ -99,6 +135,10 @@ const NEW_CONTRACT_WORDS = [
   'contract extension',
 ];
 const NEW_CONTRACT = anyOf(NEW_CONTRACT_WORDS);
+// A new contract already signed, as prose says it: not "unlikely to sign a new contract".
+const NEW_CONTRACT_DONE_WORDS =
+  'ha(?:s|ve) (?:now |officially |just )?(?:signed (?:a )?new (?:\\S+ ){0,3}(?:deal|contract)|extended (?:\\S+ ){0,3}(?:deal|contract)|committed (?:his )?(?:\\S+ )?future)';
+const NEW_CONTRACT_DONE = anyOf([NEW_CONTRACT_DONE_WORDS]);
 
 // What a headline says about a move, first match wins. A phrase that would otherwise hit a later
 // row's words comes before it: "joins race" is interest, not a signing.
@@ -220,7 +260,7 @@ const NOT_CONTRACT =
 const PROSE_STANCES: { words: RegExp; stance: ReportStance; stage: DealStage | null }[] = [
   {
     words: anyOf([
-      'ha(?:s|ve) (?:now |officially |just )?(?:signed (?:a )?new (?:\\S+ ){0,3}(?:deal|contract)|extended (?:\\S+ ){0,3}(?:deal|contract)|committed (?:his )?(?:\\S+ )?future)',
+      NEW_CONTRACT_DONE_WORDS,
       "(?<!(?:not|never|n't) )rul(?:es|ed) out (?:a |an |any |the )?(?:\\S+ )?(?:move|exit|transfer|sale|departure|loan|leaving|selling|sending)",
       'not for sale',
       'no plans to (?:leave|sell)',
@@ -333,15 +373,55 @@ export const windowOf = (
   return month >= 1 && month <= 7 ? 'summer' : 'january';
 };
 
+const OWN_PLAYER_WORDS = anyOf(['return', 'performance', 'rating']);
+
 /**
- * Builds a report for each story that names a known player. The thread's club is the story's
- * club, and the move is outbound when the player is in that club's squad.
+ * Whether a story is about a club's own players, not a move: it says "return", "performance" or
+ * "rating", and names one club and only that club's players.
  */
-export const buildReports = (stories: RumorStory[], players: PlayerIndex): RumorBuild => {
-  const build: RumorBuild = { drafts: [], unmatched: 0, ambiguous: 0 };
+export const aboutOwnPlayers = (story: RumorStory, players: PlayerIndex) =>
+  OWN_PLAYER_WORDS.test([story.headline, ...story.lead].join('\n')) &&
+  players.squadClub(story.headline, story.lead) !== null;
+
+// Why a story that names a known player is news, or null when it's about a move. A new contract
+// for a player in the story club's squad counts in the headline, or in the opening paragraph once
+// it's signed ("an offer to extend his deal" is still a move story). Further down, articles recall
+// old extensions.
+const whyNews = (
+  story: RumorStory,
+  player: Exclude<PlayerMatch, 'nobody'>,
+  players: PlayerIndex,
+  kickoffs: Kickoffs,
+): NewsReason | null => {
+  if (aboutAGame(story, players, kickoffs)) return 'game';
+  if (aboutOwnPlayers(story, players)) return 'own-players';
+  const ownPlayer = typeof player === 'object' && player.club === story.club;
+  const contract =
+    NEW_CONTRACT.test(normalize(story.headline)) ||
+    NEW_CONTRACT_DONE.test(normalize(story.lead[0] ?? ''));
+  return ownPlayer && contract ? 'contract' : null;
+};
+
+/**
+ * Builds a report for each story that names a known player, unless the story is news after all
+ * (`NewsReason`). The thread's club is the story's club, and the move is outbound when the player
+ * is in that club's squad.
+ */
+export const buildReports = (
+  stories: RumorStory[],
+  players: PlayerIndex,
+  kickoffs: Kickoffs,
+): RumorBuild => {
+  const build: RumorBuild = { drafts: [], news: [], unmatched: 0, ambiguous: 0 };
   for (const story of stories) {
     const player = players.find(story.headline, story.lead);
-    if (player === 'unmatched') build.unmatched++;
+    if (player === 'nobody') {
+      build.news.push({ url: story.url, why: 'nobody' });
+      continue;
+    }
+    const why = whyNews(story, player, players, kickoffs);
+    if (why) build.news.push({ url: story.url, why });
+    else if (player === 'unmatched') build.unmatched++;
     else if (player === 'ambiguous') build.ambiguous++;
     else {
       build.drafts.push({

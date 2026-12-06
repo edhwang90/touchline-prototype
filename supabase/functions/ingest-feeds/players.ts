@@ -12,8 +12,11 @@ export interface Player {
   club: string;
 }
 
-/** Who a headline is about: one player, nobody known, or a name that fits several players. */
-export type PlayerMatch = Player | 'unmatched' | 'ambiguous';
+/**
+ * Who a story is about: one player, a name that fits several players (`ambiguous`), known players
+ * none of whom it's about (`unmatched`), or no known player at all (`nobody`).
+ */
+export type PlayerMatch = Player | 'ambiguous' | 'unmatched' | 'nobody';
 
 /** Every catalog player, indexed once per run for matching stories. */
 export interface PlayerIndex {
@@ -27,12 +30,18 @@ export interface PlayerIndex {
    *   subject, he needs 9, three mentions: twice further down is context ("failed to sign Shaw
    *   competition … Shaw got injured").
    * - The highest score wins, and a tie goes to the player the article names first.
-   * With no lead, it's the first player the headline names.
+   * With no lead, it's the first player the headline names. A story that names no known player is
+   * `nobody`; one whose players all fall short is `unmatched`.
    * When a name fits several players (both Bellinghams are "J. Bellingham"), it keeps those whose
    * club the same sentence names, else the story; if that doesn't leave one, those whose initial
    * matches the first name written before the surname.
    */
   find: (headline: string, lead: string[]) => PlayerMatch;
+  /**
+   * The one catalog club a story names, when every player it names is in that club's squad, or
+   * null: when it names no club or several, or a player it names could be another club's.
+   */
+  squadClub: (headline: string, lead: string[]) => string | null;
   /** The player's full name as a text gives it ("Ryan Gravenberch" for "R. Gravenberch"), or null. */
   fullName: (text: string, player: Player) => string | null;
   byId: ReadonlyMap<number, Player>;
@@ -253,54 +262,70 @@ export const createPlayerIndex = (players: Player[], targets: CatalogTarget[]): 
   const pick = (players: Player[]): PlayerMatch =>
     players.length === 1 ? players[0] : 'ambiguous';
 
+  const clubNames = new Set(targets.filter((t) => t.kind === 'club').map((t) => t.name));
+
+  // The players a story names, each by the players its name can be, with its score (see find).
+  const scoreStory = (headline: string, lead: string[]) => {
+    const storyClubs = clubsIn([headline, ...lead].join('\n'));
+    // Sentence by sentence: one that opens with "Young" reads like a headline that does, and a
+    // club named beside a name counts before clubs named elsewhere. The article goes first, so
+    // a tie goes to whoever it names first. `leads` marks where a story names its subject.
+    const texts = [
+      ...sentences(lead.slice(0, 1)).map((text) => ({ text, points: LEAD_SCORE, leads: true })),
+      ...sentences(lead.slice(1)).map((text) => ({ text, points: LEAD_SCORE, leads: false })),
+      { text: headline, points: HEADLINE_SCORE, leads: true },
+    ].map(({ text, points, leads }) => ({
+      points,
+      leads,
+      clubs: clubsIn(text),
+      mentions: mentions(text),
+    }));
+    // Each surname's first-name initials, as the story writes them: after "Lamine Camara", a
+    // bare "Camara" isn't M. Camara either.
+    const initials = new Map<string, Set<string>>();
+    for (const { key, firstName } of texts.flatMap((text) => text.mentions)) {
+      if (firstName) initials.set(key, (initials.get(key) ?? new Set()).add(firstName[0]));
+    }
+    // Scored by the players a mention can be, so a name that fits several scores as one.
+    const scores = new Map<string, { players: Player[]; score: number; leads: boolean }>();
+    for (const { points, leads, clubs, mentions } of texts) {
+      for (const { key, firstName, candidates } of mentions) {
+        const given = firstName ? undefined : initials.get(key);
+        const fitting = given
+          ? candidates.filter((c) => c.initial === null || given.has(c.initial))
+          : candidates;
+        if (fitting.length === 0) continue;
+        const players = narrow(fitting, clubs, storyClubs);
+        const id = players.map((player) => player.id).join();
+        const { score = 0, leads: led = false } = scores.get(id) ?? {};
+        scores.set(id, { players, score: score + points, leads: led || leads });
+      }
+    }
+    return scores;
+  };
+
   return {
     find: (headline, lead) => {
       if (lead.length === 0) {
         const first = mentions(headline).find((mention) => mention.candidates.length > 0);
-        return first ? pick(narrow(first.candidates, clubsIn(headline))) : 'unmatched';
+        return first ? pick(narrow(first.candidates, clubsIn(headline))) : 'nobody';
       }
-      const storyClubs = clubsIn([headline, ...lead].join('\n'));
-      // Sentence by sentence: one that opens with "Young" reads like a headline that does, and a
-      // club named beside a name counts before clubs named elsewhere. The article goes first, so
-      // a tie goes to whoever it names first. `leads` marks where a story names its subject.
-      const [opening, ...rest] = lead;
-      const texts = [
-        ...sentences([opening]).map((text) => ({ text, points: LEAD_SCORE, leads: true })),
-        ...sentences(rest).map((text) => ({ text, points: LEAD_SCORE, leads: false })),
-        { text: headline, points: HEADLINE_SCORE, leads: true },
-      ].map(({ text, points, leads }) => ({
-        points,
-        leads,
-        clubs: clubsIn(text),
-        mentions: mentions(text),
-      }));
-      // Each surname's first-name initials, as the story writes them: after "Lamine Camara", a
-      // bare "Camara" isn't M. Camara either.
-      const initials = new Map<string, Set<string>>();
-      for (const { key, firstName } of texts.flatMap((text) => text.mentions)) {
-        if (firstName) initials.set(key, (initials.get(key) ?? new Set()).add(firstName[0]));
-      }
-      // Scored by the players a mention can be, so a name that fits several scores as one.
-      const scores = new Map<string, { players: Player[]; score: number; leads: boolean }>();
-      for (const { points, leads, clubs, mentions } of texts) {
-        for (const { key, firstName, candidates } of mentions) {
-          const given = firstName ? undefined : initials.get(key);
-          const fitting = given
-            ? candidates.filter((c) => c.initial === null || given.has(c.initial))
-            : candidates;
-          if (fitting.length === 0) continue;
-          const players = narrow(fitting, clubs, storyClubs);
-          const id = players.map((player) => player.id).join();
-          const { score = 0, leads: led = false } = scores.get(id) ?? {};
-          scores.set(id, { players, score: score + points, leads: led || leads });
-        }
-      }
+      const scores = scoreStory(headline, lead);
       let best: { players: Player[]; score: number } | undefined;
       for (const entry of scores.values()) {
         const needs = entry.leads ? MIN_SCORE : MIN_SCORE_FURTHER_DOWN;
         if (entry.score >= needs && entry.score > (best?.score ?? 0)) best = entry;
       }
-      return best ? pick(best.players) : 'unmatched';
+      if (best) return pick(best.players);
+      return scores.size > 0 ? 'unmatched' : 'nobody';
+    },
+    squadClub: (headline, lead) => {
+      const text = [headline, ...lead].join('\n');
+      const clubs = [...clubsIn(text)].filter((name) => clubNames.has(name));
+      if (clubs.length !== 1) return null;
+      const [club] = clubs;
+      const named = [...scoreStory(headline, lead).values()];
+      return named.every(({ players }) => players.every((p) => p.club === club)) ? club : null;
     },
     fullName: (text, player) => {
       const abbreviated = ABBREVIATED.exec(player.name);

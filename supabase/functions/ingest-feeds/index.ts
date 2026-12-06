@@ -13,6 +13,8 @@ import { parseSources, toStoryRows } from './pipeline.ts';
 import { createPlayerIndex } from './players.ts';
 import {
   buildReports,
+  GAME_WINDOW_MS,
+  type NewsStory,
   parseRows,
   type RumorStory,
   threadKey,
@@ -123,7 +125,9 @@ interface RumorSync {
   reports: number;
   /** Threads created, or given a new title or summary. */
   threads: number;
-  /** Stories checked this run that name no known player. */
+  /** Stories checked this run that turned out to be news, not a move, and why. */
+  news: NewsStory[];
+  /** Stories checked this run that name known players, none of them enough to be who it's about. */
   unmatched: number;
   /** Stories checked this run whose player's name fits several players. */
   ambiguous: number;
@@ -140,7 +144,7 @@ interface ArticleCheck {
   checked: number;
   /** Articles that couldn't be read: their stories kept their type, and their headlines alone named the player. */
   unread: number;
-  /** Stories each type gained from their articles. */
+  /** Stories each type gained from their articles, or as news for a `NewsReason`. */
   retyped: Record<StoryType, number>;
 }
 
@@ -158,9 +162,11 @@ const syncRumors = async (
   now: Date,
   stories: RumorStory[],
 ): Promise<RumorSync> => {
-  if (stories.length === 0) return { reports: 0, threads: 0, unmatched: 0, ambiguous: 0 };
+  if (stories.length === 0) {
+    return { reports: 0, threads: 0, news: [], unmatched: 0, ambiguous: 0 };
+  }
   const since = new Date(now.getTime() - RUMOR_WINDOW_MS).toISOString();
-  const [playerRows, reportRows] = await Promise.all([
+  const [playerRows, reportRows, matchRows] = await Promise.all([
     readAll((from, to) =>
       admin.from('players').select('id, name, club').order('id').range(from, to),
     ),
@@ -173,7 +179,28 @@ const syncRumors = async (
         .order('id')
         .range(from, to),
     ),
+    // The games a story of the last 14 days can be about.
+    readAll((from, to) =>
+      admin
+        .from('matches')
+        .select('home_team, away_team, kickoff_at')
+        .gte('kickoff_at', new Date(Date.parse(since) - GAME_WINDOW_MS).toISOString())
+        .lte('kickoff_at', new Date(now.getTime() + GAME_WINDOW_MS).toISOString())
+        .order('id')
+        .range(from, to),
+    ),
   ]);
+  const kickoffs = new Map<string, number[]>();
+  const matches = parseRows('matches', matchRows, {
+    home_team: 'string',
+    away_team: 'string',
+    kickoff_at: 'string',
+  });
+  for (const { home_team, away_team, kickoff_at } of matches) {
+    for (const team of [home_team, away_team]) {
+      kickoffs.set(team, [...(kickoffs.get(team) ?? []), Date.parse(kickoff_at)]);
+    }
+  }
   const players = createPlayerIndex(
     parseRows('players', playerRows, { id: 'number', name: 'string', club: 'string' }),
     targets,
@@ -184,7 +211,7 @@ const syncRumors = async (
     claim: 'string',
     published_at: 'string',
   });
-  const { drafts, unmatched, ambiguous } = buildReports(stories, players);
+  const { drafts, news, unmatched, ambiguous } = buildReports(stories, players, kickoffs);
 
   let created = 0;
   if (drafts.length > 0) {
@@ -241,14 +268,21 @@ const syncRumors = async (
   const updateError = updateErrors.find((error) => error !== null);
   if (updateError) throw new Error(updateError.message);
 
-  return { reports: inserted, threads: created + updates.length, unmatched, ambiguous };
+  return {
+    reports: inserted,
+    threads: created + updates.length,
+    news,
+    unmatched,
+    ambiguous,
+  };
 };
 
 // Reads the opening and closing paragraphs of the newest stories' articles that no run has read,
 // settles each story's type from its article, and builds the rumor and transfer stories' reports
-// from the same paragraphs. Nothing from an article is stored, so each story is checked once (`checked_at`).
-// Rumors and transfers wait until every club's squad has loaded once: matching while squads load
-// would give a story to whichever named player's club loaded first.
+// from the same paragraphs. Nothing from an article is stored, so each story is checked once
+// (`checked_at`). Rumors and transfers wait until every club's squad has loaded once: matching
+// while squads load would give a story to whichever named player's club loaded first. Then a
+// rumor or transfer can turn out to be news (see NewsReason).
 const checkStories = async (
   admin: Admin,
   targets: CatalogTarget[],
@@ -284,11 +318,23 @@ const checkStories = async (
   const leads = await readLeads(
     stories.filter((story) => !BAIT.test(story.headline)).map((story) => story.url),
   );
-  const checked = stories.map((story) => {
+  const read = stories.map((story) => {
     const lead = leads.get(story.url) ?? [];
     const item = { title: story.headline, summary: '', url: story.url, publishedAt: null };
     return { ...story, lead, settled: classifyWithLead(item, lead, story.type) };
   });
+
+  const rumorStories = read.filter((story) => story.settled !== 'news');
+  const rumors = pending.count
+    ? { squadsToLoad: pending.count }
+    : await syncRumors(admin, targets, now, rumorStories);
+
+  // A rumor or transfer that's news after all (see NewsReason).
+  const news = new Set('news' in rumors ? rumors.news.map((story) => story.url) : []);
+  const checked = read.map((story) => ({
+    ...story,
+    settled: news.has(story.url) ? ('news' as const) : story.settled,
+  }));
   const retyped: Record<StoryType, number> = { news: 0, transfer: 0, rumor: 0 };
   const moved = checked.filter((story) => story.settled !== story.type);
   for (const [type, group] of Map.groupBy(moved, (story) => story.settled)) {
@@ -297,11 +343,6 @@ const checkStories = async (
     if (error) throw new Error(error.message);
     retyped[type] = ids.length;
   }
-
-  const rumorStories = checked.filter((story) => story.settled !== 'news');
-  const rumors = pending.count
-    ? { squadsToLoad: pending.count }
-    : await syncRumors(admin, targets, now, rumorStories);
 
   // A story its article makes a rumor or transfer while squads load is read again once they have.
   const doneIds = checked
