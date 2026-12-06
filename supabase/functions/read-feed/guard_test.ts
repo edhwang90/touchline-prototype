@@ -7,6 +7,7 @@ import {
   type Failure,
   FeedError,
   fetchFeedText,
+  fetchPageText,
   isBlockedAddress,
   keepWholeItems,
   type ReadDeps,
@@ -289,6 +290,27 @@ Deno.test('calls a long page that isn’t a feed "not a feed", not "too large"',
     );
   }
 });
+
+Deno.test(
+  'a page past the size cap keeps its first bytes, with the same address checks',
+  async () => {
+    const page = `<html><body><p>${'x'.repeat(5_000)}</p></body></html>`;
+    const text = await fetchPageText(
+      'https://example.com/article',
+      deps(() => Promise.resolve(new Response(page))),
+    );
+    equal(text, page.slice(0, 1_000));
+    deepStrictEqual(
+      await failureOf(() =>
+        fetchPageText(
+          'https://example.com/article',
+          deps(() => Promise.resolve(redirect('http://169.254.169.254/latest/meta-data/'))),
+        ),
+      ),
+      { code: 'not_allowed' },
+    );
+  },
+);
 
 Deno.test('returns a feed within the size cap unchanged', async () => {
   const fits = 'x'.repeat(1_000);

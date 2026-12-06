@@ -2,9 +2,13 @@
 // REST with the public key, fetches the live feeds, runs them through the same parse, tag,
 // classify and pipeline code as index.ts, and prints what it would write. It writes nothing.
 //
-//   SUPABASE_URL=… SUPABASE_ANON_KEY=… deno run --allow-net --allow-env dry_run.ts [samples]
-import type { StoryType } from './classify.ts';
-import { parseFeed } from './feed.ts';
+// With [articles], it also reads that many articles from each source and prints each story whose
+// type changes once its article's opening paragraphs are read (see classifyWithLead).
+//
+//   SUPABASE_URL=… SUPABASE_ANON_KEY=… deno run --allow-net --allow-env dry_run.ts [samples] [articles]
+import { readLeads } from './article.ts';
+import { classifyWithLead, type StoryType } from './classify.ts';
+import { type FeedItem, parseFeed } from './feed.ts';
 import { parseSources, type SkipReason, type StoryRow, toStoryRows } from './pipeline.ts';
 import { createTagger, parseTargets } from './tagger.ts';
 
@@ -12,6 +16,7 @@ const SUPABASE_URL = Deno.env.get('SUPABASE_URL');
 const SUPABASE_ANON_KEY = Deno.env.get('SUPABASE_ANON_KEY');
 if (!SUPABASE_URL || !SUPABASE_ANON_KEY) throw new Error('Set SUPABASE_URL and SUPABASE_ANON_KEY.');
 const SAMPLES = Number(Deno.args[0]) || 20;
+const ARTICLES = Number(Deno.args[1]) || 0;
 
 // Signed-out reads of the shared tables are allowed, so the public key is enough.
 const read = async (path: string): Promise<unknown> => {
@@ -54,13 +59,22 @@ const results = await Promise.all(
       return {
         source,
         items: items.length,
+        feedItems: items,
         ...stories,
         ms: performance.now() - start,
         error: null,
       };
     } catch (e) {
       const error = e instanceof Error ? e.message : String(e);
-      return { source, items: 0, rows: [], skipped: null, ms: 0, error };
+      return {
+        source,
+        items: 0,
+        feedItems: [] as FeedItem[],
+        rows: [],
+        skipped: null,
+        ms: 0,
+        error,
+      };
     }
   }),
 );
@@ -104,4 +118,37 @@ for (const row of sample) {
     `  ${row.type.padEnd(8)} ${row.club} | ${row.competition} | ${sourceName.get(row.source_id)} | ${row.published_at}\n` +
       `           ${row.headline}`,
   );
+}
+
+if (ARTICLES > 0) {
+  // The first stories of each source, with the feed item each came from.
+  const picks = results.flatMap((result) => {
+    const byUrl = new Map(result.feedItems.map((item) => [item.url, item]));
+    return result.rows.slice(0, ARTICLES).map((row) => ({ row, item: byUrl.get(row.url)! }));
+  });
+  const start = performance.now();
+  const leads = await readLeads(picks.map((pick) => pick.row.url));
+  const outcomes = [...leads.values()];
+  const failed = outcomes.filter((lead) => lead === null).length;
+  const empty = outcomes.filter((lead) => lead?.length === 0).length;
+  const seconds = ((performance.now() - start) / 1000).toFixed(1);
+  console.log(
+    `\nArticles: ${picks.length} read in ${seconds} s, ${failed} failed, ${empty} with no paragraphs`,
+  );
+  const moves = new Map<string, number>();
+  const changed: string[] = [];
+  for (const { row, item } of picks) {
+    const lead = leads.get(row.url) ?? [];
+    const type = classifyWithLead(item, lead);
+    const move = `${row.type} -> ${type}`;
+    moves.set(move, (moves.get(move) ?? 0) + 1);
+    if (type === row.type) continue;
+    const quoted = lead.map((paragraph) => `\n      > ${paragraph.slice(0, 160)}`).join('');
+    changed.push(
+      `  ${move.padEnd(20)} ${sourceName.get(row.source_id)} | ${row.headline}${quoted}`,
+    );
+  }
+  const tally = [...moves].map(([move, n]) => `${move} ${n}`).join(', ');
+  console.log(`Headline type -> type with the article: ${tally}`);
+  console.log(`\nChanged (${changed.length})\n${changed.join('\n')}`);
 }

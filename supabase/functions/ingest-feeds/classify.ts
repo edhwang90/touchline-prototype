@@ -119,3 +119,153 @@ export const classify = (item: FeedItem): StoryType => {
   if (TRANSFER.test(item.title)) return 'transfer';
   return RUMOR.test(item.summary) ? 'rumor' : 'news';
 };
+
+/** Headline wording for someone's take on a player, not news about him: clickbait's bait. */
+export const BAIT = anyOf([
+  'reacts? to',
+  'reaction to',
+  'verdict on',
+  'breaks? (?:his |her |their )?silence',
+  'message to',
+  'just like',
+]);
+
+// Rumor wording in article prose: the headline words, less those prose uses for other things
+// ("on target", "caught the eye", "we want to win", "title chase"), plus prose's own.
+const RUMOR_PROSE = anyOf([
+  ...INTEREST_WORDS.filter((word) => !/^(?:eye|eyes|target|targets|want|wants)$/.test(word)),
+  ...TALKS_WORDS,
+  'approached',
+  'reportedly',
+  'enquired',
+  'inquired',
+  'enquiry',
+  'enquiries',
+  'inquiry',
+  'inquiries',
+  'asked about',
+  'consider',
+  'considers',
+  'considering',
+  'weighing',
+  'plot',
+  'plotting',
+  'lining up',
+  'race for',
+  'battle for',
+  'rumor',
+  'rumors',
+  'rumour',
+  'rumours',
+  'swoop',
+  'hijack',
+  'tipped',
+  'likely to',
+  'pursuit',
+  'pursue',
+  'pursuing',
+  'admirers',
+  'suitors',
+  'shortlist',
+  'mooted',
+  'potential destination',
+  'move for',
+  'step(?:s|ping|ped)? up',
+  'ramp(?:s|ed)? up',
+  'accelerate',
+  'wants? to (?:sign|bring|land|join|leave|move)',
+  'to sign',
+  '(?:could|set to|close to|in line to|poised to|ready to|keen to|plans? to|push(?:ing)? to) (?:sign|join|leave|quit|move|complete|land)',
+  'close to (?:signing|joining|a deal)',
+  // Sourcing and scouting, which match reports don't use.
+  'according to (?:a |the )?(?:new |latest |recent )?reports?',
+  'reports? (?:claims?|suggests?|says?|states?)',
+  'scouts',
+  'keep(?:s|ing)? tabs',
+  'wish\\s?list',
+  'targeted',
+  '(?:top|dream|main|primary|priority|transfer|january|summer) target',
+  'target for',
+  'the signature of',
+  'available (?:to leave|for transfer|on loan)',
+  'open to (?:offers|offloading|selling|letting)',
+  'hoping to (?:sign|bring|land)',
+]);
+
+// Prose uses those words for other things too ("race for the title", "tracking back"), so they
+// count only in a sentence that also names a move.
+const MOVE = anyOf([
+  'sign',
+  'signs',
+  'signed',
+  'signing',
+  'transfer',
+  'move',
+  'switch',
+  'deal',
+  'loan',
+  'fee',
+  'swoop',
+  'window',
+  'join',
+  'joins',
+  'joining',
+  'leave',
+  'leaves',
+  'leaving',
+  'exit',
+  'departure',
+  'release clause',
+  // anyOf reads a space as \s+, so an optional space is \s?.
+  '[£€$]\\s?\\d[\\d.,]*(?:m|bn|k)?',
+]);
+
+// A move done. Hedges ("could have signed") aren't, and neither is "joined the race".
+const DONE = anyOf([
+  ...FEE_AGREED_WORDS,
+  '(?<!(?:could|would|should|might|may|must|will|not|never) )(?:has|have) (?:now |officially |just |finally )?(?:signed|joined|completed|sealed)',
+  '(?:has|have) (?:now |officially |just )?(?:announced|confirmed) the (?:signing|arrival|capture)',
+  'here we go',
+  'done deal',
+  'deal done',
+  'unveiled as',
+]);
+
+/** The paragraphs' sentences, in order. */
+export const sentences = (paragraphs: string[]): string[] =>
+  paragraphs.flatMap((paragraph) => paragraph.split(/(?<=[.!?])\s+/));
+
+/**
+ * Classifies a story from its article's opening paragraphs (`lead`) and `type`, what the item's
+ * own words make it (`classify`, or for a stored story, its stored type). The article outweighs
+ * the item's words:
+ * - A transfer: the opening paragraph says a move is done, in a sentence with no rumor wording.
+ *   Later paragraphs don't count, since they recap old moves ("joined in 2025").
+ * - A rumor, when `type` is one: the article has rumor wording anywhere. With none, the item's
+ *   words meant something else ("eyes 'big chance'").
+ * - A rumor, when it isn't: a sentence of the opening paragraph has rumor wording, and it or the
+ *   headline names a move. Further down, where match reports mention rumors in passing, it takes
+ *   two such sentences.
+ * - A bait headline ("verdict on", "reacts to") doesn't count at all. Else news. With no lead,
+ *   it's `type`. Classifying again with the type this returns gives the same type.
+ */
+export const classifyWithLead = (
+  item: FeedItem,
+  lead: string[],
+  type: StoryType = classify(item),
+): StoryType => {
+  if (lead.length === 0) return type;
+  const [opening, ...rest] = lead.map((paragraph) => sentences([paragraph]));
+  if (opening.some((sentence) => DONE.test(sentence) && !RUMOR_PROSE.test(sentence))) {
+    return 'transfer';
+  }
+  const bait = BAIT.test(item.title);
+  if (!bait && type === 'rumor') {
+    return lead.some((paragraph) => RUMOR_PROSE.test(paragraph)) ? 'rumor' : 'news';
+  }
+  const headlineMove = !bait && MOVE.test(item.title);
+  const isRumorSentence = (sentence: string) =>
+    RUMOR_PROSE.test(sentence) && (headlineMove || MOVE.test(sentence));
+  if (opening.some(isRumorSentence)) return 'rumor';
+  return rest.flat().filter(isRumorSentence).length >= 2 ? 'rumor' : 'news';
+};

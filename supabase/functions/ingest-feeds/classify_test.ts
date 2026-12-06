@@ -1,8 +1,18 @@
 import { equal } from 'node:assert/strict';
-import { classify, type StoryType } from './classify.ts';
+import { classify, classifyWithLead, type StoryType } from './classify.ts';
 
 const typeOf = (title: string, summary = ''): StoryType =>
   classify({ title, summary, url: 'https://example.com/story', publishedAt: null });
+
+const withLead = (title: string, ...lead: string[]): StoryType =>
+  classifyWithLead(
+    { title, summary: '', url: 'https://example.com/story', publishedAt: null },
+    lead,
+  );
+
+// A match report's opening paragraph, with no move in it.
+const MATCH =
+  'Lucas Gourna-Douath scored his first Hull goal as the visitors ended Bournemouth’s 12-match unbeaten run with a surprise victory.';
 
 Deno.test('hedged or intent words make a rumor, and win over transfer words', () => {
   equal(typeOf('Chelsea want to sign a new striker'), 'rumor');
@@ -44,4 +54,78 @@ Deno.test('the summary can make a rumor, but not a transfer', () => {
     'rumor',
   );
   equal(typeOf('A big week for the winger', 'He joined the club from Porto in 2025.'), 'news');
+});
+
+Deno.test('with no article read, the headline decides', () => {
+  equal(withLead('Chelsea want to sign a new striker'), 'rumor');
+});
+
+Deno.test('the article outweighs the headline', () => {
+  // Rumor and transfer words in a headline the article doesn't back.
+  equal(withLead('Sunderland in choppy waters as Jaissle eyes ‘big chance’', MATCH), 'news');
+  equal(withLead('Juric: ‘Complete Monza performance, difficult to find faults’', MATCH), 'news');
+  // A rumor the headline doesn't show.
+  equal(
+    withLead(
+      'Real Madrid star Endrick approaches Arsenal as Romano reveals his ‘clear decision’',
+      'Real Madrid star Endrick has reportedly ‘reached out’ to Premier League giants Arsenal over a potential January transfer.',
+    ),
+    'rumor',
+  );
+  // A headline "signing" that the article shows is still being chased.
+  equal(
+    withLead(
+      'Arsenal ramp up £75m signing from beleaguered Premier League rival',
+      'Arsenal are ‘stepping up their pursuit’ of a £75m-rated star at one of the teams who look likely to be relegated this season.',
+    ),
+    'rumor',
+  );
+});
+
+Deno.test(
+  'a move done in the opening paragraph is a transfer, unless it is hedged or a race',
+  () => {
+    const done =
+      'Chelsea have completed the signing of the Brazilian forward from Palmeiras for £30m.';
+    equal(withLead('Chelsea complete £30m deal', done), 'transfer');
+    equal(withLead('A big week for the winger', MATCH, done), 'news');
+    equal(
+      withLead('Why the winger is everywhere', 'He could have signed for Arsenal before Chelsea.'),
+      'news',
+    );
+    equal(
+      withLead(
+        'Liverpool join Man Utd in race for Jobe Bellingham',
+        'Liverpool have joined Manchester United in the race for Borussia Dortmund star Jobe Bellingham.',
+      ),
+      'rumor',
+    );
+  },
+);
+
+Deno.test('rumor wording counts beside a move, in the sentence or the headline', () => {
+  // Prose uses rumor words for other things.
+  equal(
+    withLead(
+      'Frankfurt win last home game of 2026',
+      'Fellow summer signing Lillian Brassier failed to guide his header from a tight angle on target.',
+    ),
+    'news',
+  );
+  // The headline names the move; the sentence names the interest.
+  equal(
+    withLead(
+      'Enquiries made: Man United & Chelsea given response after asking about CB transfer',
+      'Manchester United and Chelsea have reportedly both enquired about Paris Saint-Germain centre-back Illia Zabarnyi.',
+    ),
+    'rumor',
+  );
+});
+
+Deno.test('past the opening paragraph, a rumor needs a second sign', () => {
+  const aside =
+    'Merit Kömür, who is still linked with a January exit, came on for the last ten minutes.';
+  equal(withLead('Late goals against Köln extend Augsburg’s winning run', MATCH, aside), 'news');
+  equal(withLead('Augsburg linked with Köln winger', MATCH, aside), 'rumor');
+  equal(withLead('Augsburg reacts to links with Köln winger', MATCH, aside), 'news');
 });

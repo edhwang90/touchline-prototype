@@ -1,6 +1,13 @@
 // Groups rumor and transfer stories that name a known player into rumor threads: one per player,
 // club and transfer window. Pure: index.ts reads the stories and players and writes the rows.
-import { anyOf, FEE_AGREED_WORDS, INTEREST_WORDS, TALKS_WORDS } from './classify.ts';
+import {
+  anyOf,
+  BAIT,
+  FEE_AGREED_WORDS,
+  INTEREST_WORDS,
+  type StoryType,
+  TALKS_WORDS,
+} from './classify.ts';
 import { isAbbreviated, type Player, type PlayerIndex } from './players.ts';
 import { normalize } from './tagger.ts';
 
@@ -25,6 +32,8 @@ export interface RumorStory {
   club: string;
   published_at: string;
   source_id: string;
+  /** Its article's opening paragraphs, or none when they couldn't be read. Never stored. */
+  lead: string[];
 }
 
 /** A report built from one story, with the thread it belongs to by key. */
@@ -83,6 +92,15 @@ export interface RumorBuild {
 const UNHEDGED =
   '(?<!\\b(?:to|could|would|will|may|might|can|should|must|cannot|nearly|almost|never|not|a|an|the) )';
 
+// A new contract keeps him where he is.
+const NEW_CONTRACT_WORDS = [
+  'sign(?:s|ed|ing)? (?:a )?new (?:\\S+ ){0,3}(?:deal|contract)',
+  'extend(?:s|ed)? (?:\\S+ ){0,3}(?:deal|contract)',
+  'commit(?:s|ted)? (?:his )?future',
+  'contract extension',
+];
+const NEW_CONTRACT = anyOf(NEW_CONTRACT_WORDS);
+
 // What a headline says about a move, first match wins. A phrase that would otherwise hit a later
 // row's words comes before it: "joins race" is interest, not a signing.
 const STANCES: { words: RegExp; stance: ReportStance; stage: DealStage | null }[] = [
@@ -102,10 +120,7 @@ const STANCES: { words: RegExp; stance: ReportStance; stage: DealStage | null }[
       'turn down',
       'turns down',
       'turned down',
-      // A new contract keeps him where he is.
-      'sign(?:s|ed|ing)? (?:a )?new (?:\\S+ ){0,3}(?:deal|contract)',
-      'extend(?:s|ed)? (?:\\S+ ){0,3}(?:deal|contract)',
-      'commit(?:s|ted)? (?:his )?future',
+      ...NEW_CONTRACT_WORDS,
     ]),
     stance: 'denies',
     stage: null,
@@ -194,24 +209,127 @@ const STANCES: { words: RegExp; stance: ReportStance; stage: DealStage | null }[
   },
 ];
 
+// Contract talks are about staying, not a move.
+const NOT_CONTRACT =
+  '(?! (?:(?:over|about|on|for) )?(?:a |an |his )?(?:new |fresh |improved )?(?:contract|extension))';
+
+// What an article's opening paragraph says about a move, first match wins. Narrower than the
+// headline's words, which prose uses for other things ("ruled out for six weeks", "title bid"),
+// and only what's done, since prose hedges and negates ("unlikely to sign a new contract", "does
+// not rule out a sale"). It never confirms a move or agrees a fee: prose recaps old moves
+// ("completed his move in 2023").
+const PROSE_STANCES: { words: RegExp; stance: ReportStance; stage: DealStage | null }[] = [
+  {
+    words: anyOf([
+      'ha(?:s|ve) (?:now |officially |just )?(?:signed (?:a )?new (?:\\S+ ){0,3}(?:deal|contract)|extended (?:\\S+ ){0,3}(?:deal|contract)|committed (?:his )?(?:\\S+ )?future)',
+      "(?<!(?:not|never|n't) )rul(?:es|ed) out (?:a |an |any |the )?(?:\\S+ )?(?:move|exit|transfer|sale|departure|loan|leaving|selling|sending)",
+      'not for sale',
+      'no plans to (?:leave|sell)',
+      '(?:decided|decides|opted|chose) (?:not to sell|against selling)',
+      '(?:rejected|turned down) (?:a |an |the )?(?:\\S+ ){0,3}(?:bids?|offers?|approach(?:es)?|proposals?)',
+      "(?<!(?:not|n't) )den(?:y|ies|ied) (?:\\S+ ){0,3}(?:interest|rumou?rs|reports|links|claims)",
+    ]),
+    stance: 'denies',
+    stage: null,
+  },
+  {
+    words: anyOf([
+      'pull(?:s|ed)? out of (?:the )?(?:race|talks|deal|move|running)',
+      'cool(?:s|ed)? (?:their |his |its )?interest',
+      'withdr(?:aw|aws|awn|ew) (?:their |his |its )?interest',
+      'interest (?:has )?cooled',
+      'go(?:es)? cold',
+      'gone cold',
+      'went cold',
+      'walk(?:s|ed)? away from (?:the )?(?:deal|talks)',
+    ]),
+    stance: 'disputes',
+    stage: null,
+  },
+  {
+    words: anyOf([
+      `(?:open|opens|opened|opening|hold|holds|held|holding|in|advanced|initial|formal|fresh) talks${NOT_CONTRACT}`,
+      '(?:in|opened|advanced|ongoing|fresh|formal) negotiations',
+      `negotiating${NOT_CONTRACT}`,
+      'approached',
+      'enquir(?:y|ies|ed)',
+      'inquir(?:y|ies|ed)',
+      'ma(?:ke|kes|de) contact',
+      '(?:submit|submits|submitted|launch|launches|launched|lodge|lodges|lodged|make|makes|made|table|tables|tabled) (?:a |an )?(?:\\S+ ){0,3}(?:bid|offer|approach|proposal)',
+      '[£€$]\\s?\\d[\\d.,]*(?:m|bn|k)? (?:bid|offer)',
+    ]),
+    stance: 'new_detail',
+    stage: 'talks',
+  },
+  {
+    words: anyOf([
+      // Not "on target", "keen to keep him" or "former chief scout".
+      ...INTEREST_WORDS.filter(
+        (word) => !/^(?:eye|eyes|target|targets|want|wants|keen|scout)$/.test(word),
+      ),
+      'keen on',
+      'keen to (?:sign|bring|land|add|secure|move|join|leave|return)',
+      'join(?:s|ed)? (?:the )?race',
+      'keep(?:s|ing)? tabs',
+      'targeted',
+      'scouts',
+      'shortlist(?:ed)?',
+      'admirers',
+      'suitors',
+      'pursuit',
+      'pursu(?:e|es|ing)',
+    ]),
+    stance: 'supports',
+    stage: 'interest',
+  },
+];
+
 /**
- * What a headline says about a move: its stance and the stage it moves the deal to, if any. A
- * headline no row places supports its thread and leaves the stage alone, whatever its story type:
- * one false signing would show a rumor as signed.
+ * What a story says about a move: its stance and the stage it moves the deal to, if any. The
+ * headline says it, unless it's bait or no row places it: then the opening paragraph of its
+ * article (`lead`) does, in narrower words. An agreed fee or signing the opening paragraph shows is
+ * a new contract denies the move. A story that places nowhere supports its thread and leaves the
+ * stage alone, whatever its story type: one false signing would show a rumor as signed.
  */
-export const stanceOf = (headline: string): { stance: ReportStance; stage: DealStage | null } => {
-  const text = normalize(headline);
-  const row = STANCES.find(({ words }) => words.test(text));
+export const stanceOf = (
+  headline: string,
+  lead: string[] = [],
+): { stance: ReportStance; stage: DealStage | null } => {
+  const opening = normalize(lead[0] ?? '');
+  const said = BAIT.test(headline)
+    ? undefined
+    : STANCES.find(({ words }) => words.test(normalize(headline)));
+  const row = said ?? PROSE_STANCES.find(({ words }) => words.test(opening));
+  // "Agreement reached" over a new contract: he stays.
+  if ((row?.stance === 'fee_agreed' || row?.stance === 'confirms') && NEW_CONTRACT.test(opening)) {
+    return { stance: 'denies', stage: null };
+  }
   return row ? { stance: row.stance, stage: row.stage } : { stance: 'supports', stage: null };
 };
 
+// Only wording that looks ahead: in December, "this summer" and "the summer" look back.
+const NEXT_WINDOW: Record<TransferWindow, RegExp> = {
+  january: /\b(?:next|coming|upcoming) january\b/i,
+  summer: /\b(?:next|coming|upcoming) summer\b/i,
+};
+
 /**
- * The window a headline is about: the one it names ("January", "summer"), else by when it was
- * published (UTC): September to January for January, February to August for the summer.
+ * The window a story is about: the one its headline names ("January", "summer"), else the one the
+ * opening paragraph of its article (`lead`) looks ahead to ("next summer", "the upcoming January
+ * window"), else by when it was published (UTC): September to January for January, February to
+ * August for the summer.
  */
-export const windowOf = (headline: string, publishedAt: string): TransferWindow => {
+export const windowOf = (
+  headline: string,
+  publishedAt: string,
+  lead: string[] = [],
+): TransferWindow => {
   if (/\bjanuary\b/i.test(headline)) return 'january';
   if (/\bsummer\b/i.test(headline)) return 'summer';
+  const ahead = (['january', 'summer'] as const).filter((window) =>
+    NEXT_WINDOW[window].test(lead[0] ?? ''),
+  );
+  if (ahead.length === 1) return ahead[0];
   const month = new Date(publishedAt).getUTCMonth();
   return month >= 1 && month <= 7 ? 'summer' : 'january';
 };
@@ -223,18 +341,18 @@ export const windowOf = (headline: string, publishedAt: string): TransferWindow 
 export const buildReports = (stories: RumorStory[], players: PlayerIndex): RumorBuild => {
   const build: RumorBuild = { drafts: [], unmatched: 0, ambiguous: 0 };
   for (const story of stories) {
-    const player = players.find(story.headline);
+    const player = players.find(story.headline, story.lead);
     if (player === 'unmatched') build.unmatched++;
     else if (player === 'ambiguous') build.ambiguous++;
     else {
       build.drafts.push({
         player,
         club: story.club,
-        transfer_window: windowOf(story.headline, story.published_at),
+        transfer_window: windowOf(story.headline, story.published_at, story.lead),
         direction: player.club === story.club ? 'outbound' : 'inbound',
         published_at: story.published_at,
         source_id: story.source_id,
-        ...stanceOf(story.headline),
+        ...stanceOf(story.headline, story.lead),
         claim: story.headline,
         url: story.url,
       });
@@ -339,12 +457,18 @@ export const threadUpdates = (
   });
 };
 
-type ColumnTypes = { string: string; number: number; 'string | null': string | null };
+type ColumnTypes = {
+  string: string;
+  number: number;
+  'string | null': string | null;
+  story_type: StoryType;
+};
 
 const FITS: { [T in keyof ColumnTypes]: (value: unknown) => boolean } = {
   string: (value) => typeof value === 'string',
   number: (value) => typeof value === 'number',
   'string | null': (value) => value === null || typeof value === 'string',
+  story_type: (value) => value === 'news' || value === 'transfer' || value === 'rumor',
 };
 
 /**

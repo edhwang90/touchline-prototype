@@ -55,12 +55,15 @@ const PLAYERS: Player[] = [
   { id: 28, name: 'K. De Bruyne', club: 'Napoli' },
   { id: 29, name: 'Richarlison', club: 'Tottenham Hotspur' },
   { id: 30, name: 'A. Garnacho', club: 'Aston Villa' },
+  { id: 31, name: 'M. Camara', club: 'Roma' },
+  { id: 32, name: 'J. Gabriel', club: 'Manchester United' },
+  { id: 33, name: 'Jacobo Ramón Naveros', club: 'Como' },
 ];
 const index = createPlayerIndex(PLAYERS, TARGETS);
 
 // The player's id, so a failure names who was found.
 const idOf = (match: PlayerMatch) => (typeof match === 'string' ? match : match.id);
-const find = (headline: string) => idOf(index.find(headline));
+const find = (headline: string, ...lead: string[]) => idOf(index.find(headline, lead));
 const player = (id: number) => PLAYERS.find((p) => p.id === id)!;
 
 Deno.test('an abbreviated name matches by surname, alone or after the first name', () => {
@@ -84,6 +87,14 @@ Deno.test('a surname with a particle matches with the particle in either case', 
   equal(find("Ben Jacobs Drops Update on Van Dijk's Liverpool Future as Rival Contact Made"), 2);
   equal(find('Ben Jacobs Issues New Liverpool Contract Update on Alexis Mac Allister'), 3);
   equal(find('Liverpool offer Mac Allister new deal - Thursday’s gossip'), 3);
+});
+
+Deno.test('a first name can be two capitals', () => {
+  equal(find('Real Madrid in formal talks over JJ Gabriel'), 32);
+});
+
+Deno.test('a longer name matches by its first two words', () => {
+  equal(find('Chelsea chase Jacobo Ramon and make Badiashile transfer decision'), 33);
 });
 
 Deno.test('an unabbreviated name matches whole, and by its distinctive words', () => {
@@ -203,6 +214,115 @@ Deno.test('surnames that are everyday words need the first name to open a headli
   equal(find('Arsenal eye rice-farming investor'), 'unmatched');
   // A surname that isn't an everyday word can open a headline.
   equal(find('Tillman linked with Manchester United move as Pochettino reunion beckons'), 17);
+});
+
+Deno.test('with the article read, the headline’s player must be named in it', () => {
+  const headline = 'Leipzig inquire about Gravenberch';
+  equal(find(headline, 'RB Leipzig have asked Liverpool about Ryan Gravenberch, reports say.'), 1);
+  equal(
+    find(headline, 'RB Leipzig want a midfielder in January and have several in mind.'),
+    'unmatched',
+  );
+  // Named first in a sentence, he still counts.
+  equal(find(headline, 'Liverpool turned down RB Leipzig. Gravenberch is not for sale.'), 1);
+});
+
+Deno.test('a name the article drops once is not who it is about', () => {
+  equal(
+    find(
+      'Arsenal plot January raid',
+      'Arsenal want to sign David Raum in January.',
+      'Raum is a regular at RB Leipzig, and would ease the load on Declan Rice.',
+    ),
+    14,
+  );
+  equal(
+    find('Arsenal plot January raid', 'Declan Rice is said to back a January signing.'),
+    'unmatched',
+  );
+});
+
+Deno.test('a player the headline doesn’t name must be in the article’s opening paragraph', () => {
+  const headline = 'Man Utd left-back target doubles down on January move';
+  const opening = 'A Manchester United left-back target is willing to make a January move.';
+  const context =
+    'United failed to sign Luke Shaw competition in the summer, and Shaw got injured.';
+  equal(find(headline, opening, context), 'unmatched');
+  equal(find(headline, `${opening} Luke Shaw could make way.`, context), 21);
+  // Unless it names him three times.
+  equal(find(headline, opening, `${context} Shaw is out of contract.`), 21);
+});
+
+Deno.test('a bait headline’s player needs the article to name him twice', () => {
+  const lead = 'Virgil van Dijk says Liverpool must be ready to act in the January window.';
+  equal(find('Van Dijk’s verdict on Liverpool’s January plans', lead), 'unmatched');
+  equal(find('Van Dijk on Liverpool’s January plans', lead), 2);
+  equal(
+    find(
+      'Van Dijk’s verdict on Gravenberch',
+      'Virgil van Dijk has praised Ryan Gravenberch. Gravenberch has started every game.',
+    ),
+    1,
+  );
+});
+
+Deno.test('the player the article names most wins, and a tie goes to the first it names', () => {
+  const headline = 'Liverpool open to offers for two midfielders';
+  const first = 'Liverpool could let Ryan Gravenberch or Alexis Mac Allister go in the summer.';
+  equal(find(headline, first, 'Mac Allister and Gravenberch are wanted in Spain.'), 1);
+  equal(
+    find(
+      headline,
+      first,
+      'Mac Allister is wanted in Spain, where Mac Allister is a fan favourite.',
+    ),
+    3,
+  );
+});
+
+Deno.test('a club the article names picks between players a surname fits', () => {
+  const headline = 'Liverpool join race for Bellingham';
+  equal(find(headline), 'ambiguous');
+  equal(
+    find(
+      headline,
+      'Liverpool want Borussia Dortmund midfielder Jobe Bellingham. Bellingham is 20.',
+    ),
+    8,
+  );
+  // A club in the name's own sentence counts first.
+  equal(
+    find(
+      'Liverpool, Man Utd & Chelsea tracking 21-year-old',
+      'Liverpool are among the suitors for Borussia Dortmund midfielder Jobe Bellingham.',
+      'He is the younger brother of Real Madrid star Jude Bellingham.',
+      'Bellingham is in no hurry to leave Dortmund.',
+    ),
+    8,
+  );
+});
+
+Deno.test('once the article gives a first name, a bare surname keeps to its initial', () => {
+  const headline = 'Liverpool given green light for £58m January deal';
+  equal(
+    find(
+      headline,
+      'Liverpool have been given the green light to sign Monaco midfielder Lamine Camara.',
+      'Chelsea tried to sign Camara in the summer, and Liverpool told Camara they would be back.',
+    ),
+    'unmatched',
+  );
+  equal(find(headline, 'Liverpool want to sign Camara. Camara is 22.'), 31);
+});
+
+Deno.test('an everyday word opening the article’s sentences is not a player', () => {
+  equal(
+    find(
+      'Everton youngsters shine',
+      'Young players have shone for Everton. Young talent is the plan.',
+    ),
+    'unmatched',
+  );
 });
 
 Deno.test('the full name is the headline’s first name and the API surname', () => {

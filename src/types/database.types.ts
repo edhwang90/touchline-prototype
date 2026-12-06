@@ -407,6 +407,7 @@ export type Database = {
       }
       stories: {
         Row: {
+          checked_at: string | null
           club: string
           competition: string
           created_at: string
@@ -419,6 +420,7 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          checked_at?: string | null
           club: string
           competition: string
           created_at?: string
@@ -430,6 +432,7 @@ export type Database = {
           url?: string | null
         }
         Update: {
+          checked_at?: string | null
           club?: string
           competition?: string
           created_at?: string

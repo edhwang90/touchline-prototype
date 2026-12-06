@@ -1,17 +1,20 @@
 // Reads every news_sources feed, tags each item with a club and competition from follow_targets,
-// classifies it, and writes stories. Then it reads one club's squad from API-Football, and groups
-// rumor and transfer stories that name a known player into rumor threads. pg_cron calls it every
-// 15 minutes (see the ingest_feeds migration).
+// classifies it, and writes stories. Then it reads one club's squad from API-Football, reads the
+// opening paragraphs of new stories' articles to settle their types, and groups rumor and transfer
+// stories that name a known player into rumor threads. pg_cron calls it every 15 minutes (see the
+// ingest_feeds migration).
 // Only the cron job can run it: withSupabase refuses any call without the project's "cron" secret
 // key in its apikey header (Supabase's documented setup for scheduled functions).
 import { type SupabaseContext, withSupabase } from 'npm:@supabase/server@1';
-import type { StoryType } from './classify.ts';
+import { readLeads } from './article.ts';
+import { classifyWithLead, type StoryType } from './classify.ts';
 import { type FeedItem, parseFeed } from './feed.ts';
 import { parseSources, toStoryRows } from './pipeline.ts';
 import { createPlayerIndex } from './players.ts';
 import {
   buildReports,
   parseRows,
+  type RumorStory,
   threadKey,
   threadUpdates,
   toReportRows,
@@ -25,8 +28,10 @@ type Admin = SupabaseContext['supabaseAdmin'];
 // Generic on purpose: never the project's name or URL.
 const USER_AGENT = 'Mozilla/5.0 (compatible; FeedReader/1.0)';
 
-/** Stories are kept this long, so rumor reports are built from stories this recent. */
+/** Stories are kept this long, so only stories this recent are checked against their articles. */
 const RUMOR_WINDOW_MS = 14 * 24 * 60 * 60 * 1000;
+/** The most articles a run reads, 6 at a time: a few seconds. */
+const ARTICLES_PER_RUN = 30;
 /** The most rows PostgREST returns for one request. */
 const PAGE = 1000;
 
@@ -118,9 +123,9 @@ interface RumorSync {
   reports: number;
   /** Threads created, or given a new title or summary. */
   threads: number;
-  /** Stories, among those with no report yet, that name no known player. */
+  /** Stories checked this run that name no known player. */
   unmatched: number;
-  /** Stories, among those with no report yet, whose first player named fits several players. */
+  /** Stories checked this run whose player's name fits several players. */
   ambiguous: number;
 }
 
@@ -129,39 +134,37 @@ interface SquadsPending {
   squadsToLoad: number;
 }
 
-// Builds reports for the last 14 days' rumor and transfer stories that have none yet, from what's
-// stored rather than what this run inserted, so a failed run's stories, and older stories naming
-// a player whose squad just loaded, are picked up by the next run.
+/** What a run's article reads did. */
+interface ArticleCheck {
+  /** Stories checked against their articles. */
+  checked: number;
+  /** Articles that couldn't be read: their stories kept their type, and their headlines alone named the player. */
+  unread: number;
+  /** Stories each type gained from their articles. */
+  retyped: Record<StoryType, number>;
+}
+
+/** What a run learned from stories' articles. */
+interface StoryCheck {
+  articles: ArticleCheck;
+  rumors: RumorSync | SquadsPending;
+}
+
+// Builds reports for rumor and transfer stories checked against their articles this run. Threads
+// take their titles and summaries from every report of the last 14 days.
 const syncRumors = async (
   admin: Admin,
   targets: CatalogTarget[],
   now: Date,
-): Promise<RumorSync | SquadsPending> => {
-  // Matching waits until every club's squad has loaded once. A story is matched only once, so
-  // matching while squads load would give it to whichever named player's club loaded first.
-  const pending = await admin
-    .from('club_squads')
-    .select('club', { count: 'exact', head: true })
-    .is('synced_at', null);
-  if (pending.error) throw new Error(pending.error.message);
-  if (pending.count) return { squadsToLoad: pending.count };
-
+  stories: RumorStory[],
+): Promise<RumorSync> => {
+  if (stories.length === 0) return { reports: 0, threads: 0, unmatched: 0, ambiguous: 0 };
   const since = new Date(now.getTime() - RUMOR_WINDOW_MS).toISOString();
-  const [playerRows, storyRows, reportRows] = await Promise.all([
+  const [playerRows, reportRows] = await Promise.all([
     readAll((from, to) =>
       admin.from('players').select('id, name, club').order('id').range(from, to),
     ),
-    readAll((from, to) =>
-      admin
-        .from('stories')
-        .select('url, headline, club, published_at, source_id')
-        .in('type', ['rumor', 'transfer'])
-        .gte('published_at', since)
-        .not('url', 'is', null)
-        .order('id')
-        .range(from, to),
-    ),
-    // A report keeps its story's published_at, so these are the reports of the stories above.
+    // A report keeps its story's published_at, so these are the reports of the last 14 days.
     readAll((from, to) =>
       admin
         .from('rumor_reports')
@@ -181,14 +184,6 @@ const syncRumors = async (
     claim: 'string',
     published_at: 'string',
   });
-  const reportedUrls = new Set(reported.map((report) => report.url));
-  const stories = parseRows('stories', storyRows, {
-    url: 'string',
-    headline: 'string',
-    club: 'string',
-    published_at: 'string',
-    source_id: 'string',
-  }).filter((story) => !reportedUrls.has(story.url));
   const { drafts, unmatched, ambiguous } = buildReports(stories, players);
 
   let created = 0;
@@ -247,6 +242,77 @@ const syncRumors = async (
   if (updateError) throw new Error(updateError.message);
 
   return { reports: inserted, threads: created + updates.length, unmatched, ambiguous };
+};
+
+// Reads the opening paragraphs of the newest stories' articles that no run has read, settles each
+// story's type from its article, and builds the rumor and transfer stories' reports from the same
+// paragraphs. Nothing from an article is stored, so each story is checked once (`checked_at`).
+// Rumors and transfers wait until every club's squad has loaded once: matching while squads load
+// would give a story to whichever named player's club loaded first.
+const checkStories = async (
+  admin: Admin,
+  targets: CatalogTarget[],
+  now: Date,
+): Promise<StoryCheck> => {
+  const pending = await admin
+    .from('club_squads')
+    .select('club', { count: 'exact', head: true })
+    .is('synced_at', null);
+  if (pending.error) throw new Error(pending.error.message);
+
+  const since = new Date(now.getTime() - RUMOR_WINDOW_MS).toISOString();
+  let unchecked = admin
+    .from('stories')
+    .select('id, url, type, headline, club, published_at, source_id')
+    .is('checked_at', null)
+    .gte('published_at', since)
+    .not('url', 'is', null);
+  if (pending.count) unchecked = unchecked.eq('type', 'news');
+  const batch = await unchecked.order('published_at', { ascending: false }).limit(ARTICLES_PER_RUN);
+  if (batch.error) throw new Error(batch.error.message);
+  const stories = parseRows('stories', batch.data, {
+    id: 'string',
+    url: 'string',
+    type: 'story_type',
+    headline: 'string',
+    club: 'string',
+    published_at: 'string',
+    source_id: 'string',
+  });
+
+  const leads = await readLeads(stories.map((story) => story.url));
+  const checked = stories.map((story) => {
+    const lead = leads.get(story.url) ?? [];
+    const item = { title: story.headline, summary: '', url: story.url, publishedAt: null };
+    return { ...story, lead, settled: classifyWithLead(item, lead, story.type) };
+  });
+  const retyped: Record<StoryType, number> = { news: 0, transfer: 0, rumor: 0 };
+  const moved = checked.filter((story) => story.settled !== story.type);
+  for (const [type, group] of Map.groupBy(moved, (story) => story.settled)) {
+    const ids = group.map((story) => story.id);
+    const { error } = await admin.from('stories').update({ type }).in('id', ids);
+    if (error) throw new Error(error.message);
+    retyped[type] = ids.length;
+  }
+
+  const rumorStories = checked.filter((story) => story.settled !== 'news');
+  const rumors = pending.count
+    ? { squadsToLoad: pending.count }
+    : await syncRumors(admin, targets, now, rumorStories);
+
+  // A story its article makes a rumor or transfer while squads load is read again once they have.
+  const doneIds = checked
+    .filter((story) => !pending.count || story.settled === 'news')
+    .map((story) => story.id);
+  if (doneIds.length > 0) {
+    const { error } = await admin
+      .from('stories')
+      .update({ checked_at: now.toISOString() })
+      .in('id', doneIds);
+    if (error) throw new Error(error.message);
+  }
+  const unread = stories.filter((story) => leads.get(story.url) === null).length;
+  return { articles: { checked: stories.length, unread, retyped }, rumors };
 };
 
 // No CORS: browsers never call this.
@@ -333,9 +399,9 @@ export default {
         }))
       : null;
 
-    let rumors: RumorSync | SquadsPending;
+    let check: StoryCheck;
     try {
-      rumors = await syncRumors(admin, targets, now);
+      check = await checkStories(admin, targets, now);
     } catch (e) {
       return json({ error: message(e) }, 500);
     }
@@ -344,7 +410,7 @@ export default {
       inserted: insertedUrls.size,
       byType,
       squad,
-      rumors,
+      ...check,
       sources: feeds.map(({ source, items, rows, skipped, error }) => ({
         source: source.name,
         items,

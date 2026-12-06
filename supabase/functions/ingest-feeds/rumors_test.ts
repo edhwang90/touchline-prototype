@@ -29,6 +29,7 @@ const story = (published_at: string, headline: string, club: string): RumorStory
   club,
   published_at,
   source_id: 'source-1',
+  lead: [],
 });
 
 const stance = (headline: string) => {
@@ -167,6 +168,141 @@ Deno.test('talks, then interest, then plain support', () => {
     'supports null',
   );
 });
+
+// Real headlines and opening paragraphs from the first week of December 2026.
+const withLead = (headline: string, opening: string) => {
+  const { stance, stage } = stanceOf(headline, [opening, 'A later paragraph has rejected bids.']);
+  return `${stance} ${stage}`;
+};
+
+Deno.test('the article places a story its headline doesn’t, the headline wins when it does', () => {
+  equal(
+    withLead(
+      'Arsenal reach decision on Max Dowman loan in January with one club leading race',
+      'Arsenal are ready to allow Max Dowman to leave the Emirates Stadium on loan in January with West Ham and Stoke interested, according to reports.',
+    ),
+    'supports interest',
+  );
+  equal(
+    withLead(
+      'Newcastle ignite move for Uzbek sensation with same agent as Khusanov',
+      'Newcastle United have joined the packed race for exciting Ukbek defender Mukhammadaziz Ruziboev, with TEAMtalk understanding that the Magpies have already made contact over a move.',
+    ),
+    'new_detail talks',
+  );
+  equal(
+    withLead(
+      'Fresh Italian report clarifies Chelsea’s stance on Palestra transfer',
+      'Despite rumours that Chelsea are already open to selling Marco Palestra, Italian journalist Nicolò Schira insists the 21-year-old is not for sale.',
+    ),
+    'denies null',
+  );
+  equal(
+    withLead(
+      'Arsenal already in formal talks to sign top Serie A star',
+      'Arsenal are keeping tabs on the midfielder.',
+    ),
+    'new_detail talks',
+  );
+});
+
+Deno.test('a bait headline says nothing, so the article does', () => {
+  equal(stance('Rio Ngumoha reacts to Bayern Munich links'), 'supports null');
+  equal(
+    withLead(
+      'Arsenal, Man Utd learn ‘clear favourites’ to sign Nico Paz amid his shock verdict on Real Madrid return',
+      'There are reportedly ‘clear favourites’ to sign Como star Nico Paz amid interest from Arsenal, Manchester United and Real Madrid.',
+    ),
+    'supports interest',
+  );
+});
+
+Deno.test('an agreed fee the article shows is a new contract denies the move', () => {
+  equal(
+    withLead(
+      'Liverpool: Romano reveals agreement reached with ‘midfielder set to sign’ in potential TRIPLE DEAL',
+      'Fabrizio Romano has confirmed that Liverpool have reached an ‘agreement’ with young midfielder Trey Nyoni over a contract extension.',
+    ),
+    'denies null',
+  );
+});
+
+Deno.test('the article never confirms a move, and only what’s done denies one', () => {
+  const NONE = 'Arsenal news';
+  equal(
+    withLead(NONE, 'Liverpool have completed the signing of Ezra Mayers from Burnley.'),
+    'supports null',
+  );
+  equal(
+    withLead(NONE, 'Liverpool have agreed a fee with Burnley for Ezra Mayers.'),
+    'supports null',
+  );
+  for (const opening of [
+    'Liverpool could reportedly have a chance to sign Estevao in 2027 because he is ‘highly unlikely’ to sign a new Chelsea contract.',
+    'A report has revealed whether Virgil van Dijk, in the last year of his contract at Liverpool, intends to sign a new deal or not.',
+    'Manchester United have activated the one-year option in the contract of Bruno Fernandes, though this does NOT rule out a sale in 2027.',
+    'Liverpool have been in talks over a new contract for Alexis Mac Allister, with Ben Jacobs issuing an update on the status of negotiations.',
+    'Yeremy Pino has come under criticism, with former Manchester United chief scout Mick Brown claiming the winger has let the club down.',
+    'Arsenal are reconsidering their plans to sign a new right-back, with Mikel Arteta keen to retain Ben White.',
+  ]) {
+    equal(withLead(NONE, opening), 'supports null', opening);
+  }
+  equal(
+    withLead(
+      NONE,
+      'Tottenham have secured the long-term future of Luca Williams-Barnett after the winger rejected approaches from Paris Saint-Germain, Barcelona and Chelsea.',
+    ),
+    'denies null',
+  );
+});
+
+Deno.test(
+  'the article’s opening paragraph can look ahead to a window the headline doesn’t name',
+  () => {
+    const lead = (opening: string) => [opening, 'He joined in January.'];
+    const MERET =
+      'Juventus are ready to make a move for Alex Meret, who looks set to leave Napoli as a free agent next summer.';
+    equal(
+      windowOf(
+        'Juventus ready to swoop for Napoli’s Meret on a free',
+        '2026-11-30T09:00:00Z',
+        lead(MERET),
+      ),
+      'summer',
+    );
+    equal(
+      windowOf('Juventus plot January swoop for Meret', '2026-11-30T09:00:00Z', lead(MERET)),
+      'january',
+    );
+    equal(
+      windowOf(
+        'Arsenal reach decision on Max Dowman',
+        '2027-03-01T09:00:00Z',
+        lead(
+          'Arteta has confirmed whether Max Dowman will be loaned out in the upcoming January transfer window.',
+        ),
+      ),
+      'january',
+    );
+    // "This summer" looks back in December; naming both windows names neither.
+    equal(
+      windowOf(
+        'Forest tried to sign Nyoni',
+        '2026-12-04T09:00:00Z',
+        lead('Forest tried to sign him in this summer’s window.'),
+      ),
+      'january',
+    );
+    equal(
+      windowOf(
+        'Paz stays at Como',
+        '2027-03-01T09:00:00Z',
+        lead('Paz will not leave in the upcoming January window, but could next summer.'),
+      ),
+      'summer',
+    );
+  },
+);
 
 // Real headlines from the first week of December 2026.
 const STORIES = [

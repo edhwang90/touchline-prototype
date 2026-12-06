@@ -228,9 +228,12 @@ export const keepWholeItems = (head: string): string | null => {
   return cut === -1 ? null : head.slice(0, cut + end.length) + close;
 };
 
-// Podcast feeds list every episode and run to tens of MB, newest first, so a long body keeps the
-// whole items in its first `maxBytes` rather than failing.
-const readCapped = async (res: Response, maxBytes: number): Promise<string> => {
+// Reads at most `maxBytes` of the body. A longer body goes to `cut` as its first `maxBytes`.
+const readCapped = async (
+  res: Response,
+  maxBytes: number,
+  cut: (head: string) => string,
+): Promise<string> => {
   if (!res.body) return '';
   const reader = res.body.getReader();
   const decoder = new TextDecoder();
@@ -243,24 +246,42 @@ const readCapped = async (res: Response, maxBytes: number): Promise<string> => {
       // Streaming decode holds back a character split at the cut instead of mangling it.
       text += decoder.decode(value.subarray(0, maxBytes - size), { stream: true });
       await reader.cancel();
-      // A long page that isn't a feed at all (a YouTube channel page, say) says so, not "too large".
-      return keepWholeItems(text) ?? refuse({ code: feedRoot(text) ? 'too_large' : 'not_a_feed' });
+      return cut(text);
     }
     size += value.byteLength;
     text += decoder.decode(value, { stream: true });
   }
 };
 
+// Podcast feeds list every episode and run to tens of MB, newest first, so a long feed keeps the
+// whole items in its first `maxBytes` rather than failing. A long page that isn't a feed at all
+// (a YouTube channel page, say) says so, not "too large".
+const cutFeed = (head: string): string =>
+  keepWholeItems(head) ?? refuse({ code: feedRoot(head) ? 'too_large' : 'not_a_feed' });
+
 /**
  * Fetches a feed's text, or throws (a FeedError, or the timeout's DOMException; see `toFailure`).
  * Checks the URL and every address of its host before connecting, follows at most three redirects
  * and checks each one the same way, and stops at `timeoutMs`. It reads at most `maxBytes`, and
  * from a longer feed keeps only the whole items in them (see `keepWholeItems`).
- *
- * shortcut: fetch looks the host up again, so DNS that changes its answer between the check and the
- * connect (rebinding) gets through. Pin the checked address if the runtime ever lets fetch take one.
  */
-export const fetchFeedText = async (raw: string, deps: ReadDeps = LIVE): Promise<string> => {
+export const fetchFeedText = (raw: string, deps: ReadDeps = LIVE): Promise<string> =>
+  fetchText(raw, deps, cutFeed);
+
+/**
+ * Fetches a web page's HTML with the same checks and limits as `fetchFeedText`. A page longer than
+ * `maxBytes` keeps its first `maxBytes`, where an article's opening paragraphs are.
+ */
+export const fetchPageText = (raw: string, deps: ReadDeps = LIVE): Promise<string> =>
+  fetchText(raw, deps, (head) => head);
+
+// shortcut: fetch looks the host up again, so DNS that changes its answer between the check and the
+// connect (rebinding) gets through. Pin the checked address if the runtime ever lets fetch take one.
+const fetchText = async (
+  raw: string,
+  deps: ReadDeps,
+  cut: (head: string) => string,
+): Promise<string> => {
   const signal = AbortSignal.timeout(deps.timeoutMs);
   let url = checkUrl(raw);
   for (let hop = 0; ; hop++) {
@@ -281,6 +302,6 @@ export const fetchFeedText = async (raw: string, deps: ReadDeps = LIVE): Promise
       await res.body?.cancel();
       refuse({ code: 'http_status', status: res.status });
     }
-    return readCapped(res, deps.maxBytes);
+    return readCapped(res, deps.maxBytes, cut);
   }
 };

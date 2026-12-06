@@ -49,8 +49,12 @@ const decode = (s: string): string =>
     return code > 0 && code <= 0x10ffff ? String.fromCodePoint(code) : entity;
   });
 
-// Decode first so escaped HTML becomes tags, then again for entities that were double-escaped.
-const toText = (raw: string): string =>
+/**
+ * HTML or escaped HTML as plain text: tags and comments become spaces, entities are decoded, and
+ * whitespace runs collapse. Decodes first so escaped HTML becomes tags, then again for entities
+ * that were double-escaped.
+ */
+export const toText = (raw: string): string =>
   decode(decode(raw).replace(/<!--[\s\S]*?-->|<\/?[a-z][^>]*>/gi, ' '))
     .replace(/\s+/g, ' ')
     .trim();
