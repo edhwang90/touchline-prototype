@@ -59,6 +59,7 @@
 .live-match-card-name {
   flex: 1;
   font-size: 1rem;
+  text-decoration: underline;
 }
 
 .live-match-card-name-followed {
@@ -77,4 +78,10 @@
   border-radius: 6px;
   background: var(--color-accent);
   color: var(--color-on-accent);
+}
+
+.live-match-card-new-tab {
+  margin-left: var(--space-xs);
+  vertical-align: -2px;
+  color: var(--color-text-muted);
 }

@@ -1,4 +1,4 @@
-import { Pin } from 'lucide-react';
+import { ExternalLink, Pin } from 'lucide-react';
 import { useId } from 'react';
 import { ClubCrest } from '@/components/shared/ClubCrest';
 import { Button, Tabs } from '@/components/ui';
@@ -7,6 +7,7 @@ import { formatKickoff, formatStoryDate } from '@/utils';
 import {
   type LivePanelState,
   matchAnchorId,
+  matchSearchUrl,
   PANEL_LIST_LIMIT,
   type PanelList,
 } from '../../hooks/useLivePanel';
@@ -124,16 +125,35 @@ const AllTab = ({ panel }: LivePanelProps) => {
               {group.matches.map((match) => (
                 <li key={match.id} id={matchAnchorId(match.id)} className="live-panel-all-row">
                   <span className="live-panel-clock">{match.clock}</span>
-                  <span className="live-panel-all-teams">
+                  <a
+                    className="live-panel-all-teams"
+                    href={matchSearchUrl(match)}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
                     {[match.home, match.away].map((side) => (
                       <span key={side.name} className="live-panel-all-side">
-                        <span className={side.followed ? 'live-panel-followed' : undefined}>
+                        <span
+                          className={
+                            side.followed
+                              ? 'live-panel-all-name live-panel-followed'
+                              : 'live-panel-all-name'
+                          }
+                        >
                           {side.name}
+                          {side === match.away && (
+                            <ExternalLink
+                              className="live-panel-new-tab"
+                              size={12}
+                              aria-hidden="true"
+                            />
+                          )}
                         </span>
                         <span className="live-panel-all-score">{side.score ?? 0}</span>
                       </span>
                     ))}
-                  </span>
+                    <span className="visually-hidden"> (opens in a new tab)</span>
+                  </a>
                   {match.involvesFollowed ? (
                     <span className="live-panel-star" role="img" aria-label="A club you follow">
                       ★
@@ -196,7 +216,12 @@ const NextUp = ({ panel }: LivePanelProps) => {
                 <span className="live-panel-tile-month">{k.month}</span>
               </span>
               <span className="live-panel-next-body">
-                <span className="live-panel-next-teams">
+                <a
+                  className="live-panel-next-teams"
+                  href={matchSearchUrl(match, `${k.day} ${k.month}`)}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
                   <span className={match.home.followed ? 'live-panel-followed' : undefined}>
                     {match.home.name}
                   </span>{' '}
@@ -204,7 +229,9 @@ const NextUp = ({ panel }: LivePanelProps) => {
                   <span className={match.away.followed ? 'live-panel-followed' : undefined}>
                     {match.away.name}
                   </span>
-                </span>
+                  <ExternalLink className="live-panel-new-tab" size={14} aria-hidden="true" />
+                  <span className="visually-hidden"> (opens in a new tab)</span>
+                </a>
                 <span className="live-panel-muted">
                   {[match.competition, match.round, match.venue].filter(Boolean).join(' · ')}
                 </span>
@@ -235,9 +262,24 @@ const Results = ({ panel }: LivePanelProps) => {
       <ul className="live-panel-results">
         {shown(matches, panel.expanded.results).map((match) => (
           <li key={match.id} className="live-panel-result">
-            <span>
-              {match.home.name} v {match.away.name}
-            </span>
+            <a
+              className="live-panel-result-teams"
+              href={matchSearchUrl(match, `${match.home.score ?? 0}-${match.away.score ?? 0}`)}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              <span>
+                <span className={match.home.followed ? 'live-panel-followed' : undefined}>
+                  {match.home.name}
+                </span>{' '}
+                v{' '}
+                <span className={match.away.followed ? 'live-panel-followed' : undefined}>
+                  {match.away.name}
+                </span>
+              </span>
+              <ExternalLink className="live-panel-new-tab" size={12} aria-hidden="true" />
+              <span className="visually-hidden"> (opens in a new tab)</span>
+            </a>
             <span className="live-panel-result-score">
               {match.home.score ?? 0}–{match.away.score ?? 0}
               {match.outcome && (

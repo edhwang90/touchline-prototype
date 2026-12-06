@@ -23,6 +23,10 @@
   min-width: 0;
 }
 
+.live-match-row-link {
+  text-decoration: underline;
+}
+
 .live-match-row-score {
   @include mono;
   font-size: 0.8125rem;
@@ -35,5 +39,11 @@
 .live-match-row-ko {
   display: block;
   font-size: var(--text-xs);
+  color: var(--color-text-muted);
+}
+
+.live-match-row-new-tab {
+  margin-left: var(--space-xs);
+  vertical-align: -1px;
   color: var(--color-text-muted);
 }

@@ -23,6 +23,18 @@ const PANEL_WINDOW_MS = 10.5 * 24 * 60 * 60 * 1000;
 /** Element id of a live match in the panel, for the GOAL alert's "View match" to jump to. */
 export const matchAnchorId = (matchId: string) => `match-${matchId}`;
 
+/**
+ * Google results for the match, which the match's name links to in a new tab. `detail`
+ * narrows the search to one meeting of the two clubs: a result's score, or a fixture's date.
+ */
+export const matchSearchUrl = (
+  { home, away }: Pick<PanelMatch, 'home' | 'away'>,
+  detail?: string,
+) =>
+  `https://www.google.com/search?${new URLSearchParams({
+    q: [`${home.name} vs ${away.name}`, detail].filter(Boolean).join(' '),
+  })}`;
+
 const isLive = (m: Match) => m.status === 'live' || m.status === 'half_time';
 
 const outcomeOf = (m: PanelMatch): ResultMatch['outcome'] => {

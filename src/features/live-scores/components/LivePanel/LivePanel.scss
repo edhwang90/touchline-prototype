@@ -158,6 +158,10 @@
   justify-content: space-between;
 }
 
+.live-panel-all-name {
+  text-decoration: underline;
+}
+
 .live-panel-all-score {
   @include mono;
   font-weight: 700;
@@ -245,7 +249,9 @@
 }
 
 .live-panel-next-teams {
+  align-self: flex-start;
   font-size: var(--text-md);
+  text-decoration: underline;
 }
 
 .live-panel-next-when {
@@ -291,6 +297,10 @@
   }
 }
 
+.live-panel-result-teams {
+  text-decoration: underline;
+}
+
 .live-panel-result-score {
   @include mono;
   display: flex;
@@ -314,4 +324,10 @@
 .live-panel-outcome-l {
   border: 1px solid var(--color-border-strong);
   color: var(--color-text-secondary);
+}
+
+.live-panel-new-tab {
+  margin-left: var(--space-xs);
+  vertical-align: -2px;
+  color: var(--color-text-muted);
 }

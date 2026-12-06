@@ -1,6 +1,7 @@
+import { ExternalLink } from 'lucide-react';
 import { ClubCrest } from '@/components/shared/ClubCrest';
 import { formatStoryDate } from '@/utils';
-import { matchAnchorId } from '../../hooks/useLivePanel';
+import { matchAnchorId, matchSearchUrl } from '../../hooks/useLivePanel';
 import type { PanelMatch } from '../../types/liveScores.types';
 import { PinButton } from '../PinButton';
 import './LiveMatchCard.scss';
@@ -44,7 +45,12 @@ export const LiveMatchCard = ({ match, onTogglePin, scorer = null }: LiveMatchCa
         </div>
       </div>
 
-      <div className="live-match-card-teams">
+      <a
+        className="live-match-card-teams"
+        href={matchSearchUrl(match)}
+        target="_blank"
+        rel="noopener noreferrer"
+      >
         {sides.map(({ key, side }) => (
           <div key={key} className="live-match-card-team">
             <ClubCrest {...side.crest} size="lg" />
@@ -56,6 +62,9 @@ export const LiveMatchCard = ({ match, onTogglePin, scorer = null }: LiveMatchCa
               }
             >
               {side.name}
+              {key === 'away' && (
+                <ExternalLink className="live-match-card-new-tab" size={14} aria-hidden="true" />
+              )}
             </span>
             <span
               className={
@@ -68,7 +77,8 @@ export const LiveMatchCard = ({ match, onTogglePin, scorer = null }: LiveMatchCa
             </span>
           </div>
         ))}
-      </div>
+        <span className="visually-hidden"> (opens in a new tab)</span>
+      </a>
     </article>
   );
 };

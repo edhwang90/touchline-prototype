@@ -14,6 +14,7 @@ export { matchesKeys, useLiveMatches, usePinMatch } from './hooks/useLiveMatches
 export {
   buildLivePanel,
   matchAnchorId,
+  matchSearchUrl,
   PANEL_LIST_LIMIT,
   useLivePanel,
 } from './hooks/useLivePanel';

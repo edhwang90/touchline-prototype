@@ -80,6 +80,10 @@ describe('LivePanel', () => {
   it('pins and unpins from All matches', async () => {
     const p = panel({ tab: 'all' });
     renderWithProviders(<LivePanel panel={p} />);
+    expect(screen.getByRole('link', { name: /^Aston Villa.*Man City.*new tab/ })).toHaveAttribute(
+      'href',
+      'https://www.google.com/search?q=Aston+Villa+vs+Man+City',
+    );
     await userEvent.click(screen.getByRole('button', { name: 'Pin Aston Villa v Man City' }));
     expect(p.togglePin).toHaveBeenCalledWith(expect.objectContaining({ id: 'm-avl-mci' }));
     await userEvent.click(screen.getByRole('button', { name: 'Unpin Liverpool v Chelsea' }));
@@ -105,8 +109,27 @@ describe('LivePanel', () => {
     expect(within(next).getAllByRole('listitem')).toHaveLength(2);
     expect(within(next).getAllByText(/, kick-off \d\d:\d\d, /)).toHaveLength(2);
     expect(within(next).getByText('in 3 days')).toBeInTheDocument();
+    // A fixture's search names its date, as "13 Dec".
+    for (const link of within(next).getAllByRole('link', { name: / v .*new tab/ })) {
+      expect(link).toHaveAttribute(
+        'href',
+        expect.stringMatching(
+          /^https:\/\/www\.google\.com\/search\?q=.+\+vs\+.+\+\d{1,2}\+[A-Z][a-z]{2}$/,
+        ),
+      );
+      expect(link).toHaveAttribute('target', '_blank');
+    }
+    expect(within(next).getAllByRole('link')).toHaveLength(2);
     const results = screen.getByRole('region', { name: 'Results' });
-    expect(within(results).getByText('Brentford v Liverpool')).toBeInTheDocument();
+    const result = within(results).getByRole('link', { name: /^Brentford v Liverpool.*new tab/ });
+    // The followed club is bold.
+    expect(within(result).getByText('Liverpool')).toHaveClass('live-panel-followed');
+    expect(within(result).getByText('Brentford')).not.toHaveClass('live-panel-followed');
+    // A result's search names its score.
+    expect(result).toHaveAttribute(
+      'href',
+      expect.stringMatching(/\?q=Brentford\+vs\+Liverpool\+\d+-\d+$/),
+    );
     expect(within(results).getAllByTitle('Win')).toHaveLength(2);
     expect(screen.queryByRole('button', { name: /^Show/ })).not.toBeInTheDocument();
   });
@@ -128,7 +151,7 @@ describe('LivePanel', () => {
     );
     const results = screen.getByRole('region', { name: 'Results' });
     expect(within(results).getAllByRole('listitem')).toHaveLength(3);
-    expect(within(results).getByText('Sevilla v Valencia')).toBeInTheDocument();
+    expect(within(results).getByRole('link', { name: /^Sevilla v Valencia/ })).toBeInTheDocument();
   });
 
   it('shows a GOAL alert in a polite live region and highlights the updated card', () => {

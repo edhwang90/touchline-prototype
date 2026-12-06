@@ -18,6 +18,13 @@ describe('LiveMatchRow', () => {
     expect(screen.getByText('52′')).toBeInTheDocument();
   });
 
+  it('links the match to its Google results in a new tab', () => {
+    renderRow('m-avl-mci');
+    const link = screen.getByRole('link', { name: /^Aston Villa 0–0 Man City/ });
+    expect(link).toHaveAttribute('href', 'https://www.google.com/search?q=Aston+Villa+vs+Man+City');
+    expect(link).toHaveAttribute('target', '_blank');
+  });
+
   it('shows HT at half time', () => {
     renderRow('m-new-tot');
     expect(screen.getByText('HT')).toBeInTheDocument();
