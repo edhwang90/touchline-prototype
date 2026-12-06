@@ -130,15 +130,49 @@ export const BAIT = anyOf([
   'just like',
 ]);
 
-// Rumor wording in article prose: the headline words, less those prose uses for other things
-// ("on target", "caught the eye", "we want to win", "title chase"), plus prose's own.
-const RUMOR_PROSE = anyOf([
-  ...INTEREST_WORDS.filter((word) => !/^(?:eye|eyes|target|targets|want|wants)$/.test(word)),
-  ...TALKS_WORDS,
-  'approached',
-  'reportedly',
+// Rumor wording that prose keeps for rumors: a club's interest, scouting and sourcing. A chief
+// scout is a pundit, not scouting.
+const SURE_RUMOR_WORDS = [
+  'linked',
+  'interest',
+  'interested',
+  'monitor',
+  'monitors',
+  'monitoring',
+  '(?<!(?:chief|head|head of) )(?:scout|scouts|scouting)',
+  'keep(?:s|ing)? tabs',
   'enquired',
   'inquired',
+  'admirers',
+  'suitors',
+  'shortlist',
+  'mooted',
+  'potential destination',
+  'swoop',
+  'hijack',
+  'move for',
+  'the signature of',
+  '(?:top|dream|main|primary|priority|transfer|january|summer) target',
+  'available (?:to leave|for transfer|on loan)',
+  'open to (?:offers|offloading|selling|letting)',
+  'according to (?:a |the )?(?:new |latest |recent )?reports?',
+  'reports? (?:claims?|suggests?|says?|states?)',
+];
+
+// Rumor wording prose also uses for other things ("talks with his players", "a new approach",
+// "keen to win", "race for the title"). Headline words that prose mostly uses for other things
+// ("on target", "caught the eye", "we want to win", "title chase") aren't in either list.
+const LOOSE_RUMOR_WORDS = [
+  'links',
+  'eyeing',
+  'targeting',
+  'keen',
+  'tracking',
+  ...TALKS_WORDS,
+  'approached',
+  'negotiations',
+  'negotiating',
+  'reportedly',
   'enquiry',
   'enquiries',
   'inquiry',
@@ -157,19 +191,11 @@ const RUMOR_PROSE = anyOf([
   'rumors',
   'rumour',
   'rumours',
-  'swoop',
-  'hijack',
   'tipped',
   'likely to',
   'pursuit',
   'pursue',
   'pursuing',
-  'admirers',
-  'suitors',
-  'shortlist',
-  'mooted',
-  'potential destination',
-  'move for',
   'step(?:s|ping|ped)? up',
   'ramp(?:s|ed)? up',
   'accelerate',
@@ -177,23 +203,17 @@ const RUMOR_PROSE = anyOf([
   'to sign',
   '(?:could|set to|close to|in line to|poised to|ready to|keen to|plans? to|push(?:ing)? to) (?:sign|join|leave|quit|move|complete|land)',
   'close to (?:signing|joining|a deal)',
-  // Sourcing and scouting, which match reports don't use.
-  'according to (?:a |the )?(?:new |latest |recent )?reports?',
-  'reports? (?:claims?|suggests?|says?|states?)',
-  'scouts',
-  'keep(?:s|ing)? tabs',
   'wish\\s?list',
   'targeted',
-  '(?:top|dream|main|primary|priority|transfer|january|summer) target',
   'target for',
-  'the signature of',
-  'available (?:to leave|for transfer|on loan)',
-  'open to (?:offers|offloading|selling|letting)',
   'hoping to (?:sign|bring|land)',
-]);
+];
 
-// Prose uses those words for other things too ("race for the title", "tracking back"), so they
-// count only in a sentence that also names a move.
+const SURE_RUMOR_PROSE = anyOf(SURE_RUMOR_WORDS);
+const RUMOR_PROSE = anyOf([...SURE_RUMOR_WORDS, ...LOOSE_RUMOR_WORDS]);
+
+// Words for a move, which rumor wording needs beside it to count, except sure wording in an article
+// whose headline is a rumor (see classifyWithLead).
 const MOVE = anyOf([
   'sign',
   'signs',
@@ -215,6 +235,12 @@ const MOVE = anyOf([
   'leaving',
   'exit',
   'departure',
+  'sell',
+  'sells',
+  'selling',
+  'sale',
+  'offload',
+  'offloading',
   'release clause',
   // anyOf reads a space as \s+, so an optional space is \s?.
   '[£€$]\\s?\\d[\\d.,]*(?:m|bn|k)?',
@@ -241,11 +267,13 @@ export const sentences = (paragraphs: string[]): string[] =>
  * the item's words:
  * - A transfer: the opening paragraph says a move is done, in a sentence with no rumor wording.
  *   Later paragraphs don't count, since they recap old moves ("joined in 2025").
- * - A rumor, when `type` is one: the article has rumor wording anywhere. With none, the item's
- *   words meant something else ("eyes 'big chance'").
- * - A rumor, when it isn't: a sentence of the opening paragraph has rumor wording, and it or the
- *   headline names a move. Further down, where match reports mention rumors in passing, it takes
- *   two such sentences.
+ * - A rumor, when `type` is one: a sentence of the article has sure rumor wording ("interest",
+ *   "scouts"), or looser wording ("talks", "keen") beside a move, in it or the headline. Without
+ *   that, the item's words meant something else ("eyes 'big chance'", "plans Barcola talks" after
+ *   a red card).
+ * - A rumor, when it isn't: a sentence of the opening paragraph has rumor wording of either kind,
+ *   and it or the headline names a move. Further down, where match reports mention rumors in
+ *   passing, it takes two such sentences.
  * - A bait headline ("verdict on", "reacts to") doesn't count at all. Else news. With no lead,
  *   it's `type`. Classifying again with the type this returns gives the same type.
  */
@@ -260,12 +288,14 @@ export const classifyWithLead = (
     return 'transfer';
   }
   const bait = BAIT.test(item.title);
-  if (!bait && type === 'rumor') {
-    return lead.some((paragraph) => RUMOR_PROSE.test(paragraph)) ? 'rumor' : 'news';
-  }
   const headlineMove = !bait && MOVE.test(item.title);
   const isRumorSentence = (sentence: string) =>
     RUMOR_PROSE.test(sentence) && (headlineMove || MOVE.test(sentence));
+  if (!bait && type === 'rumor') {
+    const confirms = (sentence: string) =>
+      SURE_RUMOR_PROSE.test(sentence) || isRumorSentence(sentence);
+    return sentences(lead).some(confirms) ? 'rumor' : 'news';
+  }
   if (opening.some(isRumorSentence)) return 'rumor';
   return rest.flat().filter(isRumorSentence).length >= 2 ? 'rumor' : 'news';
 };

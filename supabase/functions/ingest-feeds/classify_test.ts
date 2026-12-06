@@ -122,6 +122,33 @@ Deno.test('rumor wording counts beside a move, in the sentence or the headline',
   );
 });
 
+Deno.test('under a rumor headline, only sure rumor words count without a move', () => {
+  // Talks about a red card, and pressure in the title race.
+  equal(
+    withLead(
+      'Virgil van Dijk plans Bradley Barcola talks as Liverpool captain admits there’s ‘no excuse’',
+      'Virgil van Dijk admits there is "no excuse" for Liverpool’s dire performance at Chelsea - and will have talks with Bradley Barcola to avoid a repeat of his red card nightmare.',
+      'Victory would have moved Liverpool up to second place in the Premier League and ramped up the pressure on runaway leaders Arsenal.',
+    ),
+    'news',
+  );
+  equal(
+    withLead(
+      'Arsenal to scout Como’s Nico Paz and Monza’s Varela',
+      'Arsenal will have scouts at Saturday’s meeting between Como and Monza to watch Nico Paz and Varela.',
+    ),
+    'rumor',
+  );
+  // A chief scout is a pundit.
+  equal(
+    withLead(
+      'Brown: Palace keen for Pino to cut out the bookings',
+      'Former Manchester United chief scout Mick Brown says Yeremy Pino has let Crystal Palace down with his disciplinary record.',
+    ),
+    'news',
+  );
+});
+
 Deno.test('past the opening paragraph, a rumor needs a second sign', () => {
   const aside =
     'Merit Kömür, who is still linked with a January exit, came on for the last ten minutes.';
