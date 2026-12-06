@@ -267,19 +267,6 @@ Deno.test('a player the headline doesn’t name must be in the article’s openi
   equal(find(headline, opening, `${context} Shaw is out of contract.`), 21);
 });
 
-Deno.test('a bait headline’s player needs the article to name him twice', () => {
-  const lead = 'Virgil van Dijk says Liverpool must be ready to act in the January window.';
-  equal(find('Van Dijk’s verdict on Liverpool’s January plans', lead), 'unmatched');
-  equal(find('Van Dijk on Liverpool’s January plans', lead), 2);
-  equal(
-    find(
-      'Van Dijk’s verdict on Gravenberch',
-      'Virgil van Dijk has praised Ryan Gravenberch. Gravenberch has started every game.',
-    ),
-    1,
-  );
-});
-
 Deno.test('the player the article names most wins, and a tie goes to the first it names', () => {
   const headline = 'Liverpool open to offers for two midfielders';
   const first = 'Liverpool could let Ryan Gravenberch or Alexis Mac Allister go in the summer.';

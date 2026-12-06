@@ -110,25 +110,23 @@ const TRANSFER = anyOf([
 ]);
 
 /**
+ * Headline wording for someone's take on a player, not news about him: clickbait's bait. A story
+ * whose headline has it is news, and its article is never read.
+ */
+export const BAIT = anyOf(['reacts to', 'verdict on', 'breaks silence', 'message to', 'just like']);
+
+/**
  * Classifies an item from its title: rumor words win over transfer words, so "Chelsea want to
  * sign X" is a rumor. When the title has neither, rumor words in the summary still make it a
  * rumor. Transfer words in a summary don't count: summaries recall old moves ("joined in 2025").
+ * A bait title makes it news, whatever else it says.
  */
 export const classify = (item: FeedItem): StoryType => {
+  if (BAIT.test(item.title)) return 'news';
   if (RUMOR.test(item.title)) return 'rumor';
   if (TRANSFER.test(item.title)) return 'transfer';
   return RUMOR.test(item.summary) ? 'rumor' : 'news';
 };
-
-/** Headline wording for someone's take on a player, not news about him: clickbait's bait. */
-export const BAIT = anyOf([
-  'reacts? to',
-  'reaction to',
-  'verdict on',
-  'breaks? (?:his |her |their )?silence',
-  'message to',
-  'just like',
-]);
 
 // Rumor wording that prose keeps for rumors: a club's interest, scouting and sourcing. A chief
 // scout is a pundit, not scouting.
@@ -274,24 +272,25 @@ export const sentences = (paragraphs: string[]): string[] =>
  * - A rumor, when it isn't: a sentence of the opening paragraph has rumor wording of either kind,
  *   and it or the headline names a move. Further down, where match reports mention rumors in
  *   passing, it takes two such sentences.
- * - A bait headline ("verdict on", "reacts to") doesn't count at all. Else news. With no lead,
- *   it's `type`. Classifying again with the type this returns gives the same type.
+ * - Else news. With no lead, it's `type`. Classifying again with the type this returns gives the
+ *   same type.
+ * A bait headline ("verdict on", "reacts to") makes it news before the article counts at all.
  */
 export const classifyWithLead = (
   item: FeedItem,
   lead: string[],
   type: StoryType = classify(item),
 ): StoryType => {
+  if (BAIT.test(item.title)) return 'news';
   if (lead.length === 0) return type;
   const [opening, ...rest] = lead.map((paragraph) => sentences([paragraph]));
   if (opening.some((sentence) => DONE.test(sentence) && !RUMOR_PROSE.test(sentence))) {
     return 'transfer';
   }
-  const bait = BAIT.test(item.title);
-  const headlineMove = !bait && MOVE.test(item.title);
+  const headlineMove = MOVE.test(item.title);
   const isRumorSentence = (sentence: string) =>
     RUMOR_PROSE.test(sentence) && (headlineMove || MOVE.test(sentence));
-  if (!bait && type === 'rumor') {
+  if (type === 'rumor') {
     const confirms = (sentence: string) =>
       SURE_RUMOR_PROSE.test(sentence) || isRumorSentence(sentence);
     return sentences(lead).some(confirms) ? 'rumor' : 'news';

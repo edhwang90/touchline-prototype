@@ -60,6 +60,27 @@ Deno.test('with no article read, the headline decides', () => {
   equal(withLead('Chelsea want to sign a new striker'), 'rumor');
 });
 
+Deno.test('a bait headline is news, whatever else it or its article says', () => {
+  equal(typeOf('Rio Ngumoha reacts to Bayern Munich links'), 'news');
+  equal(typeOf('Arsenal want to sign Nico Paz amid his verdict on Real Madrid return'), 'news');
+  equal(typeOf('Saka breaks silence', 'Several clubs are monitoring his situation.'), 'news');
+  equal(typeOf('Arsenal fans just like the winger Chelsea want to sign'), 'news');
+  // Only those five phrases are bait.
+  equal(typeOf('Chelsea want to sign a new striker after his reaction to the snub'), 'rumor');
+  equal(typeOf('Chelsea want to sign a new striker who breaks his silence'), 'rumor');
+  equal(
+    withLead(
+      'Van Dijk’s verdict on Liverpool’s January plans',
+      'Liverpool are interested in signing Marc Guéhi, and have opened talks with Crystal Palace.',
+    ),
+    'news',
+  );
+  equal(
+    withLead('Gravenberch’s message to Liverpool', 'Gravenberch has signed for Real Madrid.'),
+    'news',
+  );
+});
+
 Deno.test('the article outweighs the headline', () => {
   // Rumor and transfer words in a headline the article doesn't back.
   equal(withLead('Sunderland in choppy waters as Jaissle eyes ‘big chance’', MATCH), 'news');

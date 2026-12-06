@@ -2,7 +2,7 @@
 // players: "R. Gravenberch", "V. van Dijk", "A. Mac Allister", but also "Alisson Becker" and
 // "Endrick". Pure: index.ts reads the players and the articles.
 import { ALIASES } from './aliases.ts';
-import { BAIT, sentences } from './classify.ts';
+import { sentences } from './classify.ts';
 import { type CatalogTarget, createNameMatcher, normalize, toPattern } from './tagger.ts';
 
 /** A `players` row: a catalog club's player, named the way API-Football names him. */
@@ -19,9 +19,9 @@ export type PlayerMatch = Player | 'unmatched' | 'ambiguous';
 export interface PlayerIndex {
   /**
    * The player a story is about, from its headline and its article's opening paragraphs (`lead`).
-   * The article outweighs the headline, so clickbait and passing mentions don't count:
-   * - Each time the article names a player he scores 3, and the headline's mention scores 1, or 0
-   *   when the headline is bait ("verdict on", "reacts to").
+   * The article outweighs the headline, so passing mentions don't count (bait headlines never get
+   * here: their stories are news):
+   * - Each time the article names a player he scores 3, and the headline's mention scores 1.
    * - He needs 4: named in the headline and once in the article, or twice in the article.
    * - Named in neither the headline nor the article's opening paragraph, where a story names its
    *   subject, he needs 9, three mentions: twice further down is context ("failed to sign Shaw
@@ -260,7 +260,6 @@ export const createPlayerIndex = (players: Player[], targets: CatalogTarget[]): 
         return first ? pick(narrow(first.candidates, clubsIn(headline))) : 'unmatched';
       }
       const storyClubs = clubsIn([headline, ...lead].join('\n'));
-      const headlinePoints = BAIT.test(headline) ? 0 : HEADLINE_SCORE;
       // Sentence by sentence: one that opens with "Young" reads like a headline that does, and a
       // club named beside a name counts before clubs named elsewhere. The article goes first, so
       // a tie goes to whoever it names first. `leads` marks where a story names its subject.
@@ -268,7 +267,7 @@ export const createPlayerIndex = (players: Player[], targets: CatalogTarget[]): 
       const texts = [
         ...sentences([opening]).map((text) => ({ text, points: LEAD_SCORE, leads: true })),
         ...sentences(rest).map((text) => ({ text, points: LEAD_SCORE, leads: false })),
-        { text: headline, points: headlinePoints, leads: headlinePoints > 0 },
+        { text: headline, points: HEADLINE_SCORE, leads: true },
       ].map(({ text, points, leads }) => ({
         points,
         leads,

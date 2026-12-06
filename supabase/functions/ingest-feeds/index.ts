@@ -7,7 +7,7 @@
 // key in its apikey header (Supabase's documented setup for scheduled functions).
 import { type SupabaseContext, withSupabase } from 'npm:@supabase/server@1';
 import { readLeads } from './article.ts';
-import { classifyWithLead, type StoryType } from './classify.ts';
+import { BAIT, classifyWithLead, type StoryType } from './classify.ts';
 import { type FeedItem, parseFeed } from './feed.ts';
 import { parseSources, toStoryRows } from './pipeline.ts';
 import { createPlayerIndex } from './players.ts';
@@ -280,7 +280,10 @@ const checkStories = async (
     source_id: 'string',
   });
 
-  const leads = await readLeads(stories.map((story) => story.url));
+  // A bait headline is news whatever its article says, so its article isn't read.
+  const leads = await readLeads(
+    stories.filter((story) => !BAIT.test(story.headline)).map((story) => story.url),
+  );
   const checked = stories.map((story) => {
     const lead = leads.get(story.url) ?? [];
     const item = { title: story.headline, summary: '', url: story.url, publishedAt: null };

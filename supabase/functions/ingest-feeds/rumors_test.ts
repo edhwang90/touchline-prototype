@@ -206,17 +206,6 @@ Deno.test('the article places a story its headline doesn’t, the headline wins 
   );
 });
 
-Deno.test('a bait headline says nothing, so the article does', () => {
-  equal(stance('Rio Ngumoha reacts to Bayern Munich links'), 'supports null');
-  equal(
-    withLead(
-      'Arsenal, Man Utd learn ‘clear favourites’ to sign Nico Paz amid his shock verdict on Real Madrid return',
-      'There are reportedly ‘clear favourites’ to sign Como star Nico Paz amid interest from Arsenal, Manchester United and Real Madrid.',
-    ),
-    'supports interest',
-  );
-});
-
 Deno.test('an agreed fee the article shows is a new contract denies the move', () => {
   equal(
     withLead(

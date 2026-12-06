@@ -2,7 +2,6 @@
 // club and transfer window. Pure: index.ts reads the stories and players and writes the rows.
 import {
   anyOf,
-  BAIT,
   FEE_AGREED_WORDS,
   INTEREST_WORDS,
   type StoryType,
@@ -286,7 +285,7 @@ const PROSE_STANCES: { words: RegExp; stance: ReportStance; stage: DealStage | n
 
 /**
  * What a story says about a move: its stance and the stage it moves the deal to, if any. The
- * headline says it, unless it's bait or no row places it: then the opening paragraph of its
+ * headline says it, unless no row places it: then the opening paragraph of its
  * article (`lead`) does, in narrower words. An agreed fee or signing the opening paragraph shows is
  * a new contract denies the move. A story that places nowhere supports its thread and leaves the
  * stage alone, whatever its story type: one false signing would show a rumor as signed.
@@ -296,10 +295,9 @@ export const stanceOf = (
   lead: string[] = [],
 ): { stance: ReportStance; stage: DealStage | null } => {
   const opening = normalize(lead[0] ?? '');
-  const said = BAIT.test(headline)
-    ? undefined
-    : STANCES.find(({ words }) => words.test(normalize(headline)));
-  const row = said ?? PROSE_STANCES.find(({ words }) => words.test(opening));
+  const row =
+    STANCES.find(({ words }) => words.test(normalize(headline))) ??
+    PROSE_STANCES.find(({ words }) => words.test(opening));
   // "Agreement reached" over a new contract: he stays.
   if ((row?.stance === 'fee_agreed' || row?.stance === 'confirms') && NEW_CONTRACT.test(opening)) {
     return { stance: 'denies', stage: null };
