@@ -175,7 +175,7 @@ const withLead = (headline: string, opening: string) => {
   return `${stance} ${stage}`;
 };
 
-Deno.test('the article places a story its headline doesn’t, the headline wins when it does', () => {
+Deno.test('the article places a story, and the headline only when the article doesn’t', () => {
   equal(
     withLead(
       'Arsenal reach decision on Max Dowman loan in January with one club leading race',
@@ -201,6 +201,13 @@ Deno.test('the article places a story its headline doesn’t, the headline wins 
     withLead(
       'Arsenal already in formal talks to sign top Serie A star',
       'Arsenal are keeping tabs on the midfielder.',
+    ),
+    'supports interest',
+  );
+  equal(
+    withLead(
+      'Arsenal already in formal talks to sign top Serie A star',
+      'Arsenal play Chelsea on Saturday.',
     ),
     'new_detail talks',
   );

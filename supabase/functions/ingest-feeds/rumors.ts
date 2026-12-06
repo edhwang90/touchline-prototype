@@ -285,10 +285,11 @@ const PROSE_STANCES: { words: RegExp; stance: ReportStance; stage: DealStage | n
 
 /**
  * What a story says about a move: its stance and the stage it moves the deal to, if any. The
- * headline says it, unless no row places it: then the opening paragraph of its
- * article (`lead`) does, in narrower words. An agreed fee or signing the opening paragraph shows is
- * a new contract denies the move. A story that places nowhere supports its thread and leaves the
- * stage alone, whatever its story type: one false signing would show a rumor as signed.
+ * opening paragraph of its article (`lead`) says it, in narrower words, since the article outweighs
+ * the headline. When no row places the article, the headline does. An agreed fee or signing the
+ * opening paragraph shows is a new contract denies the move. A story that places nowhere supports
+ * its thread and leaves the stage alone, whatever its story type: one false signing would show a
+ * rumor as signed.
  */
 export const stanceOf = (
   headline: string,
@@ -296,8 +297,8 @@ export const stanceOf = (
 ): { stance: ReportStance; stage: DealStage | null } => {
   const opening = normalize(lead[0] ?? '');
   const row =
-    STANCES.find(({ words }) => words.test(normalize(headline))) ??
-    PROSE_STANCES.find(({ words }) => words.test(opening));
+    PROSE_STANCES.find(({ words }) => words.test(opening)) ??
+    STANCES.find(({ words }) => words.test(normalize(headline)));
   // "Agreement reached" over a new contract: he stays.
   if ((row?.stance === 'fee_agreed' || row?.stance === 'confirms') && NEW_CONTRACT.test(opening)) {
     return { stance: 'denies', stage: null };
