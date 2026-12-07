@@ -13,6 +13,7 @@ export {
   summarizeThread,
   THREADS_SHOWN,
   useRumorTracker,
+  useTrackRumorLink,
 } from './hooks/useRumorTracker';
 export type { RumorTrackerState, TrackerUi } from './hooks/useRumorTracker';
 export type {

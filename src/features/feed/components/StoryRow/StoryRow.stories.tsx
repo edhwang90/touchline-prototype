@@ -28,6 +28,11 @@ export const Rumor: Story = {
   args: { story: fixtureOfType('rumor') },
 };
 
+/** A rumor no thread has yet: "Rumor thread initiating" in place of Track rumor. */
+export const RumorThreadInitiating: Story = {
+  args: { story: { ...fixtureOfType('rumor'), url: 'https://example.com/untracked' } },
+};
+
 export const LongHeadline: Story = {
   args: {
     story: {

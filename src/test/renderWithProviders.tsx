@@ -9,11 +9,13 @@ export const createTestQueryClient = (): QueryClient => {
   return new QueryClient({ defaultOptions: { queries: { retry: false } } });
 };
 
-/** A wrapper for `renderHook` with a fresh QueryClient. */
-export const createQueryWrapper = () => {
+/** A wrapper for `renderHook` with a fresh QueryClient and a router on `route` (default "/"). */
+export const createQueryWrapper = (route = '/') => {
   const queryClient = createTestQueryClient();
   const QueryWrapper = ({ children }: { children: ReactNode }) => (
-    <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>
+    <QueryClientProvider client={queryClient}>
+      <MemoryRouter initialEntries={[route]}>{children}</MemoryRouter>
+    </QueryClientProvider>
   );
   return QueryWrapper;
 };

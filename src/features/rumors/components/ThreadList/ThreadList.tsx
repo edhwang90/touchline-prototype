@@ -71,8 +71,8 @@ export const ThreadList = ({ tracker, onFollowClick }: ThreadListProps) => {
 
       {isReady && tracker.threads.length === 0 && (
         <p className="thread-list-message">
-          No rumors about {tracker.club ?? 'the clubs you follow'} yet. New reports will be grouped
-          here as they come in.
+          No rumors about {tracker.club ?? 'the clubs and leagues you follow'} yet. New reports will
+          be grouped here as they come in.
         </p>
       )}
 

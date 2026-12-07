@@ -1,5 +1,6 @@
-import { screen } from '@testing-library/react';
+import { screen, waitFor } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
+import { rumorsKeys } from '@/features/rumors';
 import { renderWithProviders } from '@/test/renderWithProviders';
 import { fixtureOfType } from '../../mocks/fixtures';
 import { StoryRow } from './StoryRow';
@@ -31,9 +32,29 @@ describe('StoryRow', () => {
     ).toBeInTheDocument();
   });
 
-  it('links rumors to the rumor tracker', () => {
+  it('links rumors to their thread in the rumor tracker', async () => {
+    const story = renderRow('rumor');
+    expect(await screen.findByRole('link', { name: 'Track rumor →' })).toHaveAttribute(
+      'href',
+      `/rumors?report=${encodeURIComponent(story.url!)}`,
+    );
+  });
+
+  it('says the thread is initiating, with no link, for a rumor no thread has yet', async () => {
+    const story = { ...fixtureOfType('rumor'), url: 'https://example.com/untracked' };
+    renderWithProviders(
+      <ol>
+        <StoryRow story={story} />
+      </ol>,
+    );
+    expect(await screen.findByText('Rumor thread initiating')).toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: 'Track rumor →' })).not.toBeInTheDocument();
+  });
+
+  it('shows neither while the threads load', () => {
     renderRow('rumor');
-    expect(screen.getByRole('link', { name: 'Track rumor →' })).toHaveAttribute('href', '/rumors');
+    expect(screen.queryByText('Rumor thread initiating')).not.toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: 'Track rumor →' })).not.toBeInTheDocument();
   });
 
   it('opens the story in a new tab from its headline, and says so', () => {
@@ -56,8 +77,14 @@ describe('StoryRow', () => {
     expect(screen.queryByText(/opens in a new tab/)).not.toBeInTheDocument();
   });
 
-  it('has no tracker link for news', () => {
-    renderRow('news');
+  it('has no tracker link or initiating note for news', async () => {
+    const { queryClient } = renderWithProviders(
+      <ol>
+        <StoryRow story={fixtureOfType('news')} />
+      </ol>,
+    );
+    await waitFor(() => expect(queryClient.getQueryState(rumorsKeys.all)?.status).toBe('success'));
     expect(screen.queryByRole('link', { name: 'Track rumor →' })).not.toBeInTheDocument();
+    expect(screen.queryByText('Rumor thread initiating')).not.toBeInTheDocument();
   });
 });

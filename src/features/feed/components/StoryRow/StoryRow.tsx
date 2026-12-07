@@ -1,8 +1,8 @@
 import { ExternalLink } from 'lucide-react';
 import { Link } from 'react-router';
 import { ClubCrest } from '@/components/shared/ClubCrest';
-import { PATHS } from '@/config/paths';
 import { useCrest } from '@/features/following';
+import { useTrackRumorLink } from '@/features/rumors';
 import { formatStoryDate } from '@/utils';
 import type { Story, StoryType } from '../../types/feed.types';
 import './StoryRow.scss';
@@ -25,6 +25,7 @@ export const StoryRow = ({ story, fresh = false }: StoryRowProps) => {
   const { day, time } = formatStoryDate(story.publishedAt);
   const rating = story.source.rating;
   const crest = useCrest(story.club);
+  const trackLink = useTrackRumorLink(story.type === 'rumor' ? story.url : null);
 
   return (
     <li className={fresh ? 'story-row story-row-fresh' : 'story-row'}>
@@ -72,10 +73,13 @@ export const StoryRow = ({ story, fresh = false }: StoryRowProps) => {
           <span className="story-row-rating" aria-hidden="true">
             {rating}/5
           </span>
-          {story.type === 'rumor' && (
-            <Link className="story-row-track" to={PATHS.rumors}>
+          {story.type === 'rumor' && trackLink && (
+            <Link className="story-row-track" to={trackLink}>
               Track rumor →
             </Link>
+          )}
+          {story.type === 'rumor' && trackLink === null && (
+            <span className="story-row-track-pending">Rumor thread initiating</span>
           )}
         </p>
       </div>

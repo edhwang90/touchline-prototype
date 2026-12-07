@@ -48,7 +48,7 @@ export interface RumorTracker {
   /** Threads past the first few, behind Show more. 0 when they all fit. */
   moreCount: number;
   showAll: boolean;
-  /** The club picked in the chips, or null for all followed clubs. */
+  /** The club or league picked in the chips, or null for everything followed. */
   club: string | null;
   selected: ThreadSummary | null;
 }
