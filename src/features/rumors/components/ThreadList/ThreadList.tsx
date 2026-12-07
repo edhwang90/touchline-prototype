@@ -23,8 +23,8 @@ export const ThreadList = ({ tracker, onFollowClick }: ThreadListProps) => {
         {isReady && <span className="thread-list-count">{tracker.trackedCount} tracked</span>}
       </div>
       <p className="thread-list-intro">
-        Rumors about the clubs you follow are tracked automatically. Reports about the same move are
-        grouped into one thread, weighted by your source ratings.
+        Rumor tracker does its best to tie rumors together; however, mistakes can be made. We’ll do
+        our best to refine the experience as errors are found. Thank you for your understanding!
       </p>
 
       {isReady && (
