@@ -301,6 +301,28 @@ export const withGoals = (rows: MatchRow[], stored: Record<string, unknown>[]): 
   });
 };
 
+// How far a match has got. Live and half time are level: a second half follows half time.
+const PROGRESS: Record<MatchStatus, number> = { scheduled: 0, live: 1, half_time: 1, finished: 2 };
+
+/**
+ * Drops rows that would move a match backwards: a started match back to not started, or a finished
+ * one back to live. football-data.org sometimes answers with a snapshot hours old (on 9 December,
+ * every match not started, mid-evening), and writing it would hide live matches, wipe their goal
+ * minutes, and replay every goal once the next fresh answer came.
+ */
+export const withoutRegressions = (
+  rows: MatchRow[],
+  stored: Record<string, unknown>[],
+): MatchRow[] => {
+  const progressOf = new Map(
+    stored.map((row) => [Number(row.football_data_id), PROGRESS[row.status as MatchStatus]]),
+  );
+  return rows.filter((row) => {
+    const before = progressOf.get(row.football_data_id);
+    return before === undefined || PROGRESS[row.status] >= before;
+  });
+};
+
 /**
  * The rows that are new or differ from what's stored, so an unchanged match isn't written again
  * and doesn't reach every open app through Realtime. `stored` holds rows as Postgres returns them.

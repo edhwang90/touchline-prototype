@@ -8,6 +8,7 @@ import {
   toMatchRows,
   toRound,
   withGoals,
+  withoutRegressions,
 } from './sync.ts';
 
 const CLUBS = [
@@ -203,6 +204,39 @@ Deno.test('adds a goal at the minute the score rose, once', () => {
   );
   assert.deepEqual([finished?.goal_minutes, finished?.last_event], [[23], '23′ Goal · Liverpool']);
   assert.deepEqual([scheduled?.goal_minutes, scheduled?.last_event], [[], null]);
+});
+
+Deno.test('skips a stale snapshot that would move a match backwards', () => {
+  // What football-data.org sent at 20:44 on 9 December: every match as not started, hours late.
+  const stale = rowsOf([
+    match({ id: 1 }),
+    match({ id: 2 }),
+    match({ id: 3, status: 'IN_PLAY', minute: 80, homeGoals: 1, awayGoals: 0 }),
+    match({ id: 4 }),
+  ]);
+  const [live, , finished] = rowsOf([
+    match({ id: 1, status: 'IN_PLAY', minute: 43, homeGoals: 1, awayGoals: 3 }),
+    match({ id: 2, status: 'PAUSED', minute: 45, homeGoals: 0, awayGoals: 0 }),
+    match({ id: 3, status: 'FINISHED', homeGoals: 2, awayGoals: 0 }),
+  ]);
+  const stored = [
+    { ...live, goal_minutes: [9, 20, 31, 38] },
+    { ...finished, football_data_id: 2, status: 'half_time' },
+    finished,
+  ];
+
+  // A started match isn't put back to not started, a finished one isn't put back to live, and a
+  // match never stored is written.
+  assert.deepEqual(
+    withoutRegressions(stale, stored).map((r) => r.football_data_id),
+    [4],
+  );
+  // Forwards is fine: half time to the second half, live to finished.
+  const [secondHalf, fullTime] = rowsOf([
+    match({ id: 2, status: 'IN_PLAY', minute: 46, homeGoals: 0, awayGoals: 0 }),
+    match({ id: 1, status: 'FINISHED', homeGoals: 1, awayGoals: 3 }),
+  ]);
+  assert.deepEqual(withoutRegressions([secondHalf!, fullTime!], stored), [secondHalf, fullTime]);
 });
 
 Deno.test('writes only new and changed rows', () => {

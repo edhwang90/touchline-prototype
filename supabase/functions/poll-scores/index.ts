@@ -12,6 +12,7 @@ import {
   parseMatches,
   toMatchRows,
   withGoals,
+  withoutRegressions,
 } from './sync.ts';
 
 const API = 'https://api.football-data.org/v4';
@@ -149,7 +150,7 @@ export default {
           )
       : { data: [], error: null };
     if (stored.error) return json({ error: stored.error.message }, 500);
-    const rows = withGoals(found, stored.data ?? []);
+    const rows = withGoals(withoutRegressions(found, stored.data ?? []), stored.data ?? []);
     const changed = changedRows(rows, stored.data ?? []);
 
     // Reruns converge: a match is one row, keyed by its football-data.org id.
