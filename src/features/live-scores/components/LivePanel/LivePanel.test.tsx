@@ -202,9 +202,9 @@ describe('LivePanel', () => {
     expect(screen.getByRole('article', { name: 'Aston Villa v Man City' })).toHaveClass(
       'live-match-card-updated',
     );
-    expect(screen.getByRole('link', { name: 'View match' })).toHaveAttribute(
+    expect(screen.getByRole('link', { name: 'View match (opens in a new tab)' })).toHaveAttribute(
       'href',
-      '#match-m-avl-mci',
+      'https://www.google.com/search?q=Aston+Villa+vs+Man+City',
     );
     unmount();
 
@@ -213,7 +213,7 @@ describe('LivePanel', () => {
     expect(
       screen.queryByRole('article', { name: 'Aston Villa v Man City' }),
     ).not.toBeInTheDocument();
-    expect(screen.queryByRole('link', { name: 'View match' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: /^View match/ })).not.toBeInTheDocument();
   });
 
   it('shows loading, and a retry on error', async () => {

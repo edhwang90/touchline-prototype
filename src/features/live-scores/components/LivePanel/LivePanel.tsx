@@ -6,7 +6,6 @@ import type { LiveTab } from '@/store';
 import { formatKickoff, formatStoryDate } from '@/utils';
 import {
   type LivePanelState,
-  matchAnchorId,
   matchSearchUrl,
   PANEL_LIST_LIMIT,
   type PanelList,
@@ -123,7 +122,7 @@ const AllTab = ({ panel }: LivePanelProps) => {
             </div>
             <ul className="live-panel-box">
               {group.matches.map((match) => (
-                <li key={match.id} id={matchAnchorId(match.id)} className="live-panel-all-row">
+                <li key={match.id} className="live-panel-all-row">
                   <span className="live-panel-clock">{match.clock}</span>
                   <a
                     className="live-panel-all-teams"
@@ -329,7 +328,7 @@ export const LivePanel = ({ panel }: LivePanelProps) => {
           <span className="live-panel-date">{formatStoryDate(panel.today).day}</span>
         </div>
         <div role="status" aria-live="polite" aria-atomic="true">
-          {/* Only on a tab that lists the match, so View match jumps to it on this tab. */}
+          {/* Only on a tab that lists the match. */}
           {update?.alert[panel.tab] && (
             <GoalAlert
               update={update}

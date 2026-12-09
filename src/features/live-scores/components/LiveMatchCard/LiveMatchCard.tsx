@@ -1,7 +1,7 @@
 import { ExternalLink } from 'lucide-react';
 import { ClubCrest } from '@/components/shared/ClubCrest';
 import { formatStoryDate } from '@/utils';
-import { matchAnchorId, matchSearchUrl } from '../../hooks/useLivePanel';
+import { matchSearchUrl } from '../../hooks/useLivePanel';
 import type { PanelMatch } from '../../types/liveScores.types';
 import { PinButton } from '../PinButton';
 import './LiveMatchCard.scss';
@@ -24,7 +24,6 @@ export const LiveMatchCard = ({ match, onTogglePin, scorer = null }: LiveMatchCa
 
   return (
     <article
-      id={matchAnchorId(match.id)}
       className={scorer ? 'live-match-card live-match-card-updated' : 'live-match-card'}
       aria-label={name}
     >

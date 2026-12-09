@@ -1,6 +1,6 @@
-import { X } from 'lucide-react';
+import { ExternalLink, X } from 'lucide-react';
 import { formatAgo } from '@/utils';
-import { matchAnchorId } from '../../hooks/useLivePanel';
+import { matchSearchUrl } from '../../hooks/useLivePanel';
 import type { PanelSide, PanelUpdate } from '../../types/liveScores.types';
 import './GoalAlert.scss';
 
@@ -11,7 +11,10 @@ export interface GoalAlertProps {
   onDismiss: () => void;
 }
 
-/** The GOAL alert at the top of the live panel: new score, what it means, View match and Dismiss. */
+/**
+ * The GOAL alert at the top of the live panel: new score, what it means, View match (Google's
+ * results for the match, in a new tab) and Dismiss.
+ */
 export const GoalAlert = ({ update, now, onDismiss }: GoalAlertProps) => {
   const { match, scorer } = update;
   const score = (side: 'home' | 'away') => (
@@ -52,8 +55,15 @@ export const GoalAlert = ({ update, now, onDismiss }: GoalAlertProps) => {
         {[match.competition, match.venue, update.summary].filter(Boolean).join(' · ')}
       </p>
       <div className="goal-alert-actions">
-        <a className="goal-alert-view" href={`#${matchAnchorId(match.id)}`}>
+        <a
+          className="goal-alert-view"
+          href={matchSearchUrl(match)}
+          target="_blank"
+          rel="noopener noreferrer"
+        >
           View match
+          <ExternalLink className="goal-alert-new-tab" size={13} aria-hidden="true" />
+          <span className="visually-hidden"> (opens in a new tab)</span>
         </a>
         <button type="button" className="goal-alert-dismiss" onClick={onDismiss}>
           Dismiss

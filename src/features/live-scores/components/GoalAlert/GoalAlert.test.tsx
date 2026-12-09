@@ -18,12 +18,12 @@ describe('GoalAlert', () => {
     ).toBeInTheDocument();
   });
 
-  it('links View match to the match in the panel', () => {
+  it('opens Google’s results for the match from View match, in a new tab, and says so', () => {
     render(<GoalAlert update={update} now={FIXTURE_NOW} onDismiss={vi.fn()} />);
-    expect(screen.getByRole('link', { name: 'View match' })).toHaveAttribute(
-      'href',
-      '#match-m-liv-che',
-    );
+    const link = screen.getByRole('link', { name: 'View match (opens in a new tab)' });
+    expect(link).toHaveAttribute('href', 'https://www.google.com/search?q=Liverpool+vs+Chelsea');
+    expect(link).toHaveAttribute('target', '_blank');
+    expect(link).toHaveAttribute('rel', 'noopener noreferrer');
   });
 
   it('dismisses from either button', async () => {

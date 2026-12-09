@@ -20,12 +20,10 @@ export const PANEL_LIST_LIMIT = 3;
 /** How far Next up looks ahead and Results looks back, on both tabs: a week and a half. */
 const PANEL_WINDOW_MS = 10.5 * 24 * 60 * 60 * 1000;
 
-/** Element id of a live match in the panel, for the GOAL alert's "View match" to jump to. */
-export const matchAnchorId = (matchId: string) => `match-${matchId}`;
-
 /**
- * Google results for the match, which the match's name links to in a new tab. `detail`
- * narrows the search to one meeting of the two clubs: a result's score, or a fixture's date.
+ * Google results for the match, which the match's name and the GOAL alert's View match open in a
+ * new tab. `detail` narrows the search to one meeting of the two clubs: a result's score, or a
+ * fixture's date.
  */
 export const matchSearchUrl = (
   { home, away }: Pick<PanelMatch, 'home' | 'away'>,

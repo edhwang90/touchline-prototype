@@ -1,6 +1,6 @@
 import { ExternalLink } from 'lucide-react';
 import { formatStoryDate } from '@/utils';
-import { matchAnchorId, matchSearchUrl } from '../../hooks/useLivePanel';
+import { matchSearchUrl } from '../../hooks/useLivePanel';
 import type { PanelMatch } from '../../types/liveScores.types';
 import { PinButton } from '../PinButton';
 import './LiveMatchRow.scss';
@@ -17,7 +17,7 @@ export const LiveMatchRow = ({ match, onTogglePin }: LiveMatchRowProps) => {
   const score = `${home.score ?? 0}–${away.score ?? 0}`;
 
   return (
-    <li id={matchAnchorId(match.id)} className="live-match-row">
+    <li className="live-match-row">
       <span className="live-match-row-clock">{match.clock}</span>
       <span className="live-match-row-body">
         <a
